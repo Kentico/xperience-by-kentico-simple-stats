@@ -1,13 +1,18 @@
-import { Table, TableColumn, TableRow } from '@kentico/xperience-admin-components';
-import React, { useMemo } from 'react';
+import type {
+  TableColumn,
+  TableRow,
+} from "@kentico/xperience-admin-components";
+import { Table } from "@kentico/xperience-admin-components";
+import React, { useMemo } from "react";
 
-import { CsvData, toAbsoluteUrl, toCsv } from '../shared/csv';
-import { formatServerDateTimeCsv, parseServerDateTime } from '../shared/dates';
-import { adminLinkCell } from '../shared/RankedTable';
-import { column, stringCell } from '../shared/table';
+import type { CsvData } from "../shared/csv";
+import { toAbsoluteUrl, toCsv } from "../shared/csv";
+import { formatServerDateTimeCsv, parseServerDateTime } from "../shared/dates";
+import { adminLinkCell } from "../shared/RankedTable";
+import { column, stringCell } from "../shared/table";
 
 /** Mirrors `PublishingAction` (sent as its name). */
-export type PublishingAction = 'Publish' | 'Unpublish' | 'Send';
+export type PublishingAction = "Publish" | "Unpublish" | "Send";
 
 /** Mirrors `PublishingCalendarItem`: one scheduled event (publish, unpublish or email send) or recently published language variant. */
 export interface PublishingCalendarItem {
@@ -35,12 +40,15 @@ export interface PublishingItemCaptions {
 }
 
 const actionLabels: Readonly<Record<PublishingAction, string>> = {
-  Publish: 'Publish',
-  Unpublish: 'Unpublish',
-  Send: 'Send',
+  Publish: "Publish",
+  Unpublish: "Unpublish",
+  Send: "Send",
 };
 
-const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 
 /** Scheduled or publish time in server time, for example "Oct 6, 2026, 2:30 PM". */
 export function formatWhen(value: string): string {
@@ -49,7 +57,7 @@ export function formatWhen(value: string): string {
 }
 
 function actionLabel(action: PublishingAction | null): string {
-  return action ? (actionLabels[action] ?? String(action)) : '–';
+  return action ? actionLabels[action] : "–";
 }
 
 export interface PublishingItemTableProps {
@@ -60,16 +68,20 @@ export interface PublishingItemTableProps {
 }
 
 /** Scheduled events or recently published variants as a native admin table with plain single-line cells. */
-export const PublishingItemTable = ({ items, captions, getAdminHref }: PublishingItemTableProps) => {
+export const PublishingItemTable = ({
+  items,
+  captions,
+  getAdminHref,
+}: PublishingItemTableProps) => {
   const columns = useMemo<TableColumn[]>(
     () => [
-      column('when', captions.when, 14, 22),
-      ...(captions.action ? [column('action', captions.action, 8, 12)] : []),
-      column('label', 'Item', 24, 100),
-      column('contentType', 'Content type', 14, 40),
-      column('language', 'Language', 10, 20),
-      column('channel', 'Channel', 12, 30),
-      column('modifiedBy', 'Last modified by', 12, 30),
+      column("when", captions.when, 14, 22),
+      ...(captions.action ? [column("action", captions.action, 8, 12)] : []),
+      column("label", "Item", 24, 100),
+      column("contentType", "Content type", 14, 40),
+      column("language", "Language", 10, 20),
+      column("channel", "Channel", 12, 30),
+      column("modifiedBy", "Last modified by", 12, 30),
     ],
     [captions],
   );
@@ -80,13 +92,15 @@ export const PublishingItemTable = ({ items, captions, getAdminHref }: Publishin
         identifier: item.key,
         disabled: false,
         cells: [
-          stringCell('when', formatWhen(item.when)),
-          ...(captions.action ? [stringCell('action', actionLabel(item.action))] : []),
-          adminLinkCell('label', item.label, getAdminHref(item)),
-          stringCell('contentType', item.contentType || '–'),
-          stringCell('language', item.language),
-          stringCell('channel', item.channel ?? '–'),
-          stringCell('modifiedBy', item.modifiedBy ?? '–'),
+          stringCell("when", formatWhen(item.when)),
+          ...(captions.action
+            ? [stringCell("action", actionLabel(item.action))]
+            : []),
+          adminLinkCell("label", item.label, getAdminHref(item)),
+          stringCell("contentType", item.contentType || "–"),
+          stringCell("language", item.language),
+          stringCell("channel", item.channel ?? "–"),
+          stringCell("modifiedBy", item.modifiedBy ?? "–"),
         ],
       })),
     [items, captions, getAdminHref],
@@ -109,12 +123,12 @@ export function toPublishingCsv(
     [
       `${captions.when} (server time)`,
       ...(captions.action ? [captions.action] : []),
-      'Item',
-      'Content type',
-      'Language',
-      'Channel',
-      'Last modified by',
-      'URL',
+      "Item",
+      "Content type",
+      "Language",
+      "Channel",
+      "Last modified by",
+      "URL",
     ],
     items.map((item) => [
       formatServerDateTimeCsv(item.when),

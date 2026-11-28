@@ -1,20 +1,35 @@
-import { Callout, CalloutPlacementType, CalloutType, InfoCard } from '@kentico/xperience-admin-components';
-import React, { useEffect, useMemo, useState } from 'react';
-
-import { noUtmDataMessage, noValueLabel, sentences, shownText, utmCaptureGuideUrl } from '../shared/campaigns';
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
-import { toRankedCsv, toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { TextSelect } from '../shared/filterControls';
-import { formatPreviousPeriod, formatShare, numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toStatsSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
 import {
+  Callout,
+  CalloutPlacementType,
+  CalloutType,
+  InfoCard,
+} from "@kentico/xperience-admin-components";
+import React, { useMemo, useState } from "react";
+
+import {
+  noUtmDataMessage,
+  noValueLabel,
+  sentences,
+  shownText,
+  utmCaptureGuideUrl,
+} from "../shared/campaigns";
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
+import { toRankedCsv, toTimeSeriesCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { TextSelect } from "../shared/filterControls";
+import {
+  formatPreviousPeriod,
+  formatShare,
+  numberFormat,
+} from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toStatsSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsChannelOption,
   StatsComparison,
   StatsFilter,
@@ -22,10 +37,10 @@ import {
   StatsRankedCaptions,
   StatsRankedResult,
   StatsTimeSeriesResult,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import "../shared/stats.css";
 
 /** Mirrors `CampaignSourcesResult`. */
 interface CampaignSourcesResult {
@@ -79,56 +94,74 @@ interface CampaignSourcesTemplateProps {
 }
 
 const pageCaptions: StatsRankedCaptions = {
-  label: 'Page',
-  secondaryLabel: 'Channel and language',
-  value: 'Campaign landings',
-  secondaryValue: 'Visitors',
+  label: "Page",
+  secondaryLabel: "Channel and language",
+  value: "Campaign landings",
+  secondaryValue: "Visitors",
 };
 
 const contentCaptions: StatsRankedCaptions = {
-  label: 'Source',
-  secondaryLabel: 'Content',
-  value: 'Landings',
-  secondaryValue: 'Visitors',
+  label: "Source",
+  secondaryLabel: "Content",
+  value: "Landings",
+  secondaryValue: "Visitors",
 };
 
 const landingHint =
-  'A landing page activity is logged for the first page of a browsing session (a new session starts after 20 minutes without page views), so landings are about the sessions that started on a page.';
+  "A landing page activity is logged for the first page of a browsing session (a new session starts after 20 minutes without page views), so landings are about the sessions that started on a page.";
 
 const utmHint =
-  'Xperience does not store UTM values by itself; they exist only when the site captures them (see UTM capture in the usage guide). Only utm_source and utm_content are stored. utm_campaign is not, so put the campaign or creative name in utm_content.';
+  "Xperience does not store UTM values by itself; they exist only when the site captures them (see UTM capture in the usage guide). Only utm_source and utm_content are stored. utm_campaign is not, so put the campaign or creative name in utm_content.";
 
 function toFilter(report: CampaignSourcesResult): CampaignSourcesFilter {
   return {
-    range: { from: report.from, to: report.to, grouping: report.grouping, channelId: report.channelId },
+    range: {
+      from: report.from,
+      to: report.to,
+      grouping: report.grouping,
+      channelId: report.channelId,
+    },
     source: report.source,
     content: report.content,
   };
 }
 
 function contentLabel(content: string): string {
-  return content === '' ? noValueLabel : content;
+  return content === "" ? noValueLabel : content;
 }
 
-export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => {
+export const CampaignSourcesTemplate = (
+  props: CampaignSourcesTemplateProps,
+) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<CampaignSourcesResult, CampaignSourcesFilter>(
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<CampaignSourcesResult, CampaignSourcesFilter>(
     props.report,
   );
-  const [filter, setFilter] = useState<CampaignSourcesFilter>(() => toFilter(props.report));
+  const [filter, setFilter] = useState<CampaignSourcesFilter>(() =>
+    toFilter(props.report),
+  );
 
   // The server drops a source or content that is not in the options (e.g. none in the new range): show the applied values.
-  useEffect(() => {
+  // Adjusted while rendering (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes)
+  const [appliedReport, setAppliedReport] = useState(report);
+  if (appliedReport !== report) {
+    setAppliedReport(report);
     setFilter((current) =>
       current.source === report.source && current.content === report.content
         ? current
         : { ...current, source: report.source, content: report.content },
     );
-  }, [report]);
+  }
 
   const handleFilterChange = (next: CampaignSourcesFilter) => {
     // A new source has other contents.
-    const normalized = next.source === filter.source ? next : { ...next, content: null };
+    const normalized =
+      next.source === filter.source ? next : { ...next, content: null };
     setFilter(normalized);
     void load(normalized);
   };
@@ -138,34 +171,46 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
   };
 
   const sourceOptions = useMemo(
-    () => report.sourceOptions.map((source) => ({ value: source, label: source })),
+    () =>
+      report.sourceOptions.map((source) => ({ value: source, label: source })),
     [report.sourceOptions],
   );
   const contentOptions = useMemo(
-    () => report.contentOptions.map((content) => ({ value: content, label: contentLabel(content) })),
+    () =>
+      report.contentOptions.map((content) => ({
+        value: content,
+        label: contentLabel(content),
+      })),
     [report.contentOptions],
   );
-  const series = useMemo(() => toStatsSeries(report.series.series), [report.series.series]);
+  const series = useMemo(
+    () => toStatsSeries(report.series.series),
+    [report.series.series],
+  );
   const bySourceCaptions = useMemo(() => sourceCaptions(report), [report]);
 
   const rangeText = `${report.from} – ${report.to}`;
   const period = report.series.grouping.toLowerCase();
   const selectedText =
     report.source === null
-      ? 'all sources'
-      : `${report.source}${report.content === null ? '' : ` / ${contentLabel(report.content)}`}`;
-  const selectedSentence = report.source === null ? '' : `Source: ${selectedText}.`;
-  const fileSuffix = `${report.from}_${report.to}${report.channelId ? `_channel-${report.channelId}` : ''}`;
-  const selectedFileSuffix = `${fileSuffix}${report.source === null ? '' : `_${report.source}`}${report.content ? `_${report.content}` : ''}`;
+      ? "all sources"
+      : `${report.source}${report.content === null ? "" : ` / ${contentLabel(report.content)}`}`;
+  const selectedSentence =
+    report.source === null ? "" : `Source: ${selectedText}.`;
+  const fileSuffix = `${report.from}_${report.to}${report.channelId ? `_channel-${report.channelId}` : ""}`;
+  const selectedFileSuffix = `${fileSuffix}${report.source === null ? "" : `_${report.source}`}${report.content ? `_${report.content}` : ""}`;
 
-  const noCampaignLandings = report.source === null
-    ? 'No campaign landings in the selected range. Try a longer range or another channel.'
-    : `No campaign landings from ${selectedText} in the selected range.`;
-  const emptyMessage = report.hasAnyUtmData ? noCampaignLandings : noUtmDataMessage;
+  const noCampaignLandings =
+    report.source === null
+      ? "No campaign landings in the selected range. Try a longer range or another channel."
+      : `No campaign landings from ${selectedText} in the selected range.`;
+  const emptyMessage = report.hasAnyUtmData
+    ? noCampaignLandings
+    : noUtmDataMessage;
 
   const exportSeriesCsv = () => {
     saveCsv(
-      'campaign-sources-series',
+      "campaign-sources-series",
       `campaign-sources-series_${selectedFileSuffix}_${period}.csv`,
       toTimeSeriesCsv(report.series.periods, series),
     );
@@ -173,7 +218,7 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
 
   const exportSourcesCsv = () => {
     saveCsv(
-      'campaign-sources-sources',
+      "campaign-sources-sources",
       `campaign-sources-sources_${fileSuffix}.csv`,
       toRankedCsv(report.bySource.items, bySourceCaptions),
     );
@@ -181,7 +226,7 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
 
   const exportPagesCsv = () => {
     saveCsv(
-      'campaign-sources-pages',
+      "campaign-sources-pages",
       `campaign-sources-pages_${selectedFileSuffix}.csv`,
       toRankedCsv(report.pages.items, pageCaptions),
     );
@@ -189,8 +234,8 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
 
   const exportContentCsv = () => {
     saveCsv(
-      'campaign-sources-content',
-      `campaign-sources-content_${fileSuffix}${report.source === null ? '' : `_${report.source}`}.csv`,
+      "campaign-sources-content",
+      `campaign-sources-content_${fileSuffix}${report.source === null ? "" : `_${report.source}`}.csv`,
       toRankedCsv(report.bySourceContent.items, contentCaptions),
     );
   };
@@ -201,7 +246,9 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
         filter={filter.range}
         today={props.today}
         channels={props.channels}
-        onChange={(range) => handleFilterChange({ ...filter, range })}
+        onChange={(range) => {
+          handleFilterChange({ ...filter, range });
+        }}
         onRefresh={handleRefresh}
         isLoading={isLoading}
         updatedAt={report.updatedAt}
@@ -211,7 +258,9 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
           allLabel="All sources"
           options={sourceOptions}
           value={filter.source}
-          onChange={(source) => handleFilterChange({ ...filter, source })}
+          onChange={(source) => {
+            handleFilterChange({ ...filter, source });
+          }}
         />
         {filter.source !== null && (
           <TextSelect
@@ -219,7 +268,9 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
             allLabel="All contents"
             options={contentOptions}
             value={filter.content}
-            onChange={(content) => handleFilterChange({ ...filter, content })}
+            onChange={(content) => {
+              handleFilterChange({ ...filter, content });
+            }}
           />
         )}
       </StatsFilterBar>
@@ -233,17 +284,21 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
         />
         <ComparisonInfoCard
           caption="Campaign landings"
-          tooltip={`Landings with a UTM source (utm_source)${report.source === null ? '' : ` from ${selectedText}`}.`}
+          tooltip={`Landings with a UTM source (utm_source)${report.source === null ? "" : ` from ${selectedText}`}.`}
           comparison={report.campaignLandings}
           noun="landings"
         />
         <InfoCard
           caption="Campaign share"
-          tooltip={`Campaign landings${report.source === null ? '' : ` from ${selectedText}`} / all landings. Visitors are distinct contacts.`}
-          text={report.campaignShare === null ? '–' : formatShare(report.campaignShare)}
+          tooltip={`Campaign landings${report.source === null ? "" : ` from ${selectedText}`} / all landings. Visitors are distinct contacts.`}
+          text={
+            report.campaignShare === null
+              ? "–"
+              : formatShare(report.campaignShare)
+          }
           details={
             report.campaignShare === null
-              ? 'No landings'
+              ? "No landings"
               : `${numberFormat.format(report.campaignVisitors)} visitors`
           }
         />
@@ -259,8 +314,8 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
         headline="Top landing pages"
         description={sentences(
           `Pages where campaign landings from ${selectedText} started, most first.`,
-          shownText(report.pages, 'pages'),
-          'Share is of those campaign landings. Click a page to open it on the website.',
+          shownText(report.pages, "pages"),
+          "Share is of those campaign landings. Click a page to open it on the website.",
         )}
         isLoading={isLoading}
         hasError={hasError}
@@ -274,21 +329,31 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
             ariaLabel={`Top landing pages, ${selectedText}, ${rangeText}`}
           />
         )}
-        renderTable={() => <RankedTable items={report.pages.items} captions={pageCaptions} showSecondaryLabel />}
+        renderTable={() => (
+          <RankedTable
+            items={report.pages.items}
+            captions={pageCaptions}
+            showSecondaryLabel
+          />
+        )}
       />
 
       <div className="SimpleStats-tiles SimpleStats-tiles--halves">
         <StatsTile
           headline="Top sources"
           description={sentences(
-            'Campaign landings per UTM source, all sources (the source filter does not apply).',
-            shownText(report.bySource, 'sources'),
-            'Share is of all campaign landings; visitors are distinct contacts.',
+            "Campaign landings per UTM source, all sources (the source filter does not apply).",
+            shownText(report.bySource, "sources"),
+            "Share is of all campaign landings; visitors are distinct contacts.",
           )}
           isLoading={isLoading}
           hasError={hasError}
           isEmpty={report.bySource.items.length === 0}
-          emptyMessage={report.hasAnyUtmData ? 'No campaign landings in the selected range.' : noUtmDataMessage}
+          emptyMessage={
+            report.hasAnyUtmData
+              ? "No campaign landings in the selected range."
+              : noUtmDataMessage
+          }
           onExportCsv={exportSourcesCsv}
           renderChart={() => (
             <RankedBarChart
@@ -297,16 +362,21 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
               ariaLabel={`Campaign landings by source, ${rangeText}`}
             />
           )}
-          renderTable={() => <RankedTable items={report.bySource.items} captions={bySourceCaptions} />}
+          renderTable={() => (
+            <RankedTable
+              items={report.bySource.items}
+              captions={bySourceCaptions}
+            />
+          )}
         />
 
         <StatsTile
           headline="Source and content"
           description={sentences(
             report.source === null
-              ? 'Campaign landings per UTM source and content (utm_content).'
+              ? "Campaign landings per UTM source and content (utm_content)."
               : `Campaign landings from ${report.source} per content (utm_content). The content filter does not apply.`,
-            shownText(report.bySourceContent, 'pairs'),
+            shownText(report.bySourceContent, "pairs"),
             `${noValueLabel} means no content was given.`,
           )}
           isLoading={isLoading}
@@ -315,7 +385,11 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
           emptyMessage={emptyMessage}
           onExportCsv={exportContentCsv}
           renderTable={() => (
-            <RankedTable items={report.bySourceContent.items} captions={contentCaptions} showSecondaryLabel />
+            <RankedTable
+              items={report.bySourceContent.items}
+              captions={contentCaptions}
+              showSecondaryLabel
+            />
           )}
         />
       </div>
@@ -339,17 +413,30 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
           />
         )}
         renderTable={() => (
-          <TimeSeriesTable grouping={report.series.grouping} periods={report.series.periods} series={series} />
+          <TimeSeriesTable
+            grouping={report.series.grouping}
+            periods={report.series.periods}
+            series={series}
+          />
         )}
       />
 
-      <Callout type={CalloutType.QuickTip} placement={CalloutPlacementType.OnDesk} headline="About campaign data">
+      <Callout
+        type={CalloutType.QuickTip}
+        placement={CalloutPlacementType.OnDesk}
+        headline="About campaign data"
+      >
         <p>
-          {utmHint} {landingHint} Conversions after a campaign landing are not shown.
+          {utmHint} {landingHint} Conversions after a campaign landing are not
+          shown.
         </p>
         <p>
           {/* Plain anchor: Callout styles links in its content with the admin link colors. */}
-          <a href={utmCaptureGuideUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            href={utmCaptureGuideUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             UTM capture in the usage guide
           </a>
         </p>
@@ -363,10 +450,10 @@ export const CampaignSourcesTemplate = (props: CampaignSourcesTemplateProps) => 
 /** Captions of the sources list, with the previous period ("Landings previous 30 days"). */
 function sourceCaptions(report: CampaignSourcesResult): StatsRankedCaptions {
   return {
-    label: 'Source',
-    value: 'Landings',
-    secondaryValue: 'Visitors',
+    label: "Source",
+    value: "Landings",
+    secondaryValue: "Visitors",
     previousValue: `Landings ${formatPreviousPeriod(report.landings)}`,
-    change: 'Change',
+    change: "Change",
   };
 }

@@ -1,11 +1,16 @@
-import { Table, TableColumn, TableRow } from '@kentico/xperience-admin-components';
-import React, { useMemo } from 'react';
+import type {
+  TableColumn,
+  TableRow,
+} from "@kentico/xperience-admin-components";
+import { Table } from "@kentico/xperience-admin-components";
+import React, { useMemo } from "react";
 
-import { CsvData, toAbsoluteUrl, toCsv } from '../shared/csv';
-import { numberFormat } from '../shared/format';
-import { adminLinkCell } from '../shared/RankedTable';
-import { column, stringCell } from '../shared/table';
-import { StatsRankedItem } from '../shared/types';
+import type { CsvData } from "../shared/csv";
+import { toAbsoluteUrl, toCsv } from "../shared/csv";
+import { numberFormat } from "../shared/format";
+import { adminLinkCell } from "../shared/RankedTable";
+import { column, stringCell } from "../shared/table";
+import type { StatsRankedItem } from "../shared/types";
 
 /** Mirrors `PublishingActivityContentType`: activity of one content type in the range. */
 export interface PublishingActivityContentType {
@@ -30,29 +35,35 @@ export interface PublishingTypeTableProps {
 }
 
 const captions = {
-  contentType: 'Content type',
-  created: 'Created',
-  firstPublished: 'First published',
-  updates: 'Updates',
-  median: 'Median days to publish',
+  contentType: "Content type",
+  created: "Created",
+  firstPublished: "First published",
+  updates: "Updates",
+  median: "Median days to publish",
 } as const;
 
-const daysFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+const daysFormat = new Intl.NumberFormat(undefined, {
+  maximumFractionDigits: 1,
+});
 
 /** Formats days to publish with one decimal, "–" when unknown. */
 export function formatDays(days: number | null): string {
-  return days === null ? '–' : daysFormat.format(days);
+  return days === null ? "–" : daysFormat.format(days);
 }
 
 /** Content types with created, first published, updates and median days to publish (the type links to the content type). */
-export const PublishingTypeTable = ({ items, showUpdates, getAdminHref }: PublishingTypeTableProps) => {
+export const PublishingTypeTable = ({
+  items,
+  showUpdates,
+  getAdminHref,
+}: PublishingTypeTableProps) => {
   const columns = useMemo<TableColumn[]>(
     () => [
-      column('contentType', captions.contentType, 24, 60),
-      column('created', captions.created, 10, 14),
-      column('firstPublished', captions.firstPublished, 12, 16),
-      ...(showUpdates ? [column('updates', captions.updates, 10, 14)] : []),
-      column('median', captions.median, 14, 20),
+      column("contentType", captions.contentType, 24, 60),
+      column("created", captions.created, 10, 14),
+      column("firstPublished", captions.firstPublished, 12, 16),
+      ...(showUpdates ? [column("updates", captions.updates, 10, 14)] : []),
+      column("median", captions.median, 14, 20),
     ],
     [showUpdates],
   );
@@ -63,11 +74,16 @@ export const PublishingTypeTable = ({ items, showUpdates, getAdminHref }: Publis
         identifier: item.key,
         disabled: false,
         cells: [
-          adminLinkCell('contentType', item.contentType, getAdminHref(item)),
-          stringCell('created', numberFormat.format(item.created)),
-          stringCell('firstPublished', numberFormat.format(item.firstPublished)),
-          ...(showUpdates ? [stringCell('updates', numberFormat.format(item.updates ?? 0))] : []),
-          stringCell('median', formatDays(item.medianDaysToPublish)),
+          adminLinkCell("contentType", item.contentType, getAdminHref(item)),
+          stringCell("created", numberFormat.format(item.created)),
+          stringCell(
+            "firstPublished",
+            numberFormat.format(item.firstPublished),
+          ),
+          ...(showUpdates
+            ? [stringCell("updates", numberFormat.format(item.updates ?? 0))]
+            : []),
+          stringCell("median", formatDays(item.medianDaysToPublish)),
         ],
       })),
     [items, showUpdates, getAdminHref],
@@ -93,7 +109,7 @@ export function toPublishingTypeCsv(
       captions.firstPublished,
       ...(showUpdates ? [captions.updates] : []),
       captions.median,
-      'URL',
+      "URL",
     ],
     items.map((item) => [
       item.contentType,
@@ -107,9 +123,14 @@ export function toPublishingTypeCsv(
 }
 
 /** Turns content types into ranked items for `RankedBarChart` (value = created, secondary value = first published). */
-export function toCreatedRankedItems(items: readonly PublishingActivityContentType[]): StatsRankedItem[] {
+export function toCreatedRankedItems(
+  items: readonly PublishingActivityContentType[],
+): StatsRankedItem[] {
   return [...items]
-    .sort((a, b) => b.created - a.created || a.contentType.localeCompare(b.contentType))
+    .sort(
+      (a, b) =>
+        b.created - a.created || a.contentType.localeCompare(b.contentType),
+    )
     .filter((item) => item.created > 0)
     .map((item, index) => ({
       rank: index + 1,

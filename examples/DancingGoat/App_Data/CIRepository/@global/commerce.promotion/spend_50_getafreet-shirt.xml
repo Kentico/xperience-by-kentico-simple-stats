@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<commerce.promotion>
+  <PromotionActiveFromWhen>2026-11-19 06:49:00Z</PromotionActiveFromWhen>
+  <PromotionCreatedByUserID>
+    <CodeName>administrator</CodeName>
+    <GUID>6415b8ce-8072-4bcd-8e48-9d7178b826b7</GUID>
+    <ObjectType>cms.user</ObjectType>
+  </PromotionCreatedByUserID>
+  <PromotionCreatedWhen>2026-11-19 06:49:36Z</PromotionCreatedWhen>
+  <PromotionCustomerEligibility>all</PromotionCustomerEligibility>
+  <PromotionDescription>
+    <![CDATA[Spending $30 on accessories allows the customer to pick a T-Shirt as a free gift.]]>
+  </PromotionDescription>
+  <PromotionDisplayName>Spend $30 on accessories, get a free T-shirt</PromotionDisplayName>
+  <PromotionGUID>8e9e0977-4d59-4e0f-94e8-2340152241dc</PromotionGUID>
+  <PromotionModifiedByUserID>
+    <CodeName>administrator</CodeName>
+    <GUID>6415b8ce-8072-4bcd-8e48-9d7178b826b7</GUID>
+    <ObjectType>cms.user</ObjectType>
+  </PromotionModifiedByUserID>
+  <PromotionName>Spend_50_GetAFreeT-shirt</PromotionName>
+  <PromotionRuleConfiguration>
+    <![CDATA[{"FreeGifts":[{"Identifier":"37fc0fce-5f95-42e1-94e3-e61475755dc5"},{"Identifier":"b14c90ac-d702-4dc9-874c-e8f9f16fe997"},{"Identifier":"8646de6d-6bb6-46e2-b349-0d582dc22f69"}],"Scope":"categories","ProductCategories":[{"Identifier":"3c27e654-6c18-451f-863d-cfa093b49c49"}],"Products":[],"ProductTags":[],"MinimumRequirementType":"Price","MinimumRequirementValue":30,"Frequency":"Once","GiftQuantityPerReward":1}]]>
+  </PromotionRuleConfiguration>
+  <PromotionRuleIdentifier>DancingGoatChosenFreeGiftPromotionRule</PromotionRuleIdentifier>
+  <PromotionType>freegift</PromotionType>
+</commerce.promotion>

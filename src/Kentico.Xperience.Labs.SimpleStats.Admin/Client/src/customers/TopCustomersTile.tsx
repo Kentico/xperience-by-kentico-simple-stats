@@ -1,30 +1,38 @@
-import { NameToggleButton, NameToggleButtons } from '@kentico/xperience-admin-components';
-import React, { useMemo, useState } from 'react';
+import type { NameToggleButton } from "@kentico/xperience-admin-components";
+import { NameToggleButtons } from "@kentico/xperience-admin-components";
+import React, { useMemo, useState } from "react";
 
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { StatsTile } from '../shared/StatsTile';
-import { StatsRankedCaptions, StatsRankedItem, StatsRankedResult } from '../shared/types';
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { StatsTile } from "../shared/StatsTile";
+import type {
+  StatsRankedCaptions,
+  StatsRankedItem,
+  StatsRankedResult,
+} from "../shared/types";
 
-export type TopCustomersRankBy = 'revenue' | 'orders' | 'items';
+export type TopCustomersRankBy = "revenue" | "orders" | "items";
 
 const rankByItems: NameToggleButton[] = [
-  { id: 'revenue', label: 'Revenue' },
-  { id: 'orders', label: 'Orders' },
-  { id: 'items', label: 'Items' },
+  { id: "revenue", label: "Revenue" },
+  { id: "orders", label: "Orders" },
+  { id: "items", label: "Items" },
 ];
 
 /** Value captions per list, in the order of the server's value, secondary and third value. */
-const valueCaptions: Readonly<Record<TopCustomersRankBy, readonly [string, string, string]>> = {
-  revenue: ['Revenue', 'Orders', 'Items'],
-  orders: ['Orders', 'Revenue', 'Items'],
-  items: ['Items', 'Revenue', 'Orders'],
+const valueCaptions: Readonly<
+  Record<TopCustomersRankBy, readonly [string, string, string]>
+> = {
+  revenue: ["Revenue", "Orders", "Items"],
+  orders: ["Orders", "Revenue", "Items"],
+  items: ["Items", "Revenue", "Orders"],
 };
 
 const rankByHints: Readonly<Record<TopCustomersRankBy, string>> = {
-  revenue: 'Ordering customers with the most revenue (order grand totals).',
-  orders: 'Ordering customers with the most orders.',
-  items: 'Ordering customers with the most items bought (sum of order item quantities).',
+  revenue: "Ordering customers with the most revenue (order grand totals).",
+  orders: "Ordering customers with the most orders.",
+  items:
+    "Ordering customers with the most items bought (sum of order item quantities).",
 };
 
 export interface TopCustomersTileProps {
@@ -42,7 +50,11 @@ export interface TopCustomersTileProps {
   /** Link to the customer in the native Customers application, or `null`. */
   readonly getAdminHref: (item: StatsRankedItem) => string | null;
   /** Downloads the list; `rankBy` is the selected option. */
-  readonly onExportCsv: (rankBy: TopCustomersRankBy, result: StatsRankedResult, captions: StatsRankedCaptions) => void;
+  readonly onExportCsv: (
+    rankBy: TopCustomersRankBy,
+    result: StatsRankedResult,
+    captions: StatsRankedCaptions,
+  ) => void;
 }
 
 /**
@@ -62,25 +74,36 @@ export const TopCustomersTile = ({
   getAdminHref,
   onExportCsv,
 }: TopCustomersTileProps) => {
-  const [rankBy, setRankBy] = useState<TopCustomersRankBy>('revenue');
+  const [rankBy, setRankBy] = useState<TopCustomersRankBy>("revenue");
 
-  const list = rankBy === 'orders' ? byOrders : rankBy === 'items' ? byQuantity : byRevenue;
+  const list =
+    rankBy === "orders"
+      ? byOrders
+      : rankBy === "items"
+        ? byQuantity
+        : byRevenue;
 
   const captions = useMemo<StatsRankedCaptions>(() => {
     const [value, secondaryValue, tertiaryValue] = valueCaptions[rankBy];
     return {
-      label: 'Customer',
-      secondaryLabel: 'Email',
+      label: "Customer",
+      secondaryLabel: "Email",
       value,
-      valueKind: list.valueKind ?? 'Count',
+      valueKind: list.valueKind ?? "Count",
       secondaryValue,
-      secondaryValueKind: list.secondaryValueKind ?? 'Count',
+      secondaryValueKind: list.secondaryValueKind ?? "Count",
       tertiaryValue,
-      tertiaryValueKind: list.tertiaryValueKind ?? 'Count',
+      tertiaryValueKind: list.tertiaryValueKind ?? "Count",
       previousValue: `${value} ${previousPeriod}`,
-      change: 'Change',
+      change: "Change",
     };
-  }, [rankBy, list.valueKind, list.secondaryValueKind, list.tertiaryValueKind, previousPeriod]);
+  }, [
+    rankBy,
+    list.valueKind,
+    list.secondaryValueKind,
+    list.tertiaryValueKind,
+    previousPeriod,
+  ]);
 
   return (
     <StatsTile
@@ -90,13 +113,17 @@ export const TopCustomersTile = ({
       hasError={hasError}
       isEmpty={list.items.length === 0}
       emptyMessage={emptyMessage}
-      onExportCsv={() => onExportCsv(rankBy, list, captions)}
+      onExportCsv={() => {
+        onExportCsv(rankBy, list, captions);
+      }}
       defaultView="table"
       headerControls={
         <NameToggleButtons
           items={rankByItems}
           selectedItemId={rankBy}
-          onChange={(id) => setRankBy(id as TopCustomersRankBy)}
+          onChange={(id) => {
+            setRankBy(id as TopCustomersRankBy);
+          }}
         />
       }
       renderChart={() => (
@@ -108,7 +135,12 @@ export const TopCustomersTile = ({
         />
       )}
       renderTable={() => (
-        <RankedTable items={list.items} captions={captions} getAdminHref={getAdminHref} showSecondaryLabel />
+        <RankedTable
+          items={list.items}
+          captions={captions}
+          getAdminHref={getAdminHref}
+          showSecondaryLabel
+        />
       )}
     />
   );

@@ -1,8 +1,16 @@
-import { NameToggleButton } from '@kentico/xperience-admin-components';
-import React, { ReactNode } from 'react';
+import type { NameToggleButton } from "@kentico/xperience-admin-components";
+import type { ReactNode } from "react";
+import React from "react";
 
-import { allOptionId, ChannelSelect, IdSelect, IdSelectProps, OptionToggle, RefreshControl } from './filterControls';
-import { StatsChannelOption, StatsSnapshotFilter } from './types';
+import type { IdSelectProps } from "./filterControls";
+import {
+  allOptionId,
+  ChannelSelect,
+  IdSelect,
+  OptionToggle,
+  RefreshControl,
+} from "./filterControls";
+import type { StatsChannelOption, StatsSnapshotFilter } from "./types";
 
 /** Toggle item id that stands for "all" (`kind: null`). */
 export const allKindsId = allOptionId;
@@ -62,9 +70,14 @@ export const SnapshotFilterBar = ({
     {windows && (
       <OptionToggle
         label={windows.label}
-        items={windows.days.map((days) => ({ id: String(days), label: `${days} days` }))}
+        items={windows.days.map((days) => ({
+          id: String(days),
+          label: `${days} days`,
+        }))}
         value={filter.window ? String(filter.window) : null}
-        onChange={(id) => onChange({ ...filter, window: id ? Number(id) : null })}
+        onChange={(id) => {
+          onChange({ ...filter, window: id ? Number(id) : null });
+        }}
       />
     )}
 
@@ -73,7 +86,9 @@ export const SnapshotFilterBar = ({
         label={kinds.label}
         items={kinds.items}
         value={filter.kind}
-        onChange={(kind) => onChange({ ...filter, kind })}
+        onChange={(kind) => {
+          onChange({ ...filter, kind });
+        }}
       />
     )}
 
@@ -81,12 +96,19 @@ export const SnapshotFilterBar = ({
       <ChannelSelect
         channels={channels}
         channelId={filter.channelId}
-        onChange={(channelId) => onChange({ ...filter, channelId })}
+        onChange={(channelId) => {
+          onChange({ ...filter, channelId });
+        }}
       />
     )}
 
     {select && <IdSelect {...select} />}
 
-    <RefreshControl onRefresh={onRefresh} isLoading={isLoading} updatedAt={updatedAt} actions={actions} />
+    <RefreshControl
+      onRefresh={onRefresh}
+      isLoading={isLoading}
+      updatedAt={updatedAt}
+      actions={actions}
+    />
   </div>
 );

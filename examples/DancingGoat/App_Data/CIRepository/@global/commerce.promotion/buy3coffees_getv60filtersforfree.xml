@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<commerce.promotion>
+  <PromotionActiveFromWhen>2026-11-19 06:53:00Z</PromotionActiveFromWhen>
+  <PromotionCreatedByUserID>
+    <CodeName>administrator</CodeName>
+    <GUID>6415b8ce-8072-4bcd-8e48-9d7178b826b7</GUID>
+    <ObjectType>cms.user</ObjectType>
+  </PromotionCreatedByUserID>
+  <PromotionCreatedWhen>2026-11-19 06:52:58Z</PromotionCreatedWhen>
+  <PromotionCustomerEligibility>all</PromotionCustomerEligibility>
+  <PromotionDescription>
+    <![CDATA[For every 3 bags of coffee in the cart the customer automatically gets a free pack of V60 filters.]]>
+  </PromotionDescription>
+  <PromotionDisplayName>Buy 3 coffees, get V60 filters for free</PromotionDisplayName>
+  <PromotionGUID>351ff14f-cf72-4583-932f-29c57bb83c7f</PromotionGUID>
+  <PromotionModifiedByUserID>
+    <CodeName>administrator</CodeName>
+    <GUID>6415b8ce-8072-4bcd-8e48-9d7178b826b7</GUID>
+    <ObjectType>cms.user</ObjectType>
+  </PromotionModifiedByUserID>
+  <PromotionName>Buy3Coffees_GetV60FiltersForFree</PromotionName>
+  <PromotionRuleConfiguration>
+    <![CDATA[{"FreeGift":[{"Identifier":"766e13db-b18a-4265-a0a3-2fbc5fb44412"}],"Scope":"categories","ProductCategories":[{"Identifier":"cfe8a882-9424-4d03-81a6-a941fd559cde"}],"Products":[],"ProductTags":[],"MinimumRequirementType":"Quantity","MinimumRequirementValue":3,"Frequency":"Repeat","GiftQuantityPerReward":1}]]>
+  </PromotionRuleConfiguration>
+  <PromotionRuleIdentifier>DancingGoatAutomaticFreeGiftPromotionRule</PromotionRuleIdentifier>
+  <PromotionType>freegift</PromotionType>
+</commerce.promotion>

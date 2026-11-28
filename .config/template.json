@@ -1,0 +1,37 @@
+{
+  "template": "Kentico/repo-template-xperience",
+  "version": "v1.2.0",
+  "commit": "a98c1edd4e4fb4b5ec3704c15dbb3a26d1484cfc",
+  "setup": {
+    "family": "Labs",
+    "name": "SimpleStats",
+    "displayName": "Simple Stats",
+    "example": false,
+    "noAdmin": false,
+    "gitHubOrg": "Kentico",
+    "repoSlug": "xperience-by-kentico-simple-stats",
+    "author": null
+  },
+  "skipped": [
+    {
+      "release": "v1.2.0",
+      "change": "core library project (src/Kentico.Xperience.Labs.SimpleStats) and its tests",
+      "reason": "this repository ships only the .Admin package"
+    },
+    {
+      "release": "v1.2.0",
+      "change": "admin CustomTemplate sample page, its e2e spec and screenshot",
+      "reason": "replaced by the Simple Stats pages; admin.screenshots.ts captures those instead"
+    },
+    {
+      "release": "v1.2.0",
+      "change": "live-site README screenshot (screenshots/live-site.screenshots.ts)",
+      "reason": "the library adds no live-site UI"
+    },
+    {
+      "release": "v1.2.0",
+      "change": "template CI repository content",
+      "reason": "generated from this repository (its CMSHashStringSalt and port)"
+    }
+  ]
+}

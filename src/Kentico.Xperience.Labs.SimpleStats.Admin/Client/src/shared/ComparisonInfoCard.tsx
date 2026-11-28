@@ -1,8 +1,8 @@
-import { InfoCard } from '@kentico/xperience-admin-components';
-import React from 'react';
+import { InfoCard } from "@kentico/xperience-admin-components";
+import React from "react";
 
-import { formatComparison, formatValue } from './format';
-import { StatsComparison, StatsValueComparison } from './types';
+import { formatComparison, formatValue } from "./format";
+import type { StatsComparison, StatsValueComparison } from "./types";
 
 export interface ComparisonInfoCardProps {
   readonly caption: string;
@@ -22,14 +22,23 @@ export interface ComparisonInfoCardProps {
  * The change is shown as text (the admin `InfoCard` has no status color), so direction stays neutral.
  * A value that cannot be computed (for example an average without orders) shows "–".
  */
-export const ComparisonInfoCard = ({ caption, tooltip, comparison, noun }: ComparisonInfoCardProps) => {
-  const kind = 'kind' in comparison ? comparison.kind : 'Count';
+export const ComparisonInfoCard = ({
+  caption,
+  tooltip,
+  comparison,
+  noun,
+}: ComparisonInfoCardProps) => {
+  const kind = "kind" in comparison ? comparison.kind : "Count";
   // Amounts come formatted by the project's price formatter (currency) when the server has one.
-  const currentText = 'currentText' in comparison ? comparison.currentText : undefined;
-  const previousText = 'previousText' in comparison ? comparison.previousText : undefined;
-  const unit = kind === 'Count' ? ` ${noun}` : '';
+  const currentText =
+    "currentText" in comparison ? comparison.currentText : undefined;
+  const previousText =
+    "previousText" in comparison ? comparison.previousText : undefined;
+  const unit = kind === "Count" ? ` ${noun}` : "";
   const details =
-    comparison.current === null ? `No ${noun} in the selected range` : formatComparison(comparison, noun);
+    comparison.current === null
+      ? `No ${noun} in the selected range`
+      : formatComparison(comparison, noun);
 
   return (
     <InfoCard

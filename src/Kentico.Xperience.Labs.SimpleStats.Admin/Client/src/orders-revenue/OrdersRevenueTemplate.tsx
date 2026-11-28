@@ -1,29 +1,33 @@
-import { ButtonColor, Colors, LinkButton } from '@kentico/xperience-admin-components';
-import React, { useMemo, useState } from 'react';
-
-import { toAdminHref } from '../shared/adminLinks';
-import { ComboChart } from '../shared/ComboChart';
 import {
-  CommerceOrderStatusOption,
+  ButtonColor,
+  Colors,
+  LinkButton,
+} from "@kentico/xperience-admin-components";
+import React, { useMemo, useState } from "react";
+
+import { toAdminHref } from "../shared/adminLinks";
+import { ComboChart } from "../shared/ComboChart";
+import type { CommerceOrderStatusOption } from "../shared/commerce";
+import {
   commerceDocsUrl,
   OrderStatusSelect,
   rawAmountNote,
   toRawCsvSeries,
-} from '../shared/commerce';
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
-import { toRankedCsv, toShareCsv, toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { DonutChart } from '../shared/DonutChart';
+} from "../shared/commerce";
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
+import { toRankedCsv, toShareCsv, toTimeSeriesCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { DonutChart } from "../shared/DonutChart";
 
-import { formatPreviousPeriod, formatValue } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { ShareTable } from '../shared/ShareTable';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toValueSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
-import {
+import { formatPreviousPeriod, formatValue } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { ShareTable } from "../shared/ShareTable";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toValueSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsFilter,
   StatsGrouping,
   StatsPeriod,
@@ -33,10 +37,10 @@ import {
   StatsTone,
   StatsValueComparison,
   StatsValueSeries,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import "../shared/stats.css";
 
 /**
  * Traffic-light slice colors of the status tones the server guesses from the status names.
@@ -96,23 +100,30 @@ interface OrdersRevenueTemplateProps {
   readonly pagePath: string | null;
 }
 
-
 function toFilter(report: OrdersRevenueResult): OrdersRevenueFilter {
   // Orders have no channel; the range filter type is shared with channel reports.
   return {
-    range: { from: report.from, to: report.to, grouping: report.grouping, channelId: null },
+    range: {
+      from: report.from,
+      to: report.to,
+      grouping: report.grouping,
+      channelId: null,
+    },
     orderStatusId: report.orderStatusId,
   };
 }
 
-
 export const OrdersRevenueTemplate = (props: OrdersRevenueTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<
-    OrdersRevenueResult,
-    OrdersRevenueFilter
-  >(props.report);
-  const [filter, setFilter] = useState<OrdersRevenueFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<OrdersRevenueResult, OrdersRevenueFilter>(props.report);
+  const [filter, setFilter] = useState<OrdersRevenueFilter>(() =>
+    toFilter(props.report),
+  );
 
   const handleFilterChange = (next: OrdersRevenueFilter) => {
     setFilter(next);
@@ -126,16 +137,28 @@ export const OrdersRevenueTemplate = (props: OrdersRevenueTemplateProps) => {
   const { totals, byStatus, topProducts, periods } = report;
   const ordersHref = toAdminHref(report.ordersPath, props.pagePath);
   const rangeText = `${report.from} – ${report.to}`;
-  const statusName = report.statuses.find((s) => s.id === report.orderStatusId)?.displayName;
-  const statusSuffix = report.orderStatusId === null ? '' : `_status-${report.orderStatusId}`;
+  const statusName = report.statuses.find(
+    (s) => s.id === report.orderStatusId,
+  )?.displayName;
+  const statusSuffix =
+    report.orderStatusId === null ? "" : `_status-${report.orderStatusId}`;
 
   const emptyMessage = !report.commerceAvailable
-    ? 'Digital commerce tables were not found in this project, so there are no orders to show.'
-    : `No orders${statusName ? ` in status ${statusName}` : ''} in the selected range. Try a longer range or another status.`;
+    ? "Digital commerce tables were not found in this project, so there are no orders to show."
+    : `No orders${statusName ? ` in status ${statusName}` : ""} in the selected range. Try a longer range or another status.`;
 
-  const ordersSeries = useMemo(() => toValueSeries(report.orders), [report.orders]);
-  const revenueSeries = useMemo(() => toValueSeries(report.revenue), [report.revenue]);
-  const trendSeries = useMemo(() => [ordersSeries, revenueSeries], [ordersSeries, revenueSeries]);
+  const ordersSeries = useMemo(
+    () => toValueSeries(report.orders),
+    [report.orders],
+  );
+  const revenueSeries = useMemo(
+    () => toValueSeries(report.revenue),
+    [report.revenue],
+  );
+  const trendSeries = useMemo(
+    () => [ordersSeries, revenueSeries],
+    [ordersSeries, revenueSeries],
+  );
   const hasOrders = report.orders.total > 0;
 
   const slices = useMemo<StatsShareSlice[]>(
@@ -153,47 +176,51 @@ export const OrdersRevenueTemplate = (props: OrdersRevenueTemplateProps) => {
 
   const productCaptions = useMemo<StatsRankedCaptions>(
     () => ({
-      label: 'Product',
-      secondaryLabel: 'SKU',
-      value: 'Revenue',
-      valueKind: topProducts.valueKind ?? 'Amount',
-      secondaryValue: 'Quantity',
-      secondaryValueKind: topProducts.secondaryValueKind ?? 'Count',
+      label: "Product",
+      secondaryLabel: "SKU",
+      value: "Revenue",
+      valueKind: topProducts.valueKind ?? "Amount",
+      secondaryValue: "Quantity",
+      secondaryValueKind: topProducts.secondaryValueKind ?? "Count",
       previousValue: `Revenue ${formatPreviousPeriod(totals.revenue)}`,
-      change: 'Change',
+      change: "Change",
     }),
     [topProducts.valueKind, topProducts.secondaryValueKind, totals.revenue],
   );
 
   const exportTrendCsv = () => {
     saveCsv(
-      'orders-revenue',
+      "orders-revenue",
       `orders-revenue${statusSuffix}_${report.from}_${report.to}_${report.grouping.toLowerCase()}.csv`,
-      toTimeSeriesCsv(periods, trendSeries.map(toRawCsvSeries), { includeTotal: false }),
+      toTimeSeriesCsv(periods, trendSeries.map(toRawCsvSeries), {
+        includeTotal: false,
+      }),
     );
   };
 
   const exportStatusCsv = () => {
     saveCsv(
-      'orders-by-status',
+      "orders-by-status",
       `orders-by-status_${report.from}_${report.to}.csv`,
-      toShareCsv(slices, 'Status', 'Orders', `Revenue ${rawAmountNote}`),
+      toShareCsv(slices, "Status", "Orders", `Revenue ${rawAmountNote}`),
     );
   };
 
   const exportProductsCsv = () => {
     saveCsv(
-      'orders-top-products',
+      "orders-top-products",
       `orders-top-products${statusSuffix}_${topProducts.from}_${topProducts.to}.csv`,
       toRankedCsv(topProducts.items, {
         ...productCaptions,
         value: `${productCaptions.value} ${rawAmountNote}`,
-        previousValue: `${productCaptions.previousValue ?? ''} ${rawAmountNote}`,
+        previousValue: `${productCaptions.previousValue ?? ""} ${rawAmountNote}`,
       }),
     );
   };
 
-  const filteredHint = statusName ? ` Only orders in status ${statusName}.` : '';
+  const filteredHint = statusName
+    ? ` Only orders in status ${statusName}.`
+    : "";
   const changeHint = `Change compares with the ${formatPreviousPeriod(totals.orders)} (${totals.orders.previousFrom} – ${totals.orders.previousTo}). "New" means no revenue in that period.`;
 
   return (
@@ -201,7 +228,9 @@ export const OrdersRevenueTemplate = (props: OrdersRevenueTemplateProps) => {
       <StatsFilterBar
         filter={filter.range}
         today={props.today}
-        onChange={(range) => handleFilterChange({ ...filter, range })}
+        onChange={(range) => {
+          handleFilterChange({ ...filter, range });
+        }}
         onRefresh={handleRefresh}
         isLoading={isLoading}
         updatedAt={report.updatedAt}
@@ -220,7 +249,9 @@ export const OrdersRevenueTemplate = (props: OrdersRevenueTemplateProps) => {
         <OrderStatusSelect
           statuses={report.statuses}
           value={filter.orderStatusId}
-          onChange={(orderStatusId) => handleFilterChange({ ...filter, orderStatusId })}
+          onChange={(orderStatusId) => {
+            handleFilterChange({ ...filter, orderStatusId });
+          }}
         />
       </StatsFilterBar>
 
@@ -300,7 +331,7 @@ export const OrdersRevenueTemplate = (props: OrdersRevenueTemplateProps) => {
               labelCaption="Status"
               valueCaption="Orders"
               secondaryValueCaption="Revenue"
-              secondaryValueKind={byStatus.secondaryValueKind ?? 'Amount'}
+              secondaryValueKind={byStatus.secondaryValueKind ?? "Amount"}
             />
           )}
         />
@@ -321,12 +352,17 @@ export const OrdersRevenueTemplate = (props: OrdersRevenueTemplateProps) => {
             ariaLabel={`Top products by revenue, ${rangeText}`}
           />
         )}
-        renderTable={() => <RankedTable items={topProducts.items} captions={productCaptions} />}
+        renderTable={() => (
+          <RankedTable items={topProducts.items} captions={productCaptions} />
+        )}
       />
 
       <DataRetentionNote
         message="Revenue is the order grand total (incl. shipping and tax) as stored when the order was placed. Amounts are formatted by the project's price formatter (its currency) and are not converted between currencies. CSV exports have the raw numbers. Orders are grouped by the date they were created; deleted orders are not counted."
-        link={{ href: commerceDocsUrl, label: 'Learn how to manage commerce stores' }}
+        link={{
+          href: commerceDocsUrl,
+          label: "Learn how to manage commerce stores",
+        }}
       />
     </div>
   );

@@ -9,7 +9,7 @@ public class FormSubmissionsServiceTests
 {
     private static readonly StatsQuery query = new(new(2026, 9, 1), new(2026, 9, 30), StatsGrouping.Day, null);
 
-    private static readonly FormDefinition[] forms = [new(4, "Contact", "Contact us", "Form_Contact")];
+    private static readonly FormDefinition[] forms = [new(4, "Contact", "Contact us", "Form_Contact", WorkspaceId: 2)];
 
     private FakeRepository repository = null!;
     private FakeCache cache = null!;
@@ -55,8 +55,21 @@ public class FormSubmissionsServiceTests
 
         var result = await service.GetReport(query, refresh: false, CancellationToken.None);
 
-        Assert.That(result.Forms.Items.Single().AdminPath, Is.EqualTo("/FormSubmissionsTab/4"));
-        Assert.That(adminLinks.Calls.Single(), Is.EqualTo((typeof(FormSubmissionsTab), typeof(FormEditSection), (object)4)));
+        Assert.That(result.Forms.Items.Single().AdminPath, Is.EqualTo("/FormSubmissionsTab/2/4"));
+        var call = adminLinks.Calls.Single();
+        Assert.That(call.Page, Is.EqualTo(typeof(FormSubmissionsTab)));
+        Assert.That(call.Parameters, Is.EqualTo(new (Type, object)[] { (typeof(FormsWorkspace), 2), (typeof(FormEditSection), 4) }));
+    }
+
+    [Test]
+    public async Task GetReport_HasNoLink_WhenFormHasNoWorkspace()
+    {
+        repository.Data = new([forms[0] with { WorkspaceId = null }], []);
+
+        var result = await service.GetReport(query, refresh: false, CancellationToken.None);
+
+        Assert.That(result.Forms.Items.Single().AdminPath, Is.Null);
+        Assert.That(adminLinks.Calls, Is.Empty);
     }
 
     [Test]
@@ -119,7 +132,7 @@ public class FormSubmissionsServiceTests
         await service.GetReport(query, refresh: false, CancellationToken.None);
 
         var settings = cache.Settings.Single();
-        Assert.That(settings.GetCacheDependency, Is.Null);
+        Assert.That(settings.GetCacheDependency is null, Is.True);
         Assert.That(settings.CacheMinutes, Is.EqualTo(StatsCache.CacheMinutes));
         Assert.That(settings.CacheItemName, Does.Contain("form-submissions"));
     }
@@ -144,13 +157,13 @@ public class FormSubmissionsServiceTests
     {
         public bool ReturnNull { get; set; }
 
-        public List<(Type Page, Type ParameterPage, object Value)> Calls { get; } = [];
+        public List<(Type Page, (Type Page, object Value)[] Parameters)> Calls { get; } = [];
 
         public string? GetPath<TPage>(PageParameterValues? parameters = null)
         {
-            var parameter = parameters!.Single();
-            Calls.Add((typeof(TPage), parameter.Key, parameter.Value));
-            return ReturnNull ? null : $"/{typeof(TPage).Name}/{parameter.Value}";
+            var values = parameters!.Select(parameter => (parameter.Key, parameter.Value)).ToArray();
+            Calls.Add((typeof(TPage), values));
+            return ReturnNull ? null : $"/{typeof(TPage).Name}/{string.Join("/", values.Select(value => value.Value))}";
         }
     }
 }

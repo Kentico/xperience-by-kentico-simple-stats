@@ -1,7 +1,16 @@
-import { ButtonColor, ButtonSize, Card, Headline, HeadlineSize, LinkButton, Spinner } from '@kentico/xperience-admin-components';
-import React, { ReactNode } from 'react';
+import {
+  ButtonColor,
+  ButtonSize,
+  Card,
+  Headline,
+  HeadlineSize,
+  LinkButton,
+  Spinner,
+} from "@kentico/xperience-admin-components";
+import type { ReactNode } from "react";
+import React from "react";
 
-import { formatUpdated } from './format';
+import { formatUpdated } from "./format";
 
 export interface OverviewCardProps {
   readonly headline: string;
@@ -26,18 +35,24 @@ export const OverviewCard = ({
   isLoading,
   hasError,
   available = true,
-  notSetUpMessage = 'Not set up in this project.',
+  notSetUpMessage = "Not set up in this project.",
   updatedAt,
   reportHref,
-  reportLabel = 'Open report',
+  reportLabel = "Open report",
   children,
 }: OverviewCardProps) => {
   const updated = updatedAt ? formatUpdated(updatedAt) : null;
-  const text = [description, updated ? `Data from ${updated}.` : null].filter(Boolean).join(' ');
+  const text = [description, updated ? `Data from ${updated}.` : null]
+    .filter(Boolean)
+    .join(" ");
 
   let content: ReactNode;
   if (hasError) {
-    content = <div className="SimpleStats-error">This part could not be loaded. Select Refresh to try again.</div>;
+    content = (
+      <div className="SimpleStats-error">
+        This part could not be loaded. Select Refresh to try again.
+      </div>
+    );
   } else if (isLoading) {
     content = (
       <div className="SimpleStats-overviewLoading">
@@ -57,7 +72,12 @@ export const OverviewCard = ({
           <Headline size={HeadlineSize.M}>{headline}</Headline>
           {reportHref && (
             <div className="SimpleStats-tileActions">
-              <LinkButton label={reportLabel} color={ButtonColor.Tertiary} size={ButtonSize.S} href={reportHref} />
+              <LinkButton
+                label={reportLabel}
+                color={ButtonColor.Tertiary}
+                size={ButtonSize.S}
+                href={reportHref}
+              />
             </div>
           )}
         </div>

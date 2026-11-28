@@ -142,7 +142,7 @@ public class EventLogReportServiceTests
         await service.GetReport(query, refresh: false, CancellationToken.None);
 
         var cacheSettings = cache.Settings.Single();
-        Assert.That(cacheSettings.GetCacheDependency, Is.Null);
+        Assert.That(cacheSettings.GetCacheDependency is null, Is.True);
         Assert.That(cacheSettings.CacheMinutes, Is.EqualTo(StatsCache.CacheMinutes));
         Assert.That(cacheSettings.CacheItemName, Does.Contain("event-log"));
     }

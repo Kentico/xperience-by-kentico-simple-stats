@@ -1,35 +1,46 @@
-import { Callout, CalloutPlacementType, CalloutType, InfoCard } from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
+import {
+  Callout,
+  CalloutPlacementType,
+  CalloutType,
+  InfoCard,
+} from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
 
-import { toAdminHref } from '../shared/adminLinks';
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
+import { toAdminHref } from "../shared/adminLinks";
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
 import {
   channelsForContentKind,
   contentKindLabel,
   contentKindOptions,
   fitRangeContentChannel,
-} from '../shared/contentKinds';
-import { toTimeSeriesCsv } from '../shared/csv';
-import { OptionToggle } from '../shared/filterControls';
-import { numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toStatsSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
-import {
+} from "../shared/contentKinds";
+import { toTimeSeriesCsv } from "../shared/csv";
+import { OptionToggle } from "../shared/filterControls";
+import { numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toStatsSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsChannelOption,
   StatsComparison,
   StatsFilter,
   StatsGrouping,
   StatsRankedItem,
   StatsTimeSeriesResult,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import { EditorContribution, editorChartCaptions, EditorTable, toEditorCsv, toEditorRankedItems } from './EditorTable';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import type { EditorContribution } from "./EditorTable";
+import {
+  editorChartCaptions,
+  EditorTable,
+  toEditorCsv,
+  toEditorRankedItems,
+} from "./EditorTable";
+import "../shared/stats.css";
 
 /** Mirrors `EditorContributionsResult`. */
 interface EditorContributionsResult {
@@ -74,31 +85,47 @@ interface EditorContributionsTemplateProps {
   readonly pagePath: string | null;
 }
 
-const variantHint = 'Counts are per language variant: an item in two languages counts twice.';
+const variantHint =
+  "Counts are per language variant: an item in two languages counts twice.";
 
 const lastModifiedHint =
-  'Only the latest change of each language variant is stored, so earlier changes, also by other users, are not counted.';
+  "Only the latest change of each language variant is stored, so earlier changes, also by other users, are not counted.";
 
 const systemUserHint =
-  'System users (the service user used by imports and automation, or the public user) are shown as their own row. Changes by users that no longer exist are shown as Unknown user.';
+  "System users (the service user used by imports and automation, or the public user) are shown as their own row. Changes by users that no longer exist are shown as Unknown user.";
 
 const disabledHint =
-  'Content versioning is not enabled (Settings → Content → Content versioning), so publishing is not tracked per user.';
+  "Content versioning is not enabled (Settings → Content → Content versioning), so publishing is not tracked per user.";
 
-function toFilter(report: EditorContributionsResult): EditorContributionsFilter {
+function toFilter(
+  report: EditorContributionsResult,
+): EditorContributionsFilter {
   return {
-    range: { from: report.from, to: report.to, grouping: report.grouping, channelId: report.channelId },
+    range: {
+      from: report.from,
+      to: report.to,
+      grouping: report.grouping,
+      channelId: report.channelId,
+    },
     kind: report.kind,
   };
 }
 
-export const EditorContributionsTemplate = (props: EditorContributionsTemplateProps) => {
+export const EditorContributionsTemplate = (
+  props: EditorContributionsTemplateProps,
+) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<
-    EditorContributionsResult,
-    EditorContributionsFilter
-  >(props.report);
-  const [filter, setFilter] = useState<EditorContributionsFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<EditorContributionsResult, EditorContributionsFilter>(
+    props.report,
+  );
+  const [filter, setFilter] = useState<EditorContributionsFilter>(() =>
+    toFilter(props.report),
+  );
 
   const channels = useMemo(
     () => channelsForContentKind(props.channels, filter.kind),
@@ -116,30 +143,41 @@ export const EditorContributionsTemplate = (props: EditorContributionsTemplatePr
   };
 
   const { pagePath } = props;
-  const getRankedHref = useCallback((item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath), [pagePath]);
-  const getUserHref = useCallback((item: EditorContribution) => toAdminHref(item.adminPath, pagePath), [pagePath]);
+  const getRankedHref = useCallback(
+    (item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
+  const getUserHref = useCallback(
+    (item: EditorContribution) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
 
   const { series: trend } = report;
   const series = useMemo(() => toStatsSeries(trend.series), [trend.series]);
-  const userItems = useMemo(() => toEditorRankedItems(report.byUser), [report.byUser]);
+  const userItems = useMemo(
+    () => toEditorRankedItems(report.byUser),
+    [report.byUser],
+  );
 
   const rangeText = `${report.from} – ${report.to}`;
   const period = trend.grouping.toLowerCase();
-  const fileSuffix = `${report.from}_${report.to}_${(report.kind ?? 'all').toLowerCase()}${report.channelId ? `_channel-${report.channelId}` : ''}`;
+  const fileSuffix = `${report.from}_${report.to}_${(report.kind ?? "all").toLowerCase()}${report.channelId ? `_channel-${report.channelId}` : ""}`;
   const historyText =
     report.versionHistoryLength > 0
       ? ` It keeps the last ${numberFormat.format(report.versionHistoryLength)} versions of each language variant, so older publishes are missing.`
-      : '';
+      : "";
   const publishedHint = `Published counts every publish (first and later ones) by the user, read from content version history. History starts when content versioning was enabled, so earlier publishes are not counted. Emails are not versioned.${historyText}`;
-  const filterText = report.kind ? ` ${contentKindLabel(report.kind)} only.` : '';
+  const filterText = report.kind
+    ? ` ${contentKindLabel(report.kind)} only.`
+    : "";
   const listText =
     report.userCount > report.byUser.length
       ? ` Shows the top ${numberFormat.format(report.byUser.length)} of ${numberFormat.format(report.userCount)} users.`
-      : '';
+      : "";
 
   const exportUsersCsv = () => {
     saveCsv(
-      'editor-contributions-users',
+      "editor-contributions-users",
       `editor-contributions-users_${fileSuffix}.csv`,
       toEditorCsv(report.byUser, report.versionHistoryEnabled, getUserHref),
     );
@@ -147,13 +185,14 @@ export const EditorContributionsTemplate = (props: EditorContributionsTemplatePr
 
   const exportSeriesCsv = () => {
     saveCsv(
-      'editor-contributions-series',
+      "editor-contributions-series",
       `editor-contributions-series_${fileSuffix}_${period}.csv`,
       toTimeSeriesCsv(trend.periods, series),
     );
   };
 
-  const emptyMessage = 'No content was created or changed in the selected range. Try a longer range.';
+  const emptyMessage =
+    "No content was created or changed in the selected range. Try a longer range.";
 
   return (
     <div className="SimpleStats-root">
@@ -161,7 +200,9 @@ export const EditorContributionsTemplate = (props: EditorContributionsTemplatePr
         filter={filter.range}
         today={props.today}
         channels={channels}
-        onChange={(range) => handleFilterChange({ ...filter, range })}
+        onChange={(range) => {
+          handleFilterChange({ ...filter, range });
+        }}
         onRefresh={handleRefresh}
         isLoading={isLoading}
         updatedAt={report.updatedAt}
@@ -170,7 +211,9 @@ export const EditorContributionsTemplate = (props: EditorContributionsTemplatePr
           label={contentKindOptions.label}
           items={contentKindOptions.items}
           value={filter.kind}
-          onChange={(kind) => handleFilterChange({ ...filter, kind })}
+          onChange={(kind) => {
+            handleFilterChange({ ...filter, kind });
+          }}
         />
       </StatsFilterBar>
 
@@ -201,7 +244,12 @@ export const EditorContributionsTemplate = (props: EditorContributionsTemplatePr
             noun="publishes"
           />
         ) : (
-          <InfoCard caption="Published" tooltip={disabledHint} text="–" details="Content versioning is off" />
+          <InfoCard
+            caption="Published"
+            tooltip={disabledHint}
+            text="–"
+            details="Content versioning is off"
+          />
         )}
       </div>
 
@@ -224,7 +272,11 @@ export const EditorContributionsTemplate = (props: EditorContributionsTemplatePr
           />
         )}
         renderTable={() => (
-          <EditorTable items={report.byUser} showPublished={report.versionHistoryEnabled} getAdminHref={getUserHref} />
+          <EditorTable
+            items={report.byUser}
+            showPublished={report.versionHistoryEnabled}
+            getAdminHref={getUserHref}
+          />
         )}
       />
 
@@ -237,16 +289,32 @@ export const EditorContributionsTemplate = (props: EditorContributionsTemplatePr
         emptyMessage="No content was created in the selected range. Try a longer range."
         onExportCsv={exportSeriesCsv}
         renderChart={() => (
-          <StackedColumnChart periods={trend.periods} series={series} ariaLabel={`Content created per user, ${rangeText}`} />
+          <StackedColumnChart
+            periods={trend.periods}
+            series={series}
+            ariaLabel={`Content created per user, ${rangeText}`}
+          />
         )}
-        renderTable={() => <TimeSeriesTable grouping={trend.grouping} periods={trend.periods} series={series} />}
+        renderTable={() => (
+          <TimeSeriesTable
+            grouping={trend.grouping}
+            periods={trend.periods}
+            series={series}
+          />
+        )}
       />
 
-      <Callout type={CalloutType.QuickTip} placement={CalloutPlacementType.OnDesk} headline="How contributions are counted">
+      <Callout
+        type={CalloutType.QuickTip}
+        placement={CalloutPlacementType.OnDesk}
+        headline="How contributions are counted"
+      >
         <p>
-          {variantHint} Created is who created the language variant. Last modified is who made its latest change.{' '}
-          {lastModifiedHint} {report.versionHistoryEnabled ? publishedHint : disabledHint} Deleted items are not counted,
-          also not for past dates. Page folders are left out.
+          {variantHint} Created is who created the language variant. Last
+          modified is who made its latest change. {lastModifiedHint}{" "}
+          {report.versionHistoryEnabled ? publishedHint : disabledHint} Deleted
+          items are not counted, also not for past dates. Page folders are left
+          out.
         </p>
       </Callout>
     </div>

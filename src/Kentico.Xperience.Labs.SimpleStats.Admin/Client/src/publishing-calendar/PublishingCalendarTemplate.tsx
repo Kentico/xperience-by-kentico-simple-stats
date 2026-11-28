@@ -1,24 +1,40 @@
-import { Callout, CalloutPlacementType, CalloutType, InfoCard } from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
-
-import { toAdminHref } from '../shared/adminLinks';
-import { channelsForContentKind, contentKindOptions, fitContentChannel } from '../shared/contentKinds';
-import { numberFormat } from '../shared/format';
-import { SnapshotFilterBar, SnapshotKindOptions, SnapshotWindowOptions } from '../shared/SnapshotFilterBar';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsTile } from '../shared/StatsTile';
-import { toStatsSeries } from '../shared/timeSeries';
-import { StatsChannelOption, StatsSnapshotFilter, StatsTimeSeriesResult } from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import '../shared/stats.css';
-
 import {
+  Callout,
+  CalloutPlacementType,
+  CalloutType,
+  InfoCard,
+} from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
+
+import { toAdminHref } from "../shared/adminLinks";
+import {
+  channelsForContentKind,
+  contentKindOptions,
+  fitContentChannel,
+} from "../shared/contentKinds";
+import { numberFormat } from "../shared/format";
+import type {
+  SnapshotKindOptions,
+  SnapshotWindowOptions,
+} from "../shared/SnapshotFilterBar";
+import { SnapshotFilterBar } from "../shared/SnapshotFilterBar";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsTile } from "../shared/StatsTile";
+import { toStatsSeries } from "../shared/timeSeries";
+import type {
+  StatsChannelOption,
+  StatsSnapshotFilter,
+  StatsTimeSeriesResult,
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import "../shared/stats.css";
+
+import type {
   PublishingCalendarItem,
   PublishingItemCaptions,
-  PublishingItemTable,
-  toPublishingCsv,
-} from './PublishingItemTable';
+} from "./PublishingItemTable";
+import { PublishingItemTable, toPublishingCsv } from "./PublishingItemTable";
 
 /** Mirrors `PublishingCalendarResult`. */
 interface PublishingCalendarResult {
@@ -59,30 +75,45 @@ interface PublishingCalendarTemplateProps {
 /** Content kinds without headless items: they cannot be scheduled to publish or unpublish (mirrors `PublishingCalendarReportBuilder.Kinds`). */
 const kinds: SnapshotKindOptions = {
   ...contentKindOptions,
-  items: contentKindOptions.items.filter((item) => item.id !== 'Headless'),
+  items: contentKindOptions.items.filter((item) => item.id !== "Headless"),
 };
 
-const eventCaptions: PublishingItemCaptions = { when: 'Scheduled for', action: 'Action' };
+const eventCaptions: PublishingItemCaptions = {
+  when: "Scheduled for",
+  action: "Action",
+};
 
-const recentCaptions: PublishingItemCaptions = { when: 'Published' };
+const recentCaptions: PublishingItemCaptions = { when: "Published" };
 
 const schedulerHint =
-  'The system checks for scheduled items once per minute; large batches can take several minutes. Editing a scheduled item cancels its schedule.';
+  "The system checks for scheduled items once per minute; large batches can take several minutes. Editing a scheduled item cancels its schedule.";
 
 const variantHint =
-  'Publishes and unpublishes count per language variant (an item scheduled in two languages counts twice); sends count per email.';
+  "Publishes and unpublishes count per language variant (an item scheduled in two languages counts twice); sends count per email.";
 
 function toFilter(report: PublishingCalendarResult): StatsSnapshotFilter {
-  return { kind: report.kind, channelId: report.channelId, window: report.window };
+  return {
+    kind: report.kind,
+    channelId: report.channelId,
+    window: report.window,
+  };
 }
 
-export const PublishingCalendarTemplate = (props: PublishingCalendarTemplateProps) => {
+export const PublishingCalendarTemplate = (
+  props: PublishingCalendarTemplateProps,
+) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<
-    PublishingCalendarResult,
-    StatsSnapshotFilter
-  >(props.report);
-  const [filter, setFilter] = useState<StatsSnapshotFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<PublishingCalendarResult, StatsSnapshotFilter>(
+    props.report,
+  );
+  const [filter, setFilter] = useState<StatsSnapshotFilter>(() =>
+    toFilter(props.report),
+  );
 
   const channels = useMemo(
     () => channelsForContentKind(props.channels, filter.kind),
@@ -90,7 +121,7 @@ export const PublishingCalendarTemplate = (props: PublishingCalendarTemplateProp
   );
 
   const windows = useMemo<SnapshotWindowOptions>(
-    () => ({ label: 'Scheduled in the next', days: props.windows }),
+    () => ({ label: "Scheduled in the next", days: props.windows }),
     [props.windows],
   );
 
@@ -110,20 +141,26 @@ export const PublishingCalendarTemplate = (props: PublishingCalendarTemplateProp
     [pagePath],
   );
 
-  const daySeries = useMemo(() => toStatsSeries(report.days.series), [report.days.series]);
+  const daySeries = useMemo(
+    () => toStatsSeries(report.days.series),
+    [report.days.series],
+  );
 
   const windowText = `the next ${numberFormat.format(report.window)} days`;
   const recentText = `the last ${numberFormat.format(report.recentDays)} days`;
-  const upcomingTotal = report.upcomingPublish + report.upcomingUnpublish + report.upcomingSend;
+  const upcomingTotal =
+    report.upcomingPublish + report.upcomingUnpublish + report.upcomingSend;
 
   const listedText = (shown: number, total: number) =>
-    total > shown ? ` The first ${numberFormat.format(shown)} of ${numberFormat.format(total)} are listed.` : '';
+    total > shown
+      ? ` The first ${numberFormat.format(shown)} of ${numberFormat.format(total)} are listed.`
+      : "";
 
-  const fileSuffix = `${report.window}d_${(report.kind ?? 'all').toLowerCase()}${report.channelId ? `_channel-${report.channelId}` : ''}`;
+  const fileSuffix = `${report.window}d_${(report.kind ?? "all").toLowerCase()}${report.channelId ? `_channel-${report.channelId}` : ""}`;
 
   const exportUpcomingCsv = () => {
     saveCsv(
-      'publishing-calendar-upcoming',
+      "publishing-calendar-upcoming",
       `publishing-calendar-upcoming_${fileSuffix}.csv`,
       toPublishingCsv(report.upcoming, eventCaptions, getItemHref),
     );
@@ -131,7 +168,7 @@ export const PublishingCalendarTemplate = (props: PublishingCalendarTemplateProp
 
   const exportRecentCsv = () => {
     saveCsv(
-      'publishing-calendar-recent',
+      "publishing-calendar-recent",
       `publishing-calendar-recent_${fileSuffix}.csv`,
       toPublishingCsv(report.recent, recentCaptions, getItemHref),
     );
@@ -193,7 +230,11 @@ export const PublishingCalendarTemplate = (props: PublishingCalendarTemplateProp
           />
         )}
         renderTable={() => (
-          <PublishingItemTable items={report.upcoming} captions={eventCaptions} getAdminHref={getItemHref} />
+          <PublishingItemTable
+            items={report.upcoming}
+            captions={eventCaptions}
+            getAdminHref={getItemHref}
+          />
         )}
       />
 
@@ -206,13 +247,22 @@ export const PublishingCalendarTemplate = (props: PublishingCalendarTemplateProp
         emptyMessage={`No content was published in ${recentText}.`}
         onExportCsv={exportRecentCsv}
         renderTable={() => (
-          <PublishingItemTable items={report.recent} captions={recentCaptions} getAdminHref={getItemHref} />
+          <PublishingItemTable
+            items={report.recent}
+            captions={recentCaptions}
+            getAdminHref={getItemHref}
+          />
         )}
       />
 
-      <Callout type={CalloutType.QuickTip} placement={CalloutPlacementType.OnDesk} headline="Scheduling">
+      <Callout
+        type={CalloutType.QuickTip}
+        placement={CalloutPlacementType.OnDesk}
+        headline="Scheduling"
+      >
         <p>
-          {schedulerHint} {variantHint} Sends are regular emails only. Items in all workspaces are counted.
+          {schedulerHint} {variantHint} Sends are regular emails only. Items in
+          all workspaces are counted.
         </p>
       </Callout>
     </div>

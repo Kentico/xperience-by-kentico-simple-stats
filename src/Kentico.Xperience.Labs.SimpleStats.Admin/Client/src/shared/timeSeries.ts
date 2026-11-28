@@ -1,10 +1,16 @@
-import { StatsGrouping, StatsPeriod, StatsSeries, StatsTimeSeries, StatsValueSeries } from './types';
+import type {
+  StatsGrouping,
+  StatsPeriod,
+  StatsSeries,
+  StatsTimeSeries,
+  StatsValueSeries,
+} from "./types";
 
 /** Caption of the period column per grouping. */
 export const periodCaption: Record<StatsGrouping, string> = {
-  Day: 'Day',
-  Week: 'Week starting',
-  Month: 'Month',
+  Day: "Day",
+  Week: "Week starting",
+  Month: "Month",
 };
 
 /** Sum of all series per period. */
@@ -18,8 +24,14 @@ export function periodTotals(
 }
 
 /** Maps server time series to chart/table series. */
-export function toStatsSeries(series: readonly StatsTimeSeries[]): StatsSeries[] {
-  return series.map((s) => ({ key: s.key, name: s.displayName, values: s.values }));
+export function toStatsSeries(
+  series: readonly StatsTimeSeries[],
+): StatsSeries[] {
+  return series.map((s) => ({
+    key: s.key,
+    name: s.displayName,
+    values: s.values,
+  }));
 }
 
 /** Maps a server decimal series (`StatsValueSeries`) to a chart/table series, keeping its kind and formatted texts. */

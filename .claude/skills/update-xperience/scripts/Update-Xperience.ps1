@@ -100,6 +100,20 @@ function Invoke-Native([scriptblock]$command, [int[]]$AllowedExitCodes = @(0)) {
     }
 }
 
+# Copies a tree, skipping the named directories and files at any depth
+function Copy-Tree($source, $destination, [string[]]$ExcludeDirectories = @(), [string[]]$ExcludeFiles = @()) {
+    New-Item -ItemType Directory $destination -Force | Out-Null
+    foreach ($item in Get-ChildItem -LiteralPath $source -Force) {
+        if ($item.PSIsContainer) {
+            if ($ExcludeDirectories -contains $item.Name) { continue }
+            Copy-Tree $item.FullName (Join-Path $destination $item.Name) $ExcludeDirectories $ExcludeFiles
+        }
+        elseif ($ExcludeFiles -notcontains $item.Name) {
+            Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $destination $item.Name) -Force
+        }
+    }
+}
+
 function New-Pristine($templateVersion, $name) {
     # Private template hive per version: leaves the user's installed templates alone and avoids
     # "Sequence contains more than one matching element" when the global hive has duplicate entries
@@ -109,7 +123,9 @@ function New-Pristine($templateVersion, $name) {
     # 104: the skipped "dotnet tool restore" post action; the project is still created
     Invoke-Native { dotnet new kentico-xperience-sample-mvc -n DancingGoat -o $dg --no-restore --allow-scripts No --no-update-check --debug:custom-hive $hive } -AllowedExitCodes 0, 104
     $admin = Join-Path $work "$name-admin"
-    Invoke-Native { dotnet new kentico-xperience-admin-sample -n Admin -o $admin --no-restore --no-update-check --debug:custom-hive $hive }
+    # dotnet new accepts --allow-scripts only for templates with script post actions; the admin sample dropped them in 31.11.0
+    $allowScripts = if ((dotnet new kentico-xperience-admin-sample -h --debug:custom-hive $hive 2>&1) -match '--allow-scripts') { '--allow-scripts', 'No' } else { @() }
+    Invoke-Native { dotnet new kentico-xperience-admin-sample -n Admin -o $admin --no-restore @allowScripts --no-update-check --debug:custom-hive $hive }
     return @{ DancingGoat = $dg; Admin = $admin }
 }
 
@@ -173,8 +189,7 @@ if ($updateDancingGoat) {
     try {
         function Sync-Tree($source) {
             Get-ChildItem $merge -Force | Where-Object Name -NE '.git' | Remove-Item -Recurse -Force
-            robocopy $source $merge /E /XD bin obj node_modules .git /NFL /NDL /NJH /NJS /NP | Out-Null
-            if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $LASTEXITCODE" }
+            Copy-Tree $source $merge -ExcludeDirectories bin, obj, node_modules, .git
             Set-Content (Join-Path $merge '.gitattributes') '* text=auto eol=lf' -NoNewline
             git add -A --renormalize . 2>$null
             git add -A 2>$null
@@ -213,8 +228,7 @@ if ($updateDancingGoat) {
     $dgPath = Join-Path $root 'examples/DancingGoat'
     git -C $root ls-files -z -- examples/DancingGoat | ForEach-Object { $_ -split "`0" } | Where-Object { $_ } |
         ForEach-Object { Remove-Item (Join-Path $root $_) -Force }
-    robocopy $merge $dgPath /E /XD .git /XF .gitattributes /NFL /NDL /NJH /NJS /NP | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $LASTEXITCODE" }
+    Copy-Tree $merge $dgPath -ExcludeDirectories .git -ExcludeFiles .gitattributes
     Get-ChildItem $dgPath -Recurse -Directory | Sort-Object { $_.FullName.Length } -Descending |
         Where-Object { -not (Get-ChildItem $_.FullName -Force) } | Remove-Item
 
@@ -249,8 +263,21 @@ if ($updateLibraries) {
                 if (-not $block.Success) { continue }
                 $updated = $block.Value
                 foreach ($dep in $sample.$section.PSObject.Properties) {
-                    $pattern = "(`"$([regex]::Escape($dep.Name))`":\s*`")[^`"]+(`")"
-                    $updated = $updated -replace $pattern, "`${1}$($dep.Value)`${2}"
+                    $pattern = "(`"$([regex]::Escape($dep.Name))`":\s*`")([^`"]+)(`")"
+                    $updated = [regex]::Replace($updated, $pattern, {
+                            param($m)
+                            # @kentico/* follow the target exactly; other packages only move up, so newer
+                            # versions from Dependabot are not lowered to the sample's
+                            $keep = $false
+                            if ($dep.Name -notlike '@kentico/*') {
+                                $current = $null; $sampleVersion = $null
+                                if ([System.Management.Automation.SemanticVersion]::TryParse($m.Groups[2].Value.TrimStart('^', '~'), [ref]$current) -and
+                                    [System.Management.Automation.SemanticVersion]::TryParse($dep.Value.TrimStart('^', '~'), [ref]$sampleVersion)) {
+                                    $keep = $current -ge $sampleVersion
+                                }
+                            }
+                            if ($keep) { $m.Value } else { $m.Groups[1].Value + $dep.Value + $m.Groups[3].Value }
+                        })
                 }
                 $text = $text.Remove($block.Index, $block.Length).Insert($block.Index, $updated)
             }

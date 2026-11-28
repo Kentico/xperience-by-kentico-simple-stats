@@ -7,12 +7,13 @@ import {
   HeadlineSize,
   IconToggleButtons,
   Spinner,
-} from '@kentico/xperience-admin-components';
-import React, { ReactNode, useState } from 'react';
+} from "@kentico/xperience-admin-components";
+import type { ReactNode } from "react";
+import React, { useState } from "react";
 
-import { useCanExport } from './exportPermission';
+import { useCanExport } from "./exportPermission";
 
-export type StatsTileView = 'chart' | 'table';
+export type StatsTileView = "chart" | "table";
 
 export interface StatsTileProps {
   readonly headline: string;
@@ -33,8 +34,18 @@ export interface StatsTileProps {
 }
 
 const viewItems = [
-  { id: 'chart', icon: 'xp-graph' as const, tooltip: 'Chart', ariaLabel: 'Show chart' },
-  { id: 'table', icon: 'xp-table' as const, tooltip: 'Table', ariaLabel: 'Show table' },
+  {
+    id: "chart",
+    icon: "xp-graph" as const,
+    tooltip: "Chart",
+    ariaLabel: "Show chart",
+  },
+  {
+    id: "table",
+    icon: "xp-table" as const,
+    tooltip: "Table",
+    ariaLabel: "Show table",
+  },
 ];
 
 /** Report tile: headline, chart/table toggle (when it has a chart), CSV export, loading, empty and error states. */
@@ -44,12 +55,12 @@ export const StatsTile = ({
   isLoading = false,
   hasError = false,
   isEmpty = false,
-  emptyMessage = 'No data for the selected filters.',
+  emptyMessage = "No data for the selected filters.",
   renderChart,
   renderTable,
   onExportCsv,
   headerControls,
-  defaultView = 'chart',
+  defaultView = "chart",
 }: StatsTileProps) => {
   const [view, setView] = useState<StatsTileView>(defaultView);
   const canExport = useCanExport();
@@ -64,7 +75,7 @@ export const StatsTile = ({
   } else if (isEmpty) {
     content = <div className="SimpleStats-empty">{emptyMessage}</div>;
   } else {
-    content = view === 'chart' && renderChart ? renderChart() : renderTable();
+    content = view === "chart" && renderChart ? renderChart() : renderTable();
   }
 
   return (
@@ -78,7 +89,9 @@ export const StatsTile = ({
               <IconToggleButtons
                 items={viewItems}
                 selectedItemId={view}
-                onChange={(id) => setView(id as StatsTileView)}
+                onChange={(id) => {
+                  setView(id as StatsTileView);
+                }}
               />
             )}
             {onExportCsv && canExport && (
@@ -97,7 +110,7 @@ export const StatsTile = ({
       description={description}
     >
       <div
-        className={`SimpleStats-tileBody${isLoading ? ' SimpleStats-tileBody--loading' : ''}`}
+        className={`SimpleStats-tileBody${isLoading ? " SimpleStats-tileBody--loading" : ""}`}
         aria-busy={isLoading}
       >
         {isLoading && (

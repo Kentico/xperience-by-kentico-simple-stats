@@ -26,15 +26,24 @@ export class SimpleStatsPage {
     await shell.goto();
     await shell.expectSignedIn();
     await shell.openCategory(categoryName);
-    await this.page.getByRole("link", { name: applicationName }).first().click();
+    await this.page
+      .getByRole("link", { name: applicationName })
+      .first()
+      .click();
   }
 
   // Every template shows "Updated <time>" in its filter bar once a page command returned data
   // (not on error). Then waits for the remaining parts and checks none of them failed.
   async expectLoadedWithoutErrors(): Promise<void> {
-    await expect(this.page.getByText(/^Updated /).first()).toBeVisible({ timeout: 30_000 });
-    await expect(this.page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 30_000 });
-    await expect(this.page.getByText("Loading…")).toHaveCount(0, { timeout: 30_000 });
+    await expect(this.page.getByText(/^Updated /).first()).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(this.page.locator('[aria-busy="true"]')).toHaveCount(0, {
+      timeout: 30_000,
+    });
+    await expect(this.page.getByText("Loading…")).toHaveCount(0, {
+      timeout: 30_000,
+    });
     await expect(this.page.getByText(loadErrorText)).toHaveCount(0);
   }
 }

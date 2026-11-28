@@ -9,7 +9,7 @@ namespace Kentico.Xperience.Labs.SimpleStats.Admin.Tests;
 /// </summary>
 internal sealed class FakeCache : IProgressiveCache, IStatsCacheInvalidator
 {
-    private readonly Dictionary<string, object?> items = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, object?> items = [with(StringComparer.OrdinalIgnoreCase)];
 
     public List<CacheSettings> Settings { get; } = [];
 

@@ -1,7 +1,7 @@
-import { usePageCommandProvider } from '@kentico/xperience-admin-base';
-import { useCallback, useRef, useState } from 'react';
+import { usePageCommandProvider } from "@kentico/xperience-admin-base";
+import { useCallback, useRef, useState } from "react";
 
-import { StatsFilter, StatsLoadRequest } from './types';
+import type { StatsFilter, StatsLoadRequest } from "./types";
 
 export interface StatsLoadOptions {
   /** Bypass the server cache for this filter. */
@@ -21,7 +21,7 @@ export interface StatsCommandState<TResult, TFilter = StatsFilter> {
  */
 export function useStatsCommand<TResult, TFilter = StatsFilter>(
   initialData: TResult,
-  commandName = 'LOAD',
+  commandName = "LOAD",
 ): StatsCommandState<TResult, TFilter> {
   const [data, setData] = useState<TResult>(initialData);
   const [isLoading, setIsLoading] = useState(false);
@@ -39,10 +39,13 @@ export function useStatsCommand<TResult, TFilter = StatsFilter>(
       setHasError(false);
 
       try {
-        const result = await executeCommand<TResult, StatsLoadRequest<TFilter>>(commandName, {
-          filter,
-          refresh: options?.refresh ?? false,
-        });
+        const result = await executeCommand<TResult, StatsLoadRequest<TFilter>>(
+          commandName,
+          {
+            filter,
+            refresh: options?.refresh ?? false,
+          },
+        );
         if (id !== requestId.current) {
           return;
         }

@@ -57,7 +57,11 @@ internal sealed class FormSubmissionsService(
                 clock.GetUtcNow()),
             cancellationToken);
 
-        var result = FormSubmissionsReportBuilder.Build(formsQuery, snapshot.Data, GetSubmissionsPath);
+        var workspaces = snapshot.Data.Forms.ToDictionary(form => form.FormId, form => form.WorkspaceId);
+        var result = FormSubmissionsReportBuilder.Build(
+            formsQuery,
+            snapshot.Data,
+            formId => GetSubmissionsPath(adminLinks, formId, workspaces.GetValueOrDefault(formId)));
 
         return result with
         {
@@ -68,16 +72,15 @@ internal sealed class FormSubmissionsService(
     }
 
     /// <summary>
-    /// Path of the "Submissions" tab of the form in the Forms application.
-    /// </summary>
-    private string? GetSubmissionsPath(int formId) => GetSubmissionsPath(adminLinks, formId);
-
-    /// <summary>
     /// Path of the "Submissions" tab of the form in the Forms application, or <c>null</c>. Shared with the contact stats tab.
     /// </summary>
-    internal static string? GetSubmissionsPath(IStatsAdminLinks adminLinks, int formId) =>
-        adminLinks.GetPath<FormSubmissionsTab>(new PageParameterValues
-        {
-            { typeof(FormEditSection), formId },
-        });
+    /// <remarks>Forms URLs include the form's workspace (Xperience 31.11), so there is no link without it.</remarks>
+    internal static string? GetSubmissionsPath(IStatsAdminLinks adminLinks, int formId, int? workspaceId) =>
+        workspaceId is int workspace
+            ? adminLinks.GetPath<FormSubmissionsTab>(new PageParameterValues
+            {
+                { typeof(FormsWorkspace), workspace },
+                { typeof(FormEditSection), formId },
+            })
+            : null;
 }

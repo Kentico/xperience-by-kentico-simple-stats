@@ -1,26 +1,36 @@
-import { Callout, CalloutPlacementType, CalloutType, InfoCard } from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
-
-import { toAdminHref } from '../shared/adminLinks';
-import { AgedItemCaptions, AgedItemTable, toDaysRankedItems } from '../shared/AgedItemTable';
-import { channelsForContentKind, contentKindOptions, fitContentChannel } from '../shared/contentKinds';
-import { toAgedCsv, toRankedCsv } from '../shared/csv';
-import { numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { SnapshotFilterBar } from '../shared/SnapshotFilterBar';
-import { StatsTile } from '../shared/StatsTile';
 import {
+  Callout,
+  CalloutPlacementType,
+  CalloutType,
+  InfoCard,
+} from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
+
+import { toAdminHref } from "../shared/adminLinks";
+import type { AgedItemCaptions } from "../shared/AgedItemTable";
+import { AgedItemTable, toDaysRankedItems } from "../shared/AgedItemTable";
+import {
+  channelsForContentKind,
+  contentKindOptions,
+  fitContentChannel,
+} from "../shared/contentKinds";
+import { toAgedCsv, toRankedCsv } from "../shared/csv";
+import { numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { SnapshotFilterBar } from "../shared/SnapshotFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import type {
   StatsAgedItem,
   StatsChannelOption,
   StatsRankedCaptions,
   StatsRankedItem,
   StatsRankedResult,
   StatsSnapshotFilter,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import "../shared/stats.css";
 
 /** Mirrors `ContentLocksResult`. */
 interface ContentLocksResult {
@@ -58,52 +68,58 @@ interface ContentLocksTemplateProps {
 }
 
 const itemCaptions: AgedItemCaptions = {
-  label: 'Item',
-  category: 'Content type',
-  language: 'Language',
-  channel: 'Channel',
-  detail: 'Locked by',
-  since: 'Locked since',
-  lastModified: 'Last modified',
-  days: 'Days locked',
+  label: "Item",
+  category: "Content type",
+  language: "Language",
+  channel: "Channel",
+  detail: "Locked by",
+  since: "Locked since",
+  lastModified: "Last modified",
+  days: "Days locked",
 };
 
 const itemDaysCaptions: StatsRankedCaptions = {
-  label: 'Item',
-  secondaryLabel: 'Locked by',
-  value: 'Days locked',
+  label: "Item",
+  secondaryLabel: "Locked by",
+  value: "Days locked",
 };
 
 const userCaptions: StatsRankedCaptions = {
-  label: 'User',
-  value: 'Locked items',
-  secondaryValue: 'Oldest lock (days)',
+  label: "User",
+  value: "Locked items",
+  secondaryValue: "Oldest lock (days)",
 };
 
-const disabledHint = 'Content locking is not enabled (Settings → Content).';
+const disabledHint = "Content locking is not enabled (Settings → Content).";
 
-const variantHint = 'Locks count per language variant: an item edited in two languages holds two locks.';
+const variantHint =
+  "Locks count per language variant: an item edited in two languages holds two locks.";
 
 const unlockHint =
-  'Unlocking an item discards the holder’s unsaved changes, so ask them to use Release lock first (it saves their changes). Disabling a user account releases all of its locks.';
+  "Unlocking an item discards the holder’s unsaved changes, so ask them to use Release lock first (it saves their changes). Disabling a user account releases all of its locks.";
 
 const releaseHint =
-  'Locks are also released when the item is published, scheduled, reverted, moved to another workflow step, sent (emails) or moved to the recycle bin.';
+  "Locks are also released when the item is published, scheduled, reverted, moved to another workflow step, sent (emails) or moved to the recycle bin.";
 
 function toFilter(report: ContentLocksResult): StatsSnapshotFilter {
   return { kind: report.kind, channelId: report.channelId };
 }
 
 function daysText(days: number): string {
-  return days === 1 ? '1 day' : `${numberFormat.format(days)} days`;
+  return days === 1 ? "1 day" : `${numberFormat.format(days)} days`;
 }
 
 export const ContentLocksTemplate = (props: ContentLocksTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<ContentLocksResult, StatsSnapshotFilter>(
-    props.report,
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<ContentLocksResult, StatsSnapshotFilter>(props.report);
+  const [filter, setFilter] = useState<StatsSnapshotFilter>(() =>
+    toFilter(props.report),
   );
-  const [filter, setFilter] = useState<StatsSnapshotFilter>(() => toFilter(props.report));
 
   const channels = useMemo(
     () => channelsForContentKind(props.channels, filter.kind),
@@ -130,19 +146,22 @@ export const ContentLocksTemplate = (props: ContentLocksTemplateProps) => {
     [pagePath],
   );
 
-  const itemDays = useMemo(() => toDaysRankedItems(report.items, (item) => item.detail), [report.items]);
+  const itemDays = useMemo(
+    () => toDaysRankedItems(report.items, (item) => item.detail),
+    [report.items],
+  );
 
   const oldText = `more than ${daysText(report.oldLockDays)}`;
   const listedText =
     report.lockedCount > report.items.length
       ? ` The ${numberFormat.format(report.items.length)} oldest of ${numberFormat.format(report.lockedCount)} are listed.`
-      : '';
+      : "";
 
-  const fileSuffix = `${(report.kind ?? 'all').toLowerCase()}${report.channelId ? `_channel-${report.channelId}` : ''}`;
+  const fileSuffix = `${(report.kind ?? "all").toLowerCase()}${report.channelId ? `_channel-${report.channelId}` : ""}`;
 
   const exportItemsCsv = () => {
     saveCsv(
-      'content-locks-items',
+      "content-locks-items",
       `content-locks-items_${fileSuffix}.csv`,
       toAgedCsv(report.items, itemCaptions, getAgedHref),
     );
@@ -150,7 +169,7 @@ export const ContentLocksTemplate = (props: ContentLocksTemplateProps) => {
 
   const exportUsersCsv = () => {
     saveCsv(
-      'content-locks-users',
+      "content-locks-users",
       `content-locks-users_${fileSuffix}.csv`,
       toRankedCsv(report.byUser.items, userCaptions, getAdminHref),
     );
@@ -158,7 +177,7 @@ export const ContentLocksTemplate = (props: ContentLocksTemplateProps) => {
 
   const isEmpty = report.lockedCount === 0;
   const emptyMessage = report.lockingEnabled
-    ? 'No content items that match the filters are locked.'
+    ? "No content items that match the filters are locked."
     : `No content items are locked. ${disabledHint}`;
 
   return (
@@ -174,10 +193,14 @@ export const ContentLocksTemplate = (props: ContentLocksTemplateProps) => {
       />
 
       {!report.lockingEnabled && (
-        <Callout type={CalloutType.FriendlyWarning} placement={CalloutPlacementType.OnDesk} headline="Content locking is off">
+        <Callout
+          type={CalloutType.FriendlyWarning}
+          placement={CalloutPlacementType.OnDesk}
+          headline="Content locking is off"
+        >
           <p>
             {disabledHint}
-            {isEmpty ? '' : ' Locks that still exist are listed below.'}
+            {isEmpty ? "" : " Locks that still exist are listed below."}
           </p>
         </Callout>
       )}
@@ -187,7 +210,11 @@ export const ContentLocksTemplate = (props: ContentLocksTemplateProps) => {
           caption="Locked items"
           tooltip={`Language variants locked for editing that match the filters. ${variantHint}`}
           text={numberFormat.format(report.lockedCount)}
-          details={report.lockingEnabled ? 'Locked for editing' : 'Content locking is off'}
+          details={
+            report.lockingEnabled
+              ? "Locked for editing"
+              : "Content locking is off"
+          }
         />
         <InfoCard
           caption="Users holding locks"
@@ -199,20 +226,36 @@ export const ContentLocksTemplate = (props: ContentLocksTemplateProps) => {
           caption="Old locks"
           tooltip={`Locks held for ${oldText}. Check whether the holder is still editing the item.`}
           text={numberFormat.format(report.oldLockCount)}
-          details={report.oldLockCount > 0 ? `Held ${oldText} – needs attention` : `None held ${oldText}`}
+          details={
+            report.oldLockCount > 0
+              ? `Held ${oldText} – needs attention`
+              : `None held ${oldText}`
+          }
         />
         <InfoCard
           caption="Oldest lock"
           tooltip="Time since the oldest lock was taken, in whole days."
-          text={report.oldestLockDays === null ? '–' : daysText(report.oldestLockDays)}
-          details={report.oldestLockedSince ? `Since ${report.oldestLockedSince}` : 'No locks'}
+          text={
+            report.oldestLockDays === null
+              ? "–"
+              : daysText(report.oldestLockDays)
+          }
+          details={
+            report.oldestLockedSince
+              ? `Since ${report.oldestLockedSince}`
+              : "No locks"
+          }
         />
       </div>
 
       {report.oldLockCount > 0 && (
-        <Callout type={CalloutType.FriendlyWarning} placement={CalloutPlacementType.OnDesk} headline="Old locks">
+        <Callout
+          type={CalloutType.FriendlyWarning}
+          placement={CalloutPlacementType.OnDesk}
+          headline="Old locks"
+        >
           <p>
-            {`${numberFormat.format(report.oldLockCount)} ${report.oldLockCount === 1 ? 'lock is' : 'locks are'} held for ${oldText}. ${unlockHint}`}
+            {`${numberFormat.format(report.oldLockCount)} ${report.oldLockCount === 1 ? "lock is" : "locks are"} held for ${oldText}. ${unlockHint}`}
           </p>
         </Callout>
       )}
@@ -236,7 +279,13 @@ export const ContentLocksTemplate = (props: ContentLocksTemplateProps) => {
             highlightFrom={report.oldLockDays + 1}
           />
         )}
-        renderTable={() => <AgedItemTable items={report.items} captions={itemCaptions} getAdminHref={getAgedHref} />}
+        renderTable={() => (
+          <AgedItemTable
+            items={report.items}
+            captions={itemCaptions}
+            getAdminHref={getAgedHref}
+          />
+        )}
       />
 
       <StatsTile
@@ -256,13 +305,22 @@ export const ContentLocksTemplate = (props: ContentLocksTemplateProps) => {
           />
         )}
         renderTable={() => (
-          <RankedTable items={report.byUser.items} captions={userCaptions} getAdminHref={getAdminHref} />
+          <RankedTable
+            items={report.byUser.items}
+            captions={userCaptions}
+            getAdminHref={getAdminHref}
+          />
         )}
       />
 
-      <Callout type={CalloutType.QuickTip} placement={CalloutPlacementType.OnDesk} headline="Releasing locks">
+      <Callout
+        type={CalloutType.QuickTip}
+        placement={CalloutPlacementType.OnDesk}
+        headline="Releasing locks"
+      >
         <p>
-          {unlockHint} {releaseHint} {variantHint} Items in all workspaces are counted.
+          {unlockHint} {releaseHint} {variantHint} Items in all workspaces are
+          counted.
         </p>
       </Callout>
     </div>

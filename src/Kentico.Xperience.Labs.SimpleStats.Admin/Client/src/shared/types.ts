@@ -1,7 +1,7 @@
-import type { Colors } from '@kentico/xperience-admin-components';
+import type { Colors } from "@kentico/xperience-admin-components";
 
 /** Mirrors `Kentico.Xperience.Labs.SimpleStats.Admin.Shared.StatsGrouping`. */
-export type StatsGrouping = 'Day' | 'Week' | 'Month';
+export type StatsGrouping = "Day" | "Week" | "Month";
 
 /** Mirrors `StatsFilter`. Dates are `yyyy-MM-dd` (server date, no time zone). */
 export interface StatsFilter {
@@ -95,7 +95,7 @@ export interface StatsRankedItem {
 }
 
 /** Mirrors `StatsTone`: meaning of an item for chart colors (traffic light). */
-export type StatsTone = 'Neutral' | 'Problem' | 'Caution' | 'Done';
+export type StatsTone = "Neutral" | "Problem" | "Caution" | "Done";
 
 /** Mirrors `StatsRankedResult`: ranked list for one range and channel. */
 export interface StatsRankedResult {
@@ -256,7 +256,7 @@ export interface StatsAgedItem {
  * Mirrors `StatsValueKind`: what a value measures, so shared components format it
  * (see `formatValue`). Count values can be fractional (for example item quantities).
  */
-export type StatsValueKind = 'Count' | 'Amount' | 'Ratio';
+export type StatsValueKind = "Count" | "Amount" | "Ratio";
 
 /**
  * Mirrors `StatsValueComparison`: a decimal value (count, amount or ratio) in the range compared with

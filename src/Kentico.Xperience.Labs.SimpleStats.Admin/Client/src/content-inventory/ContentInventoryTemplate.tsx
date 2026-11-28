@@ -3,34 +3,36 @@ import {
   CalloutPlacementType,
   CalloutType,
   InfoCard,
-} from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
+} from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
 
-import { toAdminHref } from '../shared/adminLinks';
-import { AgedItemCaptions, AgedItemTable, toDaysRankedItems } from '../shared/AgedItemTable';
+import { toAdminHref } from "../shared/adminLinks";
+import type { AgedItemCaptions } from "../shared/AgedItemTable";
+import { AgedItemTable, toDaysRankedItems } from "../shared/AgedItemTable";
 import {
   channelsForContentKind,
   contentKindLabel,
   contentKindOptions,
   fitContentChannel,
-} from '../shared/contentKinds';
-import { usageHint } from '../shared/contentUsage';
-import { CoverageBarChart, CoverageCaptions } from '../shared/CoverageBarChart';
-import { CoverageTable } from '../shared/CoverageTable';
+} from "../shared/contentKinds";
+import { usageHint } from "../shared/contentUsage";
+import type { CoverageCaptions } from "../shared/CoverageBarChart";
+import { CoverageBarChart } from "../shared/CoverageBarChart";
+import { CoverageTable } from "../shared/CoverageTable";
 import {
   toAgedCsv,
   toCoverageCsv,
   toRankedCsv,
   toShareCsv,
-} from '../shared/csv';
-import { DonutChart } from '../shared/DonutChart';
-import { formatShare, numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { ShareTable } from '../shared/ShareTable';
-import { SnapshotFilterBar } from '../shared/SnapshotFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import {
+} from "../shared/csv";
+import { DonutChart } from "../shared/DonutChart";
+import { formatShare, numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { ShareTable } from "../shared/ShareTable";
+import { SnapshotFilterBar } from "../shared/SnapshotFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import type {
   StatsAgedItem,
   StatsChannelOption,
   StatsCoverageItem,
@@ -39,10 +41,10 @@ import {
   StatsRankedResult,
   StatsShareSlice,
   StatsSnapshotFilter,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import "../shared/stats.css";
 
 /** Mirrors `ContentAgeSummary`. */
 interface ContentAgeSummary {
@@ -122,61 +124,70 @@ interface ContentInventoryTemplateProps {
 }
 
 const contentTypeCaptions: StatsRankedCaptions = {
-  label: 'Content type',
-  secondaryLabel: 'Used for',
-  value: 'Items',
+  label: "Content type",
+  secondaryLabel: "Used for",
+  value: "Items",
 };
 
-const ageCaptions: StatsRankedCaptions = { label: 'Last modified', value: 'Language variants' };
+const ageCaptions: StatsRankedCaptions = {
+  label: "Last modified",
+  value: "Language variants",
+};
 
-const unusedTypeCaptions: StatsRankedCaptions = { label: 'Content type', value: 'Unused items' };
+const unusedTypeCaptions: StatsRankedCaptions = {
+  label: "Content type",
+  value: "Unused items",
+};
 
 const daysCaptions: StatsRankedCaptions = {
-  label: 'Item',
-  secondaryLabel: 'Content type',
-  value: 'Days since last change',
+  label: "Item",
+  secondaryLabel: "Content type",
+  value: "Days since last change",
 };
 
 const workflowDaysCaptions: StatsRankedCaptions = {
-  label: 'Item',
-  secondaryLabel: 'Workflow step',
-  value: 'Days since last change',
+  label: "Item",
+  secondaryLabel: "Workflow step",
+  value: "Days since last change",
 };
 
 const oldestCaptions: AgedItemCaptions = {
-  label: 'Item',
-  category: 'Content type',
-  language: 'Language',
-  since: 'Last modified',
-  days: 'Days',
+  label: "Item",
+  category: "Content type",
+  language: "Language",
+  since: "Last modified",
+  days: "Days",
 };
 
-const workflowCaptions: AgedItemCaptions = { ...oldestCaptions, detail: 'Workflow step' };
+const workflowCaptions: AgedItemCaptions = {
+  ...oldestCaptions,
+  detail: "Workflow step",
+};
 
 const forgottenDaysCaptions: StatsRankedCaptions = {
-  label: 'Item',
-  secondaryLabel: 'Content type',
-  value: 'Days since draft changed',
+  label: "Item",
+  secondaryLabel: "Content type",
+  value: "Days since draft changed",
 };
 
 const forgottenCaptions: AgedItemCaptions = {
   ...oldestCaptions,
-  channel: 'Channel',
-  detail: 'Published version',
-  since: 'Draft changed',
+  channel: "Channel",
+  detail: "Published version",
+  since: "Draft changed",
 };
 
 const unusedCaptions: AgedItemCaptions = {
-  label: 'Item',
-  category: 'Content type',
-  since: 'Last modified',
-  days: 'Days',
+  label: "Item",
+  category: "Content type",
+  since: "Last modified",
+  days: "Days",
 };
 
 const coverageCaptions: CoverageCaptions = {
-  covered: 'With variant',
-  missing: 'Missing',
-  totalNoun: 'items',
+  covered: "With variant",
+  missing: "Missing",
+  totalNoun: "items",
 };
 
 /** Content types shown in the chart. The table lists all. */
@@ -186,13 +197,13 @@ const chartLimit = 25;
 const staleDays = 365;
 
 const statusHint =
-  'Status of the latest version of each language variant. An item has one variant per language it is translated to.';
+  "Status of the latest version of each language variant. An item has one variant per language it is translated to.";
 
 const workflowHint =
-  'The time an item entered its step is not stored, so days count from the last change of the language variant.';
+  "The time an item entered its step is not stored, so days count from the last change of the language variant.";
 
 const forgottenHint =
-  'Published items with a newer draft. Visitors see the published version until the draft is published. Drafts scheduled to publish are left out (see Publishing calendar). Items in workflow steps also appear in Action needed.';
+  "Published items with a newer draft. Visitors see the published version until the draft is published. Drafts scheduled to publish are left out (see Publishing calendar). Items in workflow steps also appear in Action needed.";
 
 function toFilter(report: ContentInventoryResult): StatsSnapshotFilter {
   return { kind: report.kind, channelId: report.channelId };
@@ -202,13 +213,21 @@ function statusValue(report: ContentInventoryResult, key: string): number {
   return report.byStatus.items.find((item) => item.key === key)?.value ?? 0;
 }
 
-export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) => {
+export const ContentInventoryTemplate = (
+  props: ContentInventoryTemplateProps,
+) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<
-    ContentInventoryResult,
-    StatsSnapshotFilter
-  >(props.report);
-  const [filter, setFilter] = useState<StatsSnapshotFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<ContentInventoryResult, StatsSnapshotFilter>(
+    props.report,
+  );
+  const [filter, setFilter] = useState<StatsSnapshotFilter>(() =>
+    toFilter(props.report),
+  );
 
   const channels = useMemo(
     () => channelsForContentKind(props.channels, filter.kind),
@@ -240,7 +259,9 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
     () =>
       report.byContentType.items.map((item) => ({
         ...item,
-        secondaryLabel: item.secondaryLabel ? contentKindLabel(item.secondaryLabel) : null,
+        secondaryLabel: item.secondaryLabel
+          ? contentKindLabel(item.secondaryLabel)
+          : null,
       })),
     [report.byContentType.items],
   );
@@ -250,44 +271,67 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
   );
 
   const statusSlices = useMemo<StatsShareSlice[]>(
-    () => report.byStatus.items.map((item) => ({ key: item.key, name: item.label, value: item.value })),
+    () =>
+      report.byStatus.items.map((item) => ({
+        key: item.key,
+        name: item.label,
+        value: item.value,
+      })),
     [report.byStatus.items],
   );
   const ageSlices = useMemo<StatsShareSlice[]>(
-    () => report.age.buckets.items.map((item) => ({ key: item.key, name: item.label, value: item.value })),
+    () =>
+      report.age.buckets.items.map((item) => ({
+        key: item.key,
+        name: item.label,
+        value: item.value,
+      })),
     [report.age.buckets.items],
   );
 
   const { workflow, forgottenEdits, age, unusedReusable: unused } = report;
   const oldestDays = useMemo(() => toDaysRankedItems(age.oldest), [age.oldest]);
-  const forgottenDays = useMemo(() => toDaysRankedItems(forgottenEdits.items), [forgottenEdits.items]);
+  const forgottenDays = useMemo(
+    () => toDaysRankedItems(forgottenEdits.items),
+    [forgottenEdits.items],
+  );
   const workflowDays = useMemo(
     () => toDaysRankedItems(workflow.items, (item) => item.detail),
     [workflow.items],
   );
 
-  const published = statusValue(report, 'published');
-  const publishedShare = report.totalVariants > 0 ? published / report.totalVariants : 0;
+  const published = statusValue(report, "published");
+  const publishedShare =
+    report.totalVariants > 0 ? published / report.totalVariants : 0;
 
   const kindText = report.byKind.items
-    .map((item) => `${numberFormat.format(item.value)} ${contentKindLabel(item.key).toLowerCase()}`)
-    .join(' · ');
+    .map(
+      (item) =>
+        `${numberFormat.format(item.value)} ${contentKindLabel(item.key).toLowerCase()}`,
+    )
+    .join(" · ");
 
   const scheduledText = [
-    report.scheduledPublish > 0 ? `${numberFormat.format(report.scheduledPublish)} scheduled to publish` : null,
-    report.scheduledUnpublish > 0 ? `${numberFormat.format(report.scheduledUnpublish)} scheduled to unpublish` : null,
+    report.scheduledPublish > 0
+      ? `${numberFormat.format(report.scheduledPublish)} scheduled to publish`
+      : null,
+    report.scheduledUnpublish > 0
+      ? `${numberFormat.format(report.scheduledUnpublish)} scheduled to unpublish`
+      : null,
   ]
     .filter(Boolean)
-    .join(', ');
+    .join(", ");
 
   const listedText = (shown: number, total: number) =>
-    total > shown ? `The ${numberFormat.format(shown)} oldest of ${numberFormat.format(total)} are listed.` : '';
+    total > shown
+      ? `The ${numberFormat.format(shown)} oldest of ${numberFormat.format(total)} are listed.`
+      : "";
 
-  const fileSuffix = `${(report.kind ?? 'all').toLowerCase()}${report.channelId ? `_channel-${report.channelId}` : ''}`;
+  const fileSuffix = `${(report.kind ?? "all").toLowerCase()}${report.channelId ? `_channel-${report.channelId}` : ""}`;
 
   const exportContentTypesCsv = () => {
     saveCsv(
-      'content-inventory-types',
+      "content-inventory-types",
       `content-inventory-types_${fileSuffix}.csv`,
       toRankedCsv(contentTypes, contentTypeCaptions, getAdminHref),
     );
@@ -295,15 +339,15 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
 
   const exportStatusCsv = () => {
     saveCsv(
-      'content-inventory-status',
+      "content-inventory-status",
       `content-inventory-status_${fileSuffix}.csv`,
-      toShareCsv(statusSlices, 'Status', 'Language variants'),
+      toShareCsv(statusSlices, "Status", "Language variants"),
     );
   };
 
   const exportAgeCsv = () => {
     saveCsv(
-      'content-inventory-age',
+      "content-inventory-age",
       `content-inventory-age_${fileSuffix}.csv`,
       toShareCsv(ageSlices, ageCaptions.label, ageCaptions.value),
     );
@@ -311,7 +355,7 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
 
   const exportOldestCsv = () => {
     saveCsv(
-      'content-inventory-oldest',
+      "content-inventory-oldest",
       `content-inventory-oldest_${fileSuffix}.csv`,
       toAgedCsv(age.oldest, oldestCaptions, getAgedHref),
     );
@@ -319,7 +363,7 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
 
   const exportWorkflowCsv = () => {
     saveCsv(
-      'content-inventory-workflow',
+      "content-inventory-workflow",
       `content-inventory-workflow_${fileSuffix}.csv`,
       toAgedCsv(workflow.items, workflowCaptions, getAgedHref),
     );
@@ -327,7 +371,7 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
 
   const exportForgottenCsv = () => {
     saveCsv(
-      'content-inventory-forgotten-edits',
+      "content-inventory-forgotten-edits",
       `content-inventory-forgotten-edits_${fileSuffix}.csv`,
       toAgedCsv(forgottenEdits.items, forgottenCaptions, getAgedHref),
     );
@@ -335,17 +379,21 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
 
   const exportUnusedCsv = () => {
     if (unused) {
-      saveCsv('content-inventory-unused-reusable', `content-inventory-unused-reusable.csv`, toAgedCsv(unused.items, unusedCaptions, getAgedHref));
+      saveCsv(
+        "content-inventory-unused-reusable",
+        `content-inventory-unused-reusable.csv`,
+        toAgedCsv(unused.items, unusedCaptions, getAgedHref),
+      );
     }
   };
 
   const exportCoverageCsv = () => {
     saveCsv(
-      'content-inventory-languages',
+      "content-inventory-languages",
       `content-inventory-languages_${fileSuffix}.csv`,
       toCoverageCsv(report.languageCoverage, {
-        label: 'Language',
-        secondaryLabel: 'Code name',
+        label: "Language",
+        secondaryLabel: "Code name",
         covered: coverageCaptions.covered,
         missing: coverageCaptions.missing,
       }),
@@ -353,7 +401,7 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
   };
 
   const isEmpty = report.totalItems === 0;
-  const emptyMessage = 'No content items match the selected filters.';
+  const emptyMessage = "No content items match the selected filters.";
 
   return (
     <div className="SimpleStats-root">
@@ -384,7 +432,11 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
           caption="Languages"
           tooltip="Content languages. See Language coverage for items missing a translation."
           text={numberFormat.format(report.languageCoverage.length)}
-          details={report.defaultLanguage ? `Default: ${report.defaultLanguage}` : 'No default language'}
+          details={
+            report.defaultLanguage
+              ? `Default: ${report.defaultLanguage}`
+              : "No default language"
+          }
         />
         <InfoCard
           caption="Action needed"
@@ -426,7 +478,11 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
             />
           )}
           renderTable={() => (
-            <AgedItemTable items={workflow.items} captions={workflowCaptions} getAdminHref={getAgedHref} />
+            <AgedItemTable
+              items={workflow.items}
+              captions={workflowCaptions}
+              getAdminHref={getAgedHref}
+            />
           )}
         />
       )}
@@ -450,7 +506,11 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
           />
         )}
         renderTable={() => (
-          <AgedItemTable items={forgottenEdits.items} captions={forgottenCaptions} getAdminHref={getAgedHref} />
+          <AgedItemTable
+            items={forgottenEdits.items}
+            captions={forgottenCaptions}
+            getAdminHref={getAgedHref}
+          />
         )}
       />
 
@@ -474,7 +534,11 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
             />
           )}
           renderTable={() => (
-            <AgedItemTable items={age.oldest} captions={oldestCaptions} getAdminHref={getAgedHref} />
+            <AgedItemTable
+              items={age.oldest}
+              captions={oldestCaptions}
+              getAdminHref={getAgedHref}
+            />
           )}
         />
 
@@ -496,13 +560,19 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
               />
             )}
             renderTable={() => (
-              <ShareTable slices={ageSlices} labelCaption={ageCaptions.label} valueCaption={ageCaptions.value} />
+              <ShareTable
+                slices={ageSlices}
+                labelCaption={ageCaptions.label}
+                valueCaption={ageCaptions.value}
+              />
             )}
           />
 
           <StatsTile
             headline="Status"
-            description={scheduledText ? `${statusHint} ${scheduledText}.` : statusHint}
+            description={
+              scheduledText ? `${statusHint} ${scheduledText}.` : statusHint
+            }
             isLoading={isLoading}
             hasError={hasError}
             isEmpty={report.totalVariants === 0}
@@ -517,7 +587,11 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
               />
             )}
             renderTable={() => (
-              <ShareTable slices={statusSlices} labelCaption="Status" valueCaption="Language variants" />
+              <ShareTable
+                slices={statusSlices}
+                labelCaption="Status"
+                valueCaption="Language variants"
+              />
             )}
           />
         </div>
@@ -541,7 +615,11 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
             />
           )}
           renderTable={() => (
-            <AgedItemTable items={unused.items} captions={unusedCaptions} getAdminHref={getAgedHref} />
+            <AgedItemTable
+              items={unused.items}
+              captions={unusedCaptions}
+              getAdminHref={getAgedHref}
+            />
           )}
         />
       )}
@@ -567,7 +645,11 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
           )
         }
         renderTable={() => (
-          <RankedTable items={contentTypes} captions={contentTypeCaptions} getAdminHref={getAdminHref} />
+          <RankedTable
+            items={contentTypes}
+            captions={contentTypeCaptions}
+            getAdminHref={getAdminHref}
+          />
         )}
       />
 
@@ -587,7 +669,11 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
           />
         )}
         renderTable={() => (
-          <CoverageTable items={report.languageCoverage} labelCaption="Language" captions={coverageCaptions} />
+          <CoverageTable
+            items={report.languageCoverage}
+            labelCaption="Language"
+            captions={coverageCaptions}
+          />
         )}
       />
 
@@ -597,8 +683,9 @@ export const ContentInventoryTemplate = (props: ContentInventoryTemplateProps) =
         headline="Current state"
       >
         <p>
-          These numbers show content as it is now (the latest version of each language variant), not
-          trends over time. Items in all workspaces are counted.
+          These numbers show content as it is now (the latest version of each
+          language variant), not trends over time. Items in all workspaces are
+          counted.
         </p>
       </Callout>
     </div>

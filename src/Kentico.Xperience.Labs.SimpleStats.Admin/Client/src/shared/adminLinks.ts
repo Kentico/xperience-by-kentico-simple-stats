@@ -23,9 +23,9 @@ export function toAdminHref(
   }
 
   const root = current.slice(0, current.length - page.length);
-  return `${root}${adminPath.startsWith('/') ? adminPath : `/${adminPath}`}`;
+  return `${root}${adminPath.startsWith("/") ? adminPath : `/${adminPath}`}`;
 }
 
 function trimTrailingSlash(path: string): string {
-  return path.endsWith('/') ? path.slice(0, -1) : path;
+  return path.endsWith("/") ? path.slice(0, -1) : path;
 }

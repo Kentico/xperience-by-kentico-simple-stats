@@ -244,10 +244,9 @@ internal sealed class ContactStatsRepository : IContactStatsRepository
                 Int(reader, "Activities"),
                 reader.GetDateTime(reader.GetOrdinal("Last")),
                 Text(reader, "DisplayName"));
-            if (withEmailColumns)
-            {
-                row = row with { EmailChannelId = NullableInt(reader, "EmailChannelID"), LanguageName = Text(reader, "LanguageName") };
-            }
+            row = withEmailColumns
+                ? (row with { EmailChannelId = NullableInt(reader, "EmailChannelID"), LanguageName = Text(reader, "LanguageName") })
+                : (row with { WorkspaceId = NullableInt(reader, "WorkspaceID") });
 
             rows.Add(row);
             count = Int(reader, "ItemCount");

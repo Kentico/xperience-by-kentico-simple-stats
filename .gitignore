@@ -2,6 +2,9 @@
 
 **/wwwroot/cache.json
 
+# Local agent settings
+.claude/settings.local.json
+
 ### Xbk additions end
 
 ## Ignore Visual Studio temporary files, build results, and
@@ -79,7 +82,13 @@ ClientBin/
 *~
 *.dbmdl
 *.[Pp]ublish.xml
-# *.pfx
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
 *.publishsettings
 
 # SQL Server files
@@ -137,3 +146,7 @@ segments_2i
 **/Client/dist/*
 
 **/CMSModules/WebFarm/*
+
+
+# Xperience Continuous Integration lock files
+**/CIRepository/.lock/

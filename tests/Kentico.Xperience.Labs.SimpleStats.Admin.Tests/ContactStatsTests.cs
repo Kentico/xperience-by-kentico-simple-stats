@@ -576,9 +576,9 @@ public class ContactStatsTests
         }
         else
         {
-            Assert.ThrowsAsync<ForbiddenAccessException>(() => page.Load(new ContactStatsLoadRequest(), CancellationToken.None));
-            Assert.ThrowsAsync<ForbiddenAccessException>(() => page.LoadHeatmap(new ContactStatsLoadRequest(), CancellationToken.None));
-            Assert.ThrowsAsync<ForbiddenAccessException>(() => page.ConfigureTemplateProperties(new ContactStatsClientProperties()));
+            await Assert.ThrowsAsync<ForbiddenAccessException>(() => page.Load(new ContactStatsLoadRequest(), CancellationToken.None));
+            await Assert.ThrowsAsync<ForbiddenAccessException>(() => page.LoadHeatmap(new ContactStatsLoadRequest(), CancellationToken.None));
+            await Assert.ThrowsAsync<ForbiddenAccessException>(() => page.ConfigureTemplateProperties(new ContactStatsClientProperties()));
         }
     }
 
@@ -601,7 +601,7 @@ public class ContactStatsTests
         }
         else
         {
-            Assert.ThrowsAsync<ForbiddenAccessException>(() => page.ValidatePage());
+            await Assert.ThrowsAsync<ForbiddenAccessException>(() => page.ValidatePage());
             Assert.That(repository.InfoCalls, Is.Zero);
         }
     }

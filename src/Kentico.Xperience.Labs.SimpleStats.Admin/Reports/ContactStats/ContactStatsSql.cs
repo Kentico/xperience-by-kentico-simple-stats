@@ -139,7 +139,7 @@ internal static class ContactStatsSql
         ORDER BY G.[Visits] DESC, G.[LastVisited] DESC;
 
         -- 4. Form submissions by form (ActivityItemID = FormID).
-        SELECT TOP (@FormLimit) F.[ItemID], F.[Activities], F.[Last], F.[ItemCount], B.[FormDisplayName] AS [DisplayName]
+        SELECT TOP (@FormLimit) F.[ItemID], F.[Activities], F.[Last], F.[ItemCount], B.[FormDisplayName] AS [DisplayName], B.[FormWorkspaceID] AS [WorkspaceID]
         FROM (
             SELECT X.[ItemID], COUNT(*) AS [Activities], MAX(X.[Created]) AS [Last], COUNT(*) OVER () AS [ItemCount]
             FROM @Acts X

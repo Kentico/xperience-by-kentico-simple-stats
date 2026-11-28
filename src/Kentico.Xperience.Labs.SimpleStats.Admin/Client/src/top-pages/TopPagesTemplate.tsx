@@ -1,22 +1,22 @@
-import { InfoCard } from '@kentico/xperience-admin-components';
-import React, { useState } from 'react';
+import { InfoCard } from "@kentico/xperience-admin-components";
+import React, { useState } from "react";
 
-import { toRankedCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { formatShare, numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import {
+import { toRankedCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { formatShare, numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import type {
   StatsChannelOption,
   StatsFilter,
   StatsRankedCaptions,
   StatsRankedResult,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import "../shared/stats.css";
 
 /** Mirrors `TopPagesClientProperties`. */
 interface TopPagesTemplateProps {
@@ -26,22 +26,33 @@ interface TopPagesTemplateProps {
 }
 
 const captions: StatsRankedCaptions = {
-  label: 'Page URL',
-  secondaryLabel: 'Activity title',
-  value: 'Visits',
-  secondaryValue: 'Unique contacts',
+  label: "Page URL",
+  secondaryLabel: "Activity title",
+  value: "Visits",
+  secondaryValue: "Unique contacts",
 };
 
 function toFilter(report: StatsRankedResult): StatsFilter {
   // This report ignores grouping; the filter type is shared with trend reports.
-  return { from: report.from, to: report.to, grouping: 'Day', channelId: report.channelId };
+  return {
+    from: report.from,
+    to: report.to,
+    grouping: "Day",
+    channelId: report.channelId,
+  };
 }
 
 export const TopPagesTemplate = (props: TopPagesTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } =
-    useStatsCommand<StatsRankedResult>(props.report);
-  const [filter, setFilter] = useState<StatsFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<StatsRankedResult>(props.report);
+  const [filter, setFilter] = useState<StatsFilter>(() =>
+    toFilter(props.report),
+  );
 
   const handleFilterChange = (next: StatsFilter) => {
     setFilter(next);
@@ -52,16 +63,16 @@ export const TopPagesTemplate = (props: TopPagesTemplateProps) => {
     void load(filter, { refresh: true });
   };
 
-  const topPage = report.items[0];
+  const topPage = report.items.at(0);
   const rangeText = `${report.from} – ${report.to}`;
   const shownText =
     report.itemCount > report.items.length
       ? `Top ${report.items.length} of ${numberFormat.format(report.itemCount)} pages by visits.`
-      : 'Pages by visits.';
+      : "Pages by visits.";
 
   const exportCsv = () => {
     saveCsv(
-      'top-pages',
+      "top-pages",
       `top-pages_${report.from}_${report.to}.csv`,
       toRankedCsv(report.items, captions),
     );
@@ -96,11 +107,11 @@ export const TopPagesTemplate = (props: TopPagesTemplateProps) => {
         <InfoCard
           caption="Top page"
           tooltip="Page URL with the most visits in the selected range."
-          text={topPage ? topPage.label : '–'}
+          text={topPage ? topPage.label : "–"}
           details={
             topPage
               ? `${numberFormat.format(topPage.value)} visits (${formatShare(topPage.share)})`
-              : 'No page visits'
+              : "No page visits"
           }
         />
       </div>
@@ -120,7 +131,9 @@ export const TopPagesTemplate = (props: TopPagesTemplateProps) => {
             ariaLabel={`Top pages by visits, ${rangeText}`}
           />
         )}
-        renderTable={() => <RankedTable items={report.items} captions={captions} />}
+        renderTable={() => (
+          <RankedTable items={report.items} captions={captions} />
+        )}
       />
 
       <DataRetentionNote />

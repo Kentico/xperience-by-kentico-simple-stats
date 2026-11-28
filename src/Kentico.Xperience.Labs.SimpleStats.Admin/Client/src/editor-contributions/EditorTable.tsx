@@ -1,11 +1,16 @@
-import { Table, TableColumn, TableRow } from '@kentico/xperience-admin-components';
-import React, { useMemo } from 'react';
+import type {
+  TableColumn,
+  TableRow,
+} from "@kentico/xperience-admin-components";
+import { Table } from "@kentico/xperience-admin-components";
+import React, { useMemo } from "react";
 
-import { CsvData, toAbsoluteUrl, toCsv } from '../shared/csv';
-import { numberFormat } from '../shared/format';
-import { adminLinkCell } from '../shared/RankedTable';
-import { column, stringCell } from '../shared/table';
-import { StatsRankedCaptions, StatsRankedItem } from '../shared/types';
+import type { CsvData } from "../shared/csv";
+import { toAbsoluteUrl, toCsv } from "../shared/csv";
+import { numberFormat } from "../shared/format";
+import { adminLinkCell } from "../shared/RankedTable";
+import { column, stringCell } from "../shared/table";
+import type { StatsRankedCaptions, StatsRankedItem } from "../shared/types";
 
 /** Mirrors `EditorContribution`: contributions of one administration user in the range. */
 export interface EditorContribution {
@@ -32,37 +37,43 @@ export interface EditorTableProps {
 }
 
 const captions = {
-  rank: '#',
-  user: 'User',
-  account: 'Account',
-  created: 'Created',
-  lastModified: 'Last modified',
-  published: 'Published',
-  contentTypes: 'Content types',
+  rank: "#",
+  user: "User",
+  account: "Account",
+  created: "Created",
+  lastModified: "Last modified",
+  published: "Published",
+  contentTypes: "Content types",
 } as const;
 
-const systemUserText = 'System user';
+const systemUserText = "System user";
 
 /** Chart captions: the bar is created + last modified, the tooltip shows both. */
 export const editorChartCaptions: StatsRankedCaptions = {
   label: captions.user,
   secondaryLabel: captions.account,
-  value: 'Created + last modified',
+  value: "Created + last modified",
   secondaryValue: captions.created,
   tertiaryValue: captions.lastModified,
 };
 
 /** Users with created, last modified, published (with version history) and content types (the user links to the user). */
-export const EditorTable = ({ items, showPublished, getAdminHref }: EditorTableProps) => {
+export const EditorTable = ({
+  items,
+  showPublished,
+  getAdminHref,
+}: EditorTableProps) => {
   const columns = useMemo<TableColumn[]>(
     () => [
-      column('rank', captions.rank, 6, 8),
-      column('user', captions.user, 24, 60),
-      column('account', captions.account, 12, 16),
-      column('created', captions.created, 10, 14),
-      column('lastModified', captions.lastModified, 12, 16),
-      ...(showPublished ? [column('published', captions.published, 10, 14)] : []),
-      column('contentTypes', captions.contentTypes, 12, 16),
+      column("rank", captions.rank, 6, 8),
+      column("user", captions.user, 24, 60),
+      column("account", captions.account, 12, 16),
+      column("created", captions.created, 10, 14),
+      column("lastModified", captions.lastModified, 12, 16),
+      ...(showPublished
+        ? [column("published", captions.published, 10, 14)]
+        : []),
+      column("contentTypes", captions.contentTypes, 12, 16),
     ],
     [showPublished],
   );
@@ -73,13 +84,20 @@ export const EditorTable = ({ items, showPublished, getAdminHref }: EditorTableP
         identifier: item.key,
         disabled: false,
         cells: [
-          stringCell('rank', String(index + 1)),
-          adminLinkCell('user', item.user, getAdminHref(item)),
-          stringCell('account', item.isSystemUser ? systemUserText : ''),
-          stringCell('created', numberFormat.format(item.created)),
-          stringCell('lastModified', numberFormat.format(item.lastModified)),
-          ...(showPublished ? [stringCell('published', numberFormat.format(item.published ?? 0))] : []),
-          stringCell('contentTypes', numberFormat.format(item.contentTypes)),
+          stringCell("rank", String(index + 1)),
+          adminLinkCell("user", item.user, getAdminHref(item)),
+          stringCell("account", item.isSystemUser ? systemUserText : ""),
+          stringCell("created", numberFormat.format(item.created)),
+          stringCell("lastModified", numberFormat.format(item.lastModified)),
+          ...(showPublished
+            ? [
+                stringCell(
+                  "published",
+                  numberFormat.format(item.published ?? 0),
+                ),
+              ]
+            : []),
+          stringCell("contentTypes", numberFormat.format(item.contentTypes)),
         ],
       })),
     [items, showPublished, getAdminHref],
@@ -100,19 +118,19 @@ export function toEditorCsv(
 ): CsvData {
   return toCsv(
     [
-      'Rank',
+      "Rank",
       captions.user,
       captions.account,
       captions.created,
       captions.lastModified,
       ...(showPublished ? [captions.published] : []),
       captions.contentTypes,
-      'URL',
+      "URL",
     ],
     items.map((item, index) => [
       index + 1,
       item.user,
-      item.isSystemUser ? systemUserText : '',
+      item.isSystemUser ? systemUserText : "",
       item.created,
       item.lastModified,
       ...(showPublished ? [item.published ?? 0] : []),
@@ -126,7 +144,9 @@ export function toEditorCsv(
  * Turns users into ranked items for `RankedBarChart` (value = created + last modified, secondary value = created,
  * third value = last modified), in the server's order. Users with publishes only are left out of the chart.
  */
-export function toEditorRankedItems(items: readonly EditorContribution[]): StatsRankedItem[] {
+export function toEditorRankedItems(
+  items: readonly EditorContribution[],
+): StatsRankedItem[] {
   return items
     .filter((item) => item.created + item.lastModified > 0)
     .map((item, index) => ({

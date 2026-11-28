@@ -1,4 +1,4 @@
-﻿@model DancingGoat.Models.ConsentViewModel
+@model DancingGoat.Models.ConsentViewModel
 
 <div id="consent" class="cookie-consent" data-tracking-consent>
     <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-consent-status></p>
@@ -9,7 +9,7 @@
 
             <div class="consent-text">@HtmlLocalizer["Only system cookies are currently stored. Tracking of activities and analytics features are turned off."]</div>
             <div>
-                @Html.Raw(@Model.ConsentShortText)
+                <ai-rich-text html="@Model.ConsentShortText" />
             </div>
             <form asp-action="Agree"
                   asp-controller="Consent"

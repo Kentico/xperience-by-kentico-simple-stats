@@ -97,7 +97,7 @@ public class TopPagesServiceTests
         await service.GetReport(query, refresh: false, CancellationToken.None);
 
         Assert.That(cache.Settings, Is.Not.Empty);
-        Assert.That(cache.Settings, Has.All.Matches<CacheSettings>(s => s.GetCacheDependency == null));
+        Assert.That(cache.Settings, Has.All.Matches<CacheSettings>(s => s!.GetCacheDependency == null));
         Assert.That(cache.Settings.Select(s => s.CacheMinutes), Has.All.EqualTo(StatsCache.CacheMinutes));
     }
 

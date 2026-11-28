@@ -1,27 +1,28 @@
+import type { NameToggleButton } from "@kentico/xperience-admin-components";
 import {
   DateTimeRangeInput,
-  NameToggleButton,
   NameToggleButtons,
-} from '@kentico/xperience-admin-components';
-import React, { ReactNode } from 'react';
+} from "@kentico/xperience-admin-components";
+import type { ReactNode } from "react";
+import React from "react";
 
-import { addDays, formatDateOnly, parseDateOnly, rangeLength } from './dates';
-import { ChannelSelect, RefreshControl } from './filterControls';
-import { StatsChannelOption, StatsFilter, StatsGrouping } from './types';
+import { addDays, formatDateOnly, parseDateOnly, rangeLength } from "./dates";
+import { ChannelSelect, RefreshControl } from "./filterControls";
+import type { StatsChannelOption, StatsFilter, StatsGrouping } from "./types";
 
 const presetDays = [7, 30, 90] as const;
-const customPresetId = 'custom';
-const allTimePresetId = 'all';
+const customPresetId = "custom";
+const allTimePresetId = "all";
 
 const presetItems: NameToggleButton[] = [
   ...presetDays.map((days) => ({ id: String(days), label: `${days} days` })),
-  { id: customPresetId, label: 'Custom' },
+  { id: customPresetId, label: "Custom" },
 ];
 
 const groupingItems: NameToggleButton[] = [
-  { id: 'Day', label: 'Day' },
-  { id: 'Week', label: 'Week' },
-  { id: 'Month', label: 'Month' },
+  { id: "Day", label: "Day" },
+  { id: "Week", label: "Week" },
+  { id: "Month", label: "Month" },
 ];
 
 export interface StatsFilterBarProps {
@@ -83,8 +84,15 @@ export const StatsFilterBar = ({
   const [showCustom, setShowCustom] = React.useState(
     () => getPresetId(filter, today) === customPresetId,
   );
-  const presetId = allTime ? allTimePresetId : showCustom ? customPresetId : getPresetId(filter, today);
-  const items = allTime === undefined ? presetItems : [{ id: allTimePresetId, label: 'All time' }, ...presetItems];
+  const presetId = allTime
+    ? allTimePresetId
+    : showCustom
+      ? customPresetId
+      : getPresetId(filter, today);
+  const items =
+    allTime === undefined
+      ? presetItems
+      : [{ id: allTimePresetId, label: "All time" }, ...presetItems];
 
   const handlePreset = (id: string) => {
     if (id === allTimePresetId) {
@@ -147,7 +155,9 @@ export const StatsFilterBar = ({
           <NameToggleButtons
             items={groupingItems}
             selectedItemId={filter.grouping}
-            onChange={(id) => onChange({ ...filter, grouping: id as StatsGrouping })}
+            onChange={(id) => {
+              onChange({ ...filter, grouping: id as StatsGrouping });
+            }}
           />
         </div>
       )}
@@ -156,7 +166,9 @@ export const StatsFilterBar = ({
         <ChannelSelect
           channels={channels}
           channelId={filter.channelId}
-          onChange={(channelId) => onChange({ ...filter, channelId })}
+          onChange={(channelId) => {
+            onChange({ ...filter, channelId });
+          }}
         />
       )}
 

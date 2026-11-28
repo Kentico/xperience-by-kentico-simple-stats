@@ -14,7 +14,7 @@
   --spacing-xl: 24px;
   --spacing-xxl: 32px;
   --radius-m: 8px;
-  --typeface-product-primary: 'GT Walsheim', sans-serif;
+  --typeface-product-primary: "GT Walsheim", sans-serif;
   --weight-medium: 500;
   --font-size-s: 12px;
   --font-size-m: 14px;
@@ -191,7 +191,7 @@
   padding: 0 var(--spacing-xs);
 }
 
-.SimpleStats-heatmap th[scope='row'] {
+.SimpleStats-heatmap th[scope="row"] {
   text-align: left;
 }
 

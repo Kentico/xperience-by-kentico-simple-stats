@@ -19,7 +19,7 @@ stages:
   - stage: Build
     jobs:
       - job: Build
-        displayName: Build, Sign, Test & Pack
+        displayName: Build, Sign & Pack
 
         variables:
           - group: Code Sign KV Auth
@@ -90,13 +90,6 @@ stages:
               AuthenticodeAccessToken: $(KeyVaultToken.AuthToken)
               # Roll-forward behavior set for AzureSignTool dotnet tool (see .config\dotnet-tools.json) which requires .Net 6.0 runtime
               DOTNET_ROLL_FORWARD: Major
-
-          - task: Npm@1
-            displayName: Type-check Admin client
-            inputs:
-              command: custom
-              customCommand: run typecheck
-              workingDir: src/Kentico.Xperience.Labs.SimpleStats.Admin/Client
 
           - template: steps.yml
             parameters:

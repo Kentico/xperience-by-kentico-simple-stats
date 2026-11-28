@@ -1,23 +1,24 @@
+import type { NameToggleButton } from "@kentico/xperience-admin-components";
 import {
   Button,
   ButtonColor,
   DropDownPlacement,
   DropDownSelectMenu,
   MenuItem,
-  NameToggleButton,
   NameToggleButtons,
   Select,
-} from '@kentico/xperience-admin-components';
-import React, { ReactNode } from 'react';
+} from "@kentico/xperience-admin-components";
+import type { ReactNode } from "react";
+import React from "react";
 
-import { StatsChannelOption } from './types';
+import type { StatsChannelOption } from "./types";
 
-const allIdValue = '0';
+const allIdValue = "0";
 
-const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
+const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short',
+  dateStyle: "medium",
+  timeStyle: "short",
 });
 
 function formatUpdatedAt(value: string): string | null {
@@ -37,7 +38,11 @@ export interface ChannelSelectProps {
 }
 
 /** Channel filter item of the filter bars: "All channels" plus one option per channel. */
-export const ChannelSelect = ({ channels, channelId, onChange }: ChannelSelectProps) => (
+export const ChannelSelect = ({
+  channels,
+  channelId,
+  onChange,
+}: ChannelSelectProps) => (
   <IdSelect
     label="Channel"
     allLabel="All channels"
@@ -74,7 +79,13 @@ export interface IdSelectProps {
  * Filter bar item with a select of ID options plus an "all" option (for example channels or order statuses).
  * Use it instead of an `OptionToggle` when the options come from project data and can be many.
  */
-export const IdSelect = ({ label, allLabel, options, value, onChange }: IdSelectProps) => {
+export const IdSelect = ({
+  label,
+  allLabel,
+  options,
+  value,
+  onChange,
+}: IdSelectProps) => {
   const handleChange = (selected?: string) => {
     const id = Number(selected ?? allIdValue);
     onChange(id > 0 ? id : null);
@@ -82,7 +93,11 @@ export const IdSelect = ({ label, allLabel, options, value, onChange }: IdSelect
 
   return (
     <div className="SimpleStats-filterItem SimpleStats-filterItem--channel">
-      <Select label={label} value={String(value ?? allIdValue)} onChange={handleChange}>
+      <Select
+        label={label}
+        value={String(value ?? allIdValue)}
+        onChange={handleChange}
+      >
         <MenuItem primaryLabel={allLabel} value={allIdValue} />
         {options.map((option) => (
           <MenuItem
@@ -116,23 +131,41 @@ export interface TextSelectProps {
 }
 
 /** Prefix of option values, so any text (also an empty string) is told apart from the "all" option. */
-const textOptionPrefix = 'v:';
+const textOptionPrefix = "v:";
 
 /**
  * Filter bar item with a select of text options plus an "all" option (for example UTM sources from project data).
  * Like `IdSelect`, for values that are free text instead of IDs.
  */
-export const TextSelect = ({ label, allLabel, options, value, onChange }: TextSelectProps) => {
+export const TextSelect = ({
+  label,
+  allLabel,
+  options,
+  value,
+  onChange,
+}: TextSelectProps) => {
   const handleChange = (selected?: string) => {
-    onChange(selected?.startsWith(textOptionPrefix) ? selected.slice(textOptionPrefix.length) : null);
+    onChange(
+      selected?.startsWith(textOptionPrefix)
+        ? selected.slice(textOptionPrefix.length)
+        : null,
+    );
   };
 
   return (
     <div className="SimpleStats-filterItem SimpleStats-filterItem--channel">
-      <Select label={label} value={value === null ? allIdValue : textOptionPrefix + value} onChange={handleChange}>
+      <Select
+        label={label}
+        value={value === null ? allIdValue : textOptionPrefix + value}
+        onChange={handleChange}
+      >
         <MenuItem primaryLabel={allLabel} value={allIdValue} />
         {options.map((option) => (
-          <MenuItem key={option.value} primaryLabel={option.label} value={textOptionPrefix + option.value} />
+          <MenuItem
+            key={option.value}
+            primaryLabel={option.label}
+            value={textOptionPrefix + option.value}
+          />
         ))}
       </Select>
     </div>
@@ -164,13 +197,20 @@ export interface MultiSelectProps {
  * The admin components have no multi-select field, so this is a drop-down select menu with multi-select items.
  * Each click applies the change.
  */
-export const MultiSelect = ({ label, allLabel, noun, options, value, onChange }: MultiSelectProps) => {
+export const MultiSelect = ({
+  label,
+  allLabel,
+  noun,
+  options,
+  value,
+  onChange,
+}: MultiSelectProps) => {
   const selected = new Set(value);
   const buttonText =
     value.length === 0
       ? allLabel
       : value.length === 1
-        ? options.find((o) => o.value === value[0])?.label ?? value[0]
+        ? (options.find((o) => o.value === value[0])?.label ?? value[0])
         : `${value.length} ${noun}`;
 
   const toggle = (optionValue: string) => {
@@ -198,7 +238,13 @@ export const MultiSelect = ({ label, allLabel, noun, options, value, onChange }:
           </div>
         )}
       >
-        <MenuItem primaryLabel={allLabel} selected={value.length === 0} onClick={() => onChange([])} />
+        <MenuItem
+          primaryLabel={allLabel}
+          selected={value.length === 0}
+          onClick={() => {
+            onChange([]);
+          }}
+        />
         {options.map((option) => (
           <MenuItem
             key={option.value}
@@ -206,7 +252,9 @@ export const MultiSelect = ({ label, allLabel, noun, options, value, onChange }:
             secondaryLabel={option.secondaryLabel}
             isMultiSelect
             selected={selected.has(option.value)}
-            onClick={() => toggle(option.value)}
+            onClick={() => {
+              toggle(option.value);
+            }}
           />
         ))}
       </DropDownSelectMenu>
@@ -215,7 +263,7 @@ export const MultiSelect = ({ label, allLabel, noun, options, value, onChange }:
 };
 
 /** Toggle item id that stands for "all" (`null` value). */
-export const allOptionId = 'all';
+export const allOptionId = "all";
 
 export interface OptionToggleProps {
   /** Label above the toggle, for example "Event type". */
@@ -228,13 +276,20 @@ export interface OptionToggleProps {
 }
 
 /** Filter bar item with a labeled option toggle, for example a kind or type filter with an "All" item. */
-export const OptionToggle = ({ label, items, value, onChange }: OptionToggleProps) => (
+export const OptionToggle = ({
+  label,
+  items,
+  value,
+  onChange,
+}: OptionToggleProps) => (
   <div className="SimpleStats-filterItem">
     <span className="SimpleStats-label">{label}</span>
     <NameToggleButtons
       items={[...items]}
       selectedItemId={value ?? allOptionId}
-      onChange={(id) => onChange(id === allOptionId ? null : id)}
+      onChange={(id) => {
+        onChange(id === allOptionId ? null : id);
+      }}
     />
   </div>
 );
@@ -251,12 +306,19 @@ export interface RefreshControlProps {
 }
 
 /** Filter bar item at the end of the bar: "Updated <time>", optional actions and the refresh button. */
-export const RefreshControl = ({ onRefresh, isLoading, updatedAt, actions }: RefreshControlProps) => {
+export const RefreshControl = ({
+  onRefresh,
+  isLoading,
+  updatedAt,
+  actions,
+}: RefreshControlProps) => {
   const updatedText = updatedAt ? formatUpdatedAt(updatedAt) : null;
 
   return (
     <div className="SimpleStats-filterItem SimpleStats-filterItem--refresh">
-      {updatedText && <span className="SimpleStats-updated">Updated {updatedText}</span>}
+      {updatedText && (
+        <span className="SimpleStats-updated">Updated {updatedText}</span>
+      )}
       {actions}
       <Button
         label="Refresh"

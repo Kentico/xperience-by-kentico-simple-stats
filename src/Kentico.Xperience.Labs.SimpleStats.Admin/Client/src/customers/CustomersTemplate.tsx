@@ -1,26 +1,31 @@
-import { ButtonColor, LinkButton, NameToggleButton, NameToggleButtons } from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
-
-import { toAdminHref } from '../shared/adminLinks';
-import { ComboChart } from '../shared/ComboChart';
+import type { NameToggleButton } from "@kentico/xperience-admin-components";
 import {
-  CommerceOrderStatusOption,
+  ButtonColor,
+  LinkButton,
+  NameToggleButtons,
+} from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
+
+import { toAdminHref } from "../shared/adminLinks";
+import { ComboChart } from "../shared/ComboChart";
+import type { CommerceOrderStatusOption } from "../shared/commerce";
+import {
   commerceDocsUrl,
   OrderStatusSelect,
   rawAmountNote,
-} from '../shared/commerce';
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
-import { toRankedCsv, toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { OptionToggle } from '../shared/filterControls';
-import { formatPreviousPeriod } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toValueSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
-import {
+} from "../shared/commerce";
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
+import { toRankedCsv, toTimeSeriesCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { OptionToggle } from "../shared/filterControls";
+import { formatPreviousPeriod } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toValueSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsFilter,
   StatsGrouping,
   StatsPeriod,
@@ -29,14 +34,15 @@ import {
   StatsRankedResult,
   StatsValueComparison,
   StatsValueSeries,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import { TopCustomersRankBy, TopCustomersTile } from './TopCustomersTile';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import type { TopCustomersRankBy } from "./TopCustomersTile";
+import { TopCustomersTile } from "./TopCustomersTile";
+import "../shared/stats.css";
 
 /** Mirrors `CustomersAddressType`. */
-type CustomersAddressType = 'Billing' | 'Shipping';
+type CustomersAddressType = "Billing" | "Shipping";
 
 /** Mirrors `CustomersTotals`. */
 interface CustomersTotals {
@@ -105,20 +111,27 @@ interface CustomersTemplateProps {
 }
 
 /** Mirrors `CustomersActivityWindow.Allowed`. */
-const activityWindowItems: NameToggleButton[] = [30, 60, 90, 180].map((days) => ({
-  id: String(days),
-  label: `${days} days`,
-}));
+const activityWindowItems: NameToggleButton[] = [30, 60, 90, 180].map(
+  (days) => ({
+    id: String(days),
+    label: `${days} days`,
+  }),
+);
 
 const addressTypeItems: NameToggleButton[] = [
-  { id: 'Billing', label: 'Billing' },
-  { id: 'Shipping', label: 'Shipping' },
+  { id: "Billing", label: "Billing" },
+  { id: "Shipping", label: "Shipping" },
 ];
 
 function toFilter(report: CustomersResult): CustomersFilter {
   // Customers have no channel; the range filter type is shared with channel reports.
   return {
-    range: { from: report.from, to: report.to, grouping: report.grouping, channelId: null },
+    range: {
+      from: report.from,
+      to: report.to,
+      grouping: report.grouping,
+      channelId: null,
+    },
     orderStatusId: report.orderStatusId,
     addressType: report.addressType,
     activityWindowDays: report.activityWindowDays,
@@ -126,16 +139,29 @@ function toFilter(report: CustomersResult): CustomersFilter {
 }
 
 /** Captions of the location lists: customers with the previous period count and change. */
-function toLocationCaptions(label: string, previousPeriod: string): StatsRankedCaptions {
-  return { label, value: 'Customers', previousValue: `Customers ${previousPeriod}`, change: 'Change' };
+function toLocationCaptions(
+  label: string,
+  previousPeriod: string,
+): StatsRankedCaptions {
+  return {
+    label,
+    value: "Customers",
+    previousValue: `Customers ${previousPeriod}`,
+    change: "Change",
+  };
 }
 
 export const CustomersTemplate = (props: CustomersTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<CustomersResult, CustomersFilter>(
-    props.report,
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<CustomersResult, CustomersFilter>(props.report);
+  const [filter, setFilter] = useState<CustomersFilter>(() =>
+    toFilter(props.report),
   );
-  const [filter, setFilter] = useState<CustomersFilter>(() => toFilter(props.report));
 
   const handleFilterChange = (next: CustomersFilter) => {
     setFilter(next);
@@ -151,14 +177,30 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
   const customersHref = toAdminHref(report.customersPath, pagePath);
   const rangeText = `${report.from} – ${report.to}`;
   const previousPeriod = formatPreviousPeriod(totals.newCustomers);
-  const statusName = report.statuses.find((s) => s.id === report.orderStatusId)?.displayName;
-  const statusSuffix = report.orderStatusId === null ? '' : `_status-${report.orderStatusId}`;
-  const addressName = report.addressType === 'Shipping' ? 'shipping' : 'billing';
+  const statusName = report.statuses.find(
+    (s) => s.id === report.orderStatusId,
+  )?.displayName;
+  const statusSuffix =
+    report.orderStatusId === null ? "" : `_status-${report.orderStatusId}`;
+  const addressName =
+    report.addressType === "Shipping" ? "shipping" : "billing";
 
-  const newSeries = useMemo(() => toValueSeries(report.newCustomers), [report.newCustomers]);
-  const totalSeries = useMemo(() => toValueSeries(report.totalCustomers), [report.totalCustomers]);
-  const growthSeries = useMemo(() => [newSeries, totalSeries], [newSeries, totalSeries]);
-  const activeSeries = useMemo(() => toValueSeries(report.activeCustomers), [report.activeCustomers]);
+  const newSeries = useMemo(
+    () => toValueSeries(report.newCustomers),
+    [report.newCustomers],
+  );
+  const totalSeries = useMemo(
+    () => toValueSeries(report.totalCustomers),
+    [report.totalCustomers],
+  );
+  const growthSeries = useMemo(
+    () => [newSeries, totalSeries],
+    [newSeries, totalSeries],
+  );
+  const activeSeries = useMemo(
+    () => toValueSeries(report.activeCustomers),
+    [report.activeCustomers],
+  );
   const activeTableSeries = useMemo(() => [activeSeries], [activeSeries]);
 
   const getCustomerHref = useCallback(
@@ -166,19 +208,26 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
     [pagePath],
   );
 
-  const noCommerce = 'Digital commerce tables were not found in this project, so there are no customers to show.';
+  const noCommerce =
+    "Digital commerce tables were not found in this project, so there are no customers to show.";
   const ordersEmpty = !report.commerceAvailable
     ? noCommerce
-    : `No customers with orders${statusName ? ` in status ${statusName}` : ''} in the selected range. Try a longer range or another status.`;
+    : `No customers with orders${statusName ? ` in status ${statusName}` : ""} in the selected range. Try a longer range or another status.`;
 
-  const countryCaptions = useMemo(() => toLocationCaptions('Country', previousPeriod), [previousPeriod]);
-  const stateCaptions = useMemo(() => toLocationCaptions('State or region', previousPeriod), [previousPeriod]);
+  const countryCaptions = useMemo(
+    () => toLocationCaptions("Country", previousPeriod),
+    [previousPeriod],
+  );
+  const stateCaptions = useMemo(
+    () => toLocationCaptions("State or region", previousPeriod),
+    [previousPeriod],
+  );
 
   const fileSuffix = `${statusSuffix}_${addressName}_${report.from}_${report.to}`;
 
   const exportGrowthCsv = () => {
     saveCsv(
-      'customers-growth',
+      "customers-growth",
       `customers-growth_${report.from}_${report.to}_${report.grouping.toLowerCase()}.csv`,
       toTimeSeriesCsv(periods, growthSeries, { includeTotal: false }),
     );
@@ -187,23 +236,35 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
   const exportActiveCsv = () => {
     // Point-in-time values per period end; no total column (the values do not add up).
     saveCsv(
-      'customers-active',
+      "customers-active",
       `customers-active-${report.activityWindowDays}d${statusSuffix}_${report.from}_${report.to}_${report.grouping.toLowerCase()}.csv`,
       toTimeSeriesCsv(periods, activeTableSeries, { includeTotal: false }),
     );
   };
 
   const exportCountriesCsv = () => {
-    saveCsv('customers-by-country', `customers-by-country${fileSuffix}.csv`, toRankedCsv(byCountry.items, countryCaptions));
+    saveCsv(
+      "customers-by-country",
+      `customers-by-country${fileSuffix}.csv`,
+      toRankedCsv(byCountry.items, countryCaptions),
+    );
   };
 
   const exportStatesCsv = () => {
-    saveCsv('customers-top-states', `customers-top-states${fileSuffix}.csv`, toRankedCsv(topStates.items, stateCaptions));
+    saveCsv(
+      "customers-top-states",
+      `customers-top-states${fileSuffix}.csv`,
+      toRankedCsv(topStates.items, stateCaptions),
+    );
   };
 
-  const exportTopCustomersCsv = (rankBy: TopCustomersRankBy, result: StatsRankedResult, captions: StatsRankedCaptions) => {
+  const exportTopCustomersCsv = (
+    rankBy: TopCustomersRankBy,
+    result: StatsRankedResult,
+    captions: StatsRankedCaptions,
+  ) => {
     const raw = (caption: string | undefined, kind: string | undefined) =>
-      caption && kind === 'Amount' ? `${caption} ${rawAmountNote}` : caption;
+      caption && kind === "Amount" ? `${caption} ${rawAmountNote}` : caption;
     saveCsv(
       `customers-top-by-${rankBy}`,
       `customers-top-by-${rankBy}${statusSuffix}_${result.from}_${result.to}.csv`,
@@ -212,8 +273,14 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
         {
           ...captions,
           value: raw(captions.value, captions.valueKind) ?? captions.value,
-          secondaryValue: raw(captions.secondaryValue, captions.secondaryValueKind),
-          tertiaryValue: raw(captions.tertiaryValue, captions.tertiaryValueKind),
+          secondaryValue: raw(
+            captions.secondaryValue,
+            captions.secondaryValueKind,
+          ),
+          tertiaryValue: raw(
+            captions.tertiaryValue,
+            captions.tertiaryValueKind,
+          ),
           previousValue: raw(captions.previousValue, captions.valueKind),
         },
         getCustomerHref,
@@ -221,7 +288,9 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
     );
   };
 
-  const filteredHint = statusName ? ` Only orders in status ${statusName}.` : '';
+  const filteredHint = statusName
+    ? ` Only orders in status ${statusName}.`
+    : "";
   const changeHint = `Change compares with the ${previousPeriod} (${totals.newCustomers.previousFrom} – ${totals.newCustomers.previousTo}). "New" means none in that period.`;
   const locationHint = `Location is the ${addressName} address on the customer's most recent order in the range.`;
 
@@ -230,7 +299,9 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
       <StatsFilterBar
         filter={filter.range}
         today={props.today}
-        onChange={(range) => handleFilterChange({ ...filter, range })}
+        onChange={(range) => {
+          handleFilterChange({ ...filter, range });
+        }}
         onRefresh={handleRefresh}
         isLoading={isLoading}
         updatedAt={report.updatedAt}
@@ -249,15 +320,20 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
         <OrderStatusSelect
           statuses={report.statuses}
           value={filter.orderStatusId}
-          onChange={(orderStatusId) => handleFilterChange({ ...filter, orderStatusId })}
+          onChange={(orderStatusId) => {
+            handleFilterChange({ ...filter, orderStatusId });
+          }}
         />
         <OptionToggle
           label="Location by"
           items={addressTypeItems}
           value={filter.addressType}
-          onChange={(addressType) =>
-            handleFilterChange({ ...filter, addressType: addressType === 'Shipping' ? 'Shipping' : 'Billing' })
-          }
+          onChange={(addressType) => {
+            handleFilterChange({
+              ...filter,
+              addressType: addressType === "Shipping" ? "Shipping" : "Billing",
+            });
+          }}
         />
       </StatsFilterBar>
 
@@ -300,8 +376,14 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
           description={`New customers per ${report.grouping.toLowerCase()} (columns, left axis) and total customers at the end of each ${report.grouping.toLowerCase()} (line, right axis). Customers are counted by the date they were created; the order status filter does not apply.`}
           isLoading={isLoading}
           hasError={hasError}
-          isEmpty={!report.commerceAvailable || report.totalCustomers.total === 0}
-          emptyMessage={report.commerceAvailable ? 'There are no customers yet.' : noCommerce}
+          isEmpty={
+            !report.commerceAvailable || report.totalCustomers.total === 0
+          }
+          emptyMessage={
+            report.commerceAvailable
+              ? "There are no customers yet."
+              : noCommerce
+          }
           onExportCsv={exportGrowthCsv}
           renderChart={() => (
             <ComboChart
@@ -312,7 +394,12 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
             />
           )}
           renderTable={() => (
-            <TimeSeriesTable grouping={report.grouping} periods={periods} series={growthSeries} showTotal={false} />
+            <TimeSeriesTable
+              grouping={report.grouping}
+              periods={periods}
+              series={growthSeries}
+              showTotal={false}
+            />
           )}
         />
 
@@ -331,7 +418,9 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
               ariaLabel={`Customers by country, ${rangeText}`}
             />
           )}
-          renderTable={() => <RankedTable items={byCountry.items} captions={countryCaptions} />}
+          renderTable={() => (
+            <RankedTable items={byCountry.items} captions={countryCaptions} />
+          )}
         />
 
         <StatsTile
@@ -339,21 +428,42 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
           description={`Customers with at least one order in the ${report.activityWindowDays} days up to the end of each ${report.grouping.toLowerCase()} (the range end for the last one). A customer stops being active ${report.activityWindowDays} days after their last order. Values are counts on that day, so they do not add up.${filteredHint}`}
           isLoading={isLoading}
           hasError={hasError}
-          isEmpty={!report.commerceAvailable || report.activeCustomers.values.every((v) => v === 0)}
-          emptyMessage={report.commerceAvailable ? `No customers with orders in the ${report.activityWindowDays} days before any day of the range.` : noCommerce}
+          isEmpty={
+            !report.commerceAvailable ||
+            report.activeCustomers.values.every((v) => v === 0)
+          }
+          emptyMessage={
+            report.commerceAvailable
+              ? `No customers with orders in the ${report.activityWindowDays} days before any day of the range.`
+              : noCommerce
+          }
           onExportCsv={exportActiveCsv}
           headerControls={
             <NameToggleButtons
               items={activityWindowItems}
               selectedItemId={String(filter.activityWindowDays)}
-              onChange={(id) => handleFilterChange({ ...filter, activityWindowDays: Number(id) })}
+              onChange={(id) => {
+                handleFilterChange({
+                  ...filter,
+                  activityWindowDays: Number(id),
+                });
+              }}
             />
           }
           renderChart={() => (
-            <ComboChart periods={periods} line={activeSeries} ariaLabel={`Active customers, ${rangeText}`} />
+            <ComboChart
+              periods={periods}
+              line={activeSeries}
+              ariaLabel={`Active customers, ${rangeText}`}
+            />
           )}
           renderTable={() => (
-            <TimeSeriesTable grouping={report.grouping} periods={periods} series={activeTableSeries} showTotal={false} />
+            <TimeSeriesTable
+              grouping={report.grouping}
+              periods={periods}
+              series={activeTableSeries}
+              showTotal={false}
+            />
           )}
         />
 
@@ -376,7 +486,9 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
               ariaLabel={`Top states and regions, ${rangeText}`}
             />
           )}
-          renderTable={() => <RankedTable items={topStates.items} captions={stateCaptions} />}
+          renderTable={() => (
+            <RankedTable items={topStates.items} captions={stateCaptions} />
+          )}
         />
       </div>
 
@@ -396,7 +508,10 @@ export const CustomersTemplate = (props: CustomersTemplateProps) => {
 
       <DataRetentionNote
         message="New customers are counted by the date the customer was created. Ordering customers have at least one order in the range; returning customers also ordered before it. Revenue is the order grand total (incl. shipping and tax) as stored, formatted by the project's price formatter and not converted between currencies. Deleted customers and orders are not counted."
-        link={{ href: commerceDocsUrl, label: 'Learn how to manage commerce stores' }}
+        link={{
+          href: commerceDocsUrl,
+          label: "Learn how to manage commerce stores",
+        }}
       />
     </div>
   );

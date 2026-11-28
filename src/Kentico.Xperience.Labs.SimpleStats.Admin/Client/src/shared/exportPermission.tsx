@@ -1,4 +1,5 @@
-import React, { ComponentType, createContext, useContext } from 'react';
+import type { ComponentType } from "react";
+import React, { createContext, useContext } from "react";
 
 /** Client properties shared by all report pages (`StatsReportClientProperties` on the server). */
 export interface StatsReportProps {
@@ -16,7 +17,9 @@ export const useCanExport = () => useContext(ExportPermissionContext);
  * Wraps a report template so its tiles know whether the user has the Export permission.
  * UI guard only: the CSV is built from data already on the page.
  */
-export function withExportPermission<P extends object>(Template: ComponentType<P>) {
+export function withExportPermission<P extends object>(
+  Template: ComponentType<P>,
+) {
   const WithExportPermission = (props: P & StatsReportProps) => (
     <ExportPermissionContext.Provider value={props.canExport === true}>
       <Template {...props} />

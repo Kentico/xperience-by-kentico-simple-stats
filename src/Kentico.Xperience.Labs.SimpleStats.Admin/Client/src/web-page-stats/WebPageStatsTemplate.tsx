@@ -1,18 +1,24 @@
-import { InfoCard } from '@kentico/xperience-admin-components';
-import React, { useMemo, useState } from 'react';
+import { InfoCard } from "@kentico/xperience-admin-components";
+import React, { useMemo, useState } from "react";
 
-import { toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { numberFormat } from '../shared/format';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
-import { StatsFilter, StatsGrouping, StatsPeriod, StatsSeries } from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import { CampaignSources, WebPageCampaignsResult } from './CampaignSources';
-import '../shared/stats.css';
+import { toTimeSeriesCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { numberFormat } from "../shared/format";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
+  StatsFilter,
+  StatsGrouping,
+  StatsPeriod,
+  StatsSeries,
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import type { WebPageCampaignsResult } from "./CampaignSources";
+import { CampaignSources } from "./CampaignSources";
+import "../shared/stats.css";
 
 /** Mirrors `StatsTimeSeries`. */
 interface WebPageStatsSeries {
@@ -55,24 +61,35 @@ interface WebPageStatsTemplateProps {
 
 function getFormHostText(report: WebPageStatsResult): string {
   if (report.formUrlHosts.length > 0) {
-    return `on ${report.formUrlHosts.join(', ')} (the domains of this language)`;
+    return `on ${report.formUrlHosts.join(", ")} (the domains of this language)`;
   }
   // Language-specific domains without a domain for this language: all languages share the path, so they are counted together.
   return report.usesLanguageDomains
-    ? 'on any domain of this channel. No domain is configured for this language, so submissions of other languages on the same path are included'
-    : 'on any domain of this channel';
+    ? "on any domain of this channel. No domain is configured for this language, so submissions of other languages on the same path are included"
+    : "on any domain of this channel";
 }
 
 function toFilter(report: WebPageStatsResult): StatsFilter {
   // The page belongs to one channel, so the channel filter is not used.
-  return { from: report.from, to: report.to, grouping: report.grouping, channelId: null };
+  return {
+    from: report.from,
+    to: report.to,
+    grouping: report.grouping,
+    channelId: null,
+  };
 }
 
 export const WebPageStatsTemplate = (props: WebPageStatsTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } =
-    useStatsCommand<WebPageStatsResult>(props.report);
-  const [filter, setFilter] = useState<StatsFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<WebPageStatsResult>(props.report);
+  const [filter, setFilter] = useState<StatsFilter>(() =>
+    toFilter(props.report),
+  );
 
   const handleFilterChange = (next: StatsFilter) => {
     setFilter(next);
@@ -84,22 +101,28 @@ export const WebPageStatsTemplate = (props: WebPageStatsTemplateProps) => {
   };
 
   const chartSeries = useMemo<StatsSeries[]>(
-    () => report.series.map((s) => ({ key: s.key, name: s.displayName, values: s.values })),
+    () =>
+      report.series.map((s) => ({
+        key: s.key,
+        name: s.displayName,
+        values: s.values,
+      })),
     [report.series],
   );
 
   const rangeText = `${report.from} – ${report.to}`;
-  const formUrlText = report.formUrlPath === null ? null : report.formUrlPath || '/';
+  const formUrlText =
+    report.formUrlPath === null ? null : report.formUrlPath || "/";
   const formHostText = getFormHostText(report);
   // Share of visitors that also submitted a form. Both are distinct contacts in the range.
   const conversionText =
     report.uniqueVisitors > 0
       ? `${Math.round((report.uniqueSubmitters / report.uniqueVisitors) * 1000) / 10}% of visitors`
-      : 'No visitors';
+      : "No visitors";
 
   const exportCsv = () => {
     saveCsv(
-      'web-page-stats',
+      "web-page-stats",
       `web-page-stats_${report.from}_${report.to}_${report.grouping.toLowerCase()}.csv`,
       toTimeSeriesCsv(report.periods, chartSeries),
     );
@@ -134,13 +157,17 @@ export const WebPageStatsTemplate = (props: WebPageStatsTemplateProps) => {
           caption="Form submissions"
           tooltip={
             formUrlText === null
-              ? 'Form submissions are matched by the live page URL. This page has no live URL.'
+              ? "Form submissions are matched by the live page URL. This page has no live URL."
               : `Form submissions logged on ${formUrlText} ${formHostText} (matched by the current live URL, ignoring query string and trailing slash). Submissions made under a former URL of the page are not counted.`
           }
-          text={formUrlText === null ? '–' : numberFormat.format(report.formSubmissions)}
+          text={
+            formUrlText === null
+              ? "–"
+              : numberFormat.format(report.formSubmissions)
+          }
           details={
             formUrlText === null
-              ? 'No live URL'
+              ? "No live URL"
               : `${numberFormat.format(report.uniqueSubmitters)} contacts, ${conversionText}`
           }
         />
@@ -168,7 +195,11 @@ export const WebPageStatsTemplate = (props: WebPageStatsTemplateProps) => {
           />
         )}
         renderTable={() => (
-          <TimeSeriesTable grouping={report.grouping} periods={report.periods} series={chartSeries} />
+          <TimeSeriesTable
+            grouping={report.grouping}
+            periods={report.periods}
+            series={chartSeries}
+          />
         )}
       />
 
