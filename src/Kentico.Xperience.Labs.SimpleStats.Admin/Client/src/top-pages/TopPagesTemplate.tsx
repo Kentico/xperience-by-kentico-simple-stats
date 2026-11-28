@@ -1,5 +1,5 @@
 import { InfoCard } from "@kentico/xperience-admin-components";
-import React, { useState } from "react";
+import { useState } from "react";
 
 import { toRankedCsv } from "../shared/csv";
 import { DataRetentionNote } from "../shared/DataRetentionNote";

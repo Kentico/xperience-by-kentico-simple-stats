@@ -1,6 +1,5 @@
 import type { NameToggleButton } from "@kentico/xperience-admin-components";
 import type { ReactNode } from "react";
-import React from "react";
 
 import type { IdSelectProps } from "./filterControls";
 import {

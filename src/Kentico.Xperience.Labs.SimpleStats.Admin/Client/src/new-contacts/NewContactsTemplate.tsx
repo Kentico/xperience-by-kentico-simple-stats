@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
 import { toShareCsv, toTimeSeriesCsv } from "../shared/csv";

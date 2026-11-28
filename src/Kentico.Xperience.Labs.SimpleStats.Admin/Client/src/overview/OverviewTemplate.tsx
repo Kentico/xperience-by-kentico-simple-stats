@@ -5,7 +5,7 @@ import {
   InfoCard,
   NameToggleButtons,
 } from "@kentico/xperience-admin-components";
-import React, {
+import {
   useCallback,
   useEffect,
   useLayoutEffect,

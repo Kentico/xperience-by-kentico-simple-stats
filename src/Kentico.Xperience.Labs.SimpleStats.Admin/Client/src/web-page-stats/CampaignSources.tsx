@@ -1,5 +1,4 @@
 import { InfoCard } from "@kentico/xperience-admin-components";
-import React from "react";
 
 import { noUtmDataMessage, sentences, shownText } from "../shared/campaigns";
 import type { CsvData } from "../shared/csv";

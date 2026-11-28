@@ -4,7 +4,6 @@ import {
   CalloutType,
 } from "@kentico/xperience-admin-components";
 import type { ReactNode } from "react";
-import React from "react";
 
 const inactiveContactsDocsUrl =
   "https://docs.kentico.com/x/delete_inactive_contacts_xp";

@@ -8,7 +8,7 @@ import {
   LinkButton,
   NameToggleButtons,
 } from "@kentico/xperience-admin-components";
-import React, { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { toAdminHref } from "../shared/adminLinks";
 import { sentences, shownText } from "../shared/campaigns";

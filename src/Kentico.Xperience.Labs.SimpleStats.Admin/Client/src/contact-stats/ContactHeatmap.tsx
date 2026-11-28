@@ -1,5 +1,4 @@
 import { Colors } from "@kentico/xperience-admin-components";
-import React from "react";
 
 import type { CsvData } from "../shared/csv";
 import { toCsv } from "../shared/csv";

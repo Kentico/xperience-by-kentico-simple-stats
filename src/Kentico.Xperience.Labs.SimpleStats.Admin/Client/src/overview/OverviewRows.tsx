@@ -1,5 +1,4 @@
 import { Link } from "@kentico/xperience-admin-components";
-import React from "react";
 
 import { formatRowDate } from "./format";
 import type { OverviewRow } from "./types";
