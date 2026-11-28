@@ -238,6 +238,9 @@ internal sealed record ContactStatsItemRow(int? ItemId, int Count, DateTime Last
 
     /// <summary>Language of an email (for the statistics link).</summary>
     public string? LanguageName { get; init; }
+
+    /// <summary>Workspace of a form (for the submissions link).</summary>
+    public int? WorkspaceId { get; init; }
 }
 
 /// <summary>Landings (sessions) of one UTM source, or source and content pair.</summary>

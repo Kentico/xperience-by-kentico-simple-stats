@@ -1,16 +1,16 @@
-import { InfoCard } from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
+import { InfoCard } from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
 
-import { toAdminHref } from '../shared/adminLinks';
-import { ComboChart } from '../shared/ComboChart';
-import { toShareCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { formatShare, numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { ShareTable } from '../shared/ShareTable';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import {
+import { toAdminHref } from "../shared/adminLinks";
+import { ComboChart } from "../shared/ComboChart";
+import { toShareCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { formatShare, numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { ShareTable } from "../shared/ShareTable";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import type {
   StatsChannelOption,
   StatsFilter,
   StatsPeriod,
@@ -19,11 +19,16 @@ import {
   StatsRankedResult,
   StatsSeries,
   StatsShareSlice,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import { PageFreshnessItem, PageFreshnessTable, toPageFreshnessCsv, toVisitRankedItems } from './PageFreshnessTable';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import type { PageFreshnessItem } from "./PageFreshnessTable";
+import {
+  PageFreshnessTable,
+  toPageFreshnessCsv,
+  toVisitRankedItems,
+} from "./PageFreshnessTable";
+import "../shared/stats.css";
 
 /** Mirrors `PageFreshnessResult`. Counts are per page language variant. */
 interface PageFreshnessResult {
@@ -68,28 +73,45 @@ interface PageFreshnessTemplateProps {
 }
 
 const stalePopularCaptions: StatsRankedCaptions = {
-  label: 'Page',
-  secondaryLabel: 'Language',
-  value: 'Visits',
-  secondaryValue: 'Visitors',
+  label: "Page",
+  secondaryLabel: "Language",
+  value: "Visits",
+  secondaryValue: "Visitors",
 };
 
-const ageCaptions = { label: 'Last modified', pages: 'Published pages', visits: 'Visits' } as const;
+const ageCaptions = {
+  label: "Last modified",
+  pages: "Published pages",
+  visits: "Visits",
+} as const;
 
-const variantHint = 'Counts are per language variant: a page in two languages counts twice.';
+const variantHint =
+  "Counts are per language variant: a page in two languages counts twice.";
 
 const trackingHint =
-  'Visits need activity tracking and cookie consent of the visitor, so a page with no visits may only be missing tracking.';
+  "Visits need activity tracking and cookie consent of the visitor, so a page with no visits may only be missing tracking.";
 
 function toFilter(report: PageFreshnessResult): StatsFilter {
   // This report ignores grouping; the filter type is shared with trend reports.
-  return { from: report.from, to: report.to, grouping: 'Day', channelId: report.channelId };
+  return {
+    from: report.from,
+    to: report.to,
+    grouping: "Day",
+    channelId: report.channelId,
+  };
 }
 
 export const PageFreshnessTemplate = (props: PageFreshnessTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<PageFreshnessResult>(props.report);
-  const [filter, setFilter] = useState<StatsFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<PageFreshnessResult>(props.report);
+  const [filter, setFilter] = useState<StatsFilter>(() =>
+    toFilter(props.report),
+  );
 
   const handleFilterChange = (next: StatsFilter) => {
     setFilter(next);
@@ -101,22 +123,39 @@ export const PageFreshnessTemplate = (props: PageFreshnessTemplateProps) => {
   };
 
   const { pagePath } = props;
-  const getPageHref = useCallback((item: PageFreshnessItem) => toAdminHref(item.adminPath, pagePath), [pagePath]);
-  const getRankedHref = useCallback((item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath), [pagePath]);
+  const getPageHref = useCallback(
+    (item: PageFreshnessItem) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
+  const getRankedHref = useCallback(
+    (item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
 
-  const stalePopularItems = useMemo(() => toVisitRankedItems(report.stalePopular), [report.stalePopular]);
+  const stalePopularItems = useMemo(
+    () => toVisitRankedItems(report.stalePopular),
+    [report.stalePopular],
+  );
 
   const agePeriods = useMemo<StatsPeriod[]>(
-    () => report.ageBuckets.items.map((item) => ({ start: item.key, label: item.label })),
+    () =>
+      report.ageBuckets.items.map((item) => ({
+        start: item.key,
+        label: item.label,
+      })),
     [report.ageBuckets.items],
   );
   const ageColumns = useMemo<StatsSeries>(
-    () => ({ key: 'pages', name: ageCaptions.pages, values: report.ageBuckets.items.map((item) => item.value) }),
+    () => ({
+      key: "pages",
+      name: ageCaptions.pages,
+      values: report.ageBuckets.items.map((item) => item.value),
+    }),
     [report.ageBuckets.items],
   );
   const ageLine = useMemo<StatsSeries>(
     () => ({
-      key: 'visits',
+      key: "visits",
       name: ageCaptions.visits,
       values: report.ageBuckets.items.map((item) => item.secondaryValue ?? 0),
     }),
@@ -135,37 +174,44 @@ export const PageFreshnessTemplate = (props: PageFreshnessTemplateProps) => {
 
   const rangeText = `${report.from} – ${report.to}`;
   const staleText = `not changed in ${numberFormat.format(report.staleMonths)} months`;
-  const fileSuffix = `${report.from}_${report.to}${report.channelId ? `_channel-${report.channelId}` : ''}`;
+  const fileSuffix = `${report.from}_${report.to}${report.channelId ? `_channel-${report.channelId}` : ""}`;
 
   const listedText = (shown: number, total: number) =>
-    total > shown ? ` The first ${numberFormat.format(shown)} of ${numberFormat.format(total)} are listed.` : '';
+    total > shown
+      ? ` The first ${numberFormat.format(shown)} of ${numberFormat.format(total)} are listed.`
+      : "";
 
   const exportStalePopularCsv = () => {
     saveCsv(
-      'page-freshness-stale-popular',
+      "page-freshness-stale-popular",
       `page-freshness-stale-popular_${fileSuffix}.csv`,
-      toPageFreshnessCsv(report.stalePopular, 'visits', getPageHref),
+      toPageFreshnessCsv(report.stalePopular, "visits", getPageHref),
     );
   };
 
   const exportAgeCsv = () => {
     saveCsv(
-      'page-freshness-age',
+      "page-freshness-age",
       `page-freshness-age_${fileSuffix}.csv`,
-      toShareCsv(ageSlices, ageCaptions.label, ageCaptions.pages, ageCaptions.visits),
+      toShareCsv(
+        ageSlices,
+        ageCaptions.label,
+        ageCaptions.pages,
+        ageCaptions.visits,
+      ),
     );
   };
 
   const exportNoVisitsCsv = () => {
     saveCsv(
-      'page-freshness-no-visits',
+      "page-freshness-no-visits",
       `page-freshness-no-visits_${fileSuffix}.csv`,
-      toPageFreshnessCsv(report.noVisits, 'firstPublished', getPageHref),
+      toPageFreshnessCsv(report.noVisits, "firstPublished", getPageHref),
     );
   };
 
   const noPages = report.publishedPages === 0;
-  const noPagesMessage = 'No published pages match the selected channel.';
+  const noPagesMessage = "No published pages match the selected channel.";
 
   return (
     <div className="SimpleStats-root">
@@ -229,7 +275,13 @@ export const PageFreshnessTemplate = (props: PageFreshnessTemplateProps) => {
               showShare={false}
             />
           )}
-          renderTable={() => <PageFreshnessTable items={report.stalePopular} columns="visits" getAdminHref={getPageHref} />}
+          renderTable={() => (
+            <PageFreshnessTable
+              items={report.stalePopular}
+              columns="visits"
+              getAdminHref={getPageHref}
+            />
+          )}
         />
 
         <StatsTile
@@ -265,13 +317,24 @@ export const PageFreshnessTemplate = (props: PageFreshnessTemplateProps) => {
         isLoading={isLoading}
         hasError={hasError}
         isEmpty={report.noVisits.length === 0}
-        emptyMessage={noPages ? noPagesMessage : 'Every published page was visited in the selected range.'}
+        emptyMessage={
+          noPages
+            ? noPagesMessage
+            : "Every published page was visited in the selected range."
+        }
         onExportCsv={exportNoVisitsCsv}
-        renderTable={() => <PageFreshnessTable items={report.noVisits} columns="firstPublished" getAdminHref={getPageHref} />}
+        renderTable={() => (
+          <PageFreshnessTable
+            items={report.noVisits}
+            columns="firstPublished"
+            getAdminHref={getPageHref}
+          />
+        )}
       />
 
       <DataRetentionNote>
-        {trackingHint} {variantHint} The last change is the latest version of the page, so a newer draft counts as a change.
+        {trackingHint} {variantHint} The last change is the latest version of
+        the page, so a newer draft counts as a change.
       </DataRetentionNote>
     </div>
   );

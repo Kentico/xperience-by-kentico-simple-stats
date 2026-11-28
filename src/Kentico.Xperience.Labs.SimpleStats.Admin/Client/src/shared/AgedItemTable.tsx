@@ -1,10 +1,14 @@
-import { Table, TableColumn, TableRow } from '@kentico/xperience-admin-components';
-import React, { useMemo } from 'react';
+import type {
+  TableColumn,
+  TableRow,
+} from "@kentico/xperience-admin-components";
+import { Table } from "@kentico/xperience-admin-components";
+import React, { useMemo } from "react";
 
-import { numberFormat } from './format';
-import { adminLinkCell } from './RankedTable';
-import { column, stringCell } from './table';
-import { StatsAgedItem, StatsRankedItem } from './types';
+import { numberFormat } from "./format";
+import { adminLinkCell } from "./RankedTable";
+import { column, stringCell } from "./table";
+import type { StatsAgedItem, StatsRankedItem } from "./types";
 
 /** Column captions of an aged item list, used by the table and CSV. Omit optional captions to hide the column. */
 export interface AgedItemCaptions {
@@ -36,18 +40,30 @@ export interface AgedItemTableProps {
 }
 
 /** "Oldest first" list as a native admin table with plain single-line cells (the label links when there is an admin link). */
-export const AgedItemTable = ({ items, captions, getAdminHref }: AgedItemTableProps) => {
+export const AgedItemTable = ({
+  items,
+  captions,
+  getAdminHref,
+}: AgedItemTableProps) => {
   const columns = useMemo<TableColumn[]>(
     () => [
-      column('label', captions.label, 30, 100),
-      ...(captions.category ? [column('category', captions.category, 16, 40)] : []),
-      ...(captions.language ? [column('language', captions.language, 10, 24)] : []),
-      ...(captions.channel ? [column('channel', captions.channel, 14, 36)] : []),
-      ...(captions.detail ? [column('detail', captions.detail, 16, 40)] : []),
-      column('since', captions.since, 12, 20),
-      ...(captions.lastModified ? [column('lastModified', captions.lastModified, 12, 20)] : []),
-      ...(captions.until ? [column('until', captions.until, 12, 20)] : []),
-      column('days', captions.days, 8, 14),
+      column("label", captions.label, 30, 100),
+      ...(captions.category
+        ? [column("category", captions.category, 16, 40)]
+        : []),
+      ...(captions.language
+        ? [column("language", captions.language, 10, 24)]
+        : []),
+      ...(captions.channel
+        ? [column("channel", captions.channel, 14, 36)]
+        : []),
+      ...(captions.detail ? [column("detail", captions.detail, 16, 40)] : []),
+      column("since", captions.since, 12, 20),
+      ...(captions.lastModified
+        ? [column("lastModified", captions.lastModified, 12, 20)]
+        : []),
+      ...(captions.until ? [column("until", captions.until, 12, 20)] : []),
+      column("days", captions.days, 8, 14),
     ],
     [captions],
   );
@@ -58,15 +74,29 @@ export const AgedItemTable = ({ items, captions, getAdminHref }: AgedItemTablePr
         identifier: item.key,
         disabled: false,
         cells: [
-          adminLinkCell('label', item.label, getAdminHref ? getAdminHref(item) : null),
-          ...(captions.category ? [stringCell('category', item.category ?? '–')] : []),
-          ...(captions.language ? [stringCell('language', item.language ?? '–')] : []),
-          ...(captions.channel ? [stringCell('channel', item.channel ?? '–')] : []),
-          ...(captions.detail ? [stringCell('detail', item.detail ?? '–')] : []),
-          stringCell('since', item.since),
-          ...(captions.lastModified ? [stringCell('lastModified', item.lastModified ?? '–')] : []),
-          ...(captions.until ? [stringCell('until', item.until ?? '–')] : []),
-          stringCell('days', numberFormat.format(item.days)),
+          adminLinkCell(
+            "label",
+            item.label,
+            getAdminHref ? getAdminHref(item) : null,
+          ),
+          ...(captions.category
+            ? [stringCell("category", item.category ?? "–")]
+            : []),
+          ...(captions.language
+            ? [stringCell("language", item.language ?? "–")]
+            : []),
+          ...(captions.channel
+            ? [stringCell("channel", item.channel ?? "–")]
+            : []),
+          ...(captions.detail
+            ? [stringCell("detail", item.detail ?? "–")]
+            : []),
+          stringCell("since", item.since),
+          ...(captions.lastModified
+            ? [stringCell("lastModified", item.lastModified ?? "–")]
+            : []),
+          ...(captions.until ? [stringCell("until", item.until ?? "–")] : []),
+          stringCell("days", numberFormat.format(item.days)),
         ],
       })),
     [items, captions, getAdminHref],
@@ -82,7 +112,8 @@ export const AgedItemTable = ({ items, captions, getAdminHref }: AgedItemTablePr
 /** Turns aged items into ranked items (value = days), for `RankedBarChart`. */
 export function toDaysRankedItems(
   items: readonly StatsAgedItem[],
-  getSecondaryLabel: (item: StatsAgedItem) => string | null = (item) => item.category,
+  getSecondaryLabel: (item: StatsAgedItem) => string | null = (item) =>
+    item.category,
 ): StatsRankedItem[] {
   return items.map((item, index) => ({
     rank: index + 1,

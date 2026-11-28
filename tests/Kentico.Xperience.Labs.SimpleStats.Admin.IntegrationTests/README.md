@@ -13,15 +13,16 @@ Web page stats (form URL and host match), Publishing calendar (window, kind and 
    would in `examples/DancingGoat`:
 
    ```powershell
-   dotnet tool restore
-   dotnet kentico-xperience-dbmanager -- `
+   dotnet tool exec kentico.xperience.dbmanager@<library minimum> --yes -- `
      --server-name "localhost,1433" --username sa --password "<sa password>" `
      --admin-password "<any admin password>" `
      --database-name simple-stats-integration-tests --recreate-existing-database
    ```
 
-   This is a setup step: run it once, and again after a product upgrade (the tool version in `.config/dotnet-tools.json`
-   follows the Xperience package version). No license key is needed.
+   `<library minimum>` is the `Kentico.Xperience.Admin` version in the root `Directory.Packages.props`: the tests build against
+   it, and Xperience fails on a database newer than the application. The tool in `.config/dotnet-tools.json` follows DancingGoat's
+   (possibly newer) version, so it does not fit here. This is a setup step: run it once, and again after the library minimum changes.
+   No license key is needed.
 
 1. Point the tests at it and run them:
 

@@ -5,20 +5,20 @@ import {
   CalloutType,
   InfoCard,
   LinkButton,
-} from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
+} from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
 
-import { toAdminHref } from '../shared/adminLinks';
-import { usageHint } from '../shared/contentUsage';
-import { toRankedCsv, toShareCsv } from '../shared/csv';
-import { formatShare, numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { ShareTable } from '../shared/ShareTable';
-import { SnapshotFilterBar } from '../shared/SnapshotFilterBar';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsTile } from '../shared/StatsTile';
-import {
+import { toAdminHref } from "../shared/adminLinks";
+import { usageHint } from "../shared/contentUsage";
+import { toRankedCsv, toShareCsv } from "../shared/csv";
+import { formatShare, numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { ShareTable } from "../shared/ShareTable";
+import { SnapshotFilterBar } from "../shared/SnapshotFilterBar";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsTile } from "../shared/StatsTile";
+import type {
   StatsPeriod,
   StatsRankedCaptions,
   StatsRankedItem,
@@ -26,17 +26,17 @@ import {
   StatsSeries,
   StatsShareSlice,
   StatsSnapshotFilter,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import type { ReusableUsageItem } from "./ReusableUsageTable";
 import {
-  ReusableUsageItem,
   ReusableUsageTable,
   toReusableUsageCsv,
   toUsageRankedItems,
   usageCaptions,
-} from './ReusableUsageTable';
-import '../shared/stats.css';
+} from "./ReusableUsageTable";
+import "../shared/stats.css";
 
 /** Mirrors `ReusableUsageContentTypeOption`. */
 interface ReusableUsageContentTypeOption {
@@ -85,17 +85,21 @@ const mostUsedCaptions: StatsRankedCaptions = {
 };
 
 const typeCaptions: StatsRankedCaptions = {
-  label: 'Content type',
-  value: 'Usages',
-  secondaryValue: 'Items',
-  tertiaryValue: 'Used items',
+  label: "Content type",
+  value: "Usages",
+  secondaryValue: "Items",
+  tertiaryValue: "Used items",
 };
 
-const distributionCaptions = { label: 'Usages', value: 'Reusable items' } as const;
+const distributionCaptions = {
+  label: "Usages",
+  value: "Reusable items",
+} as const;
 
-const usedInHint = 'Open an item and its Used in tab to see where it is used.';
+const usedInHint = "Open an item and its Used in tab to see where it is used.";
 
-const deliveredHint = 'Changing a reusable item does not change emails that were already sent.';
+const deliveredHint =
+  "Changing a reusable item does not change emails that were already sent.";
 
 function toFilter(report: ReusableUsageResult): StatsSnapshotFilter {
   return { kind: null, channelId: null, contentTypeId: report.contentTypeId };
@@ -103,10 +107,15 @@ function toFilter(report: ReusableUsageResult): StatsSnapshotFilter {
 
 export const ReusableUsageTemplate = (props: ReusableUsageTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<ReusableUsageResult, StatsSnapshotFilter>(
-    props.report,
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<ReusableUsageResult, StatsSnapshotFilter>(props.report);
+  const [filter, setFilter] = useState<StatsSnapshotFilter>(() =>
+    toFilter(props.report),
   );
-  const [filter, setFilter] = useState<StatsSnapshotFilter>(() => toFilter(props.report));
 
   const handleFilterChange = (next: StatsSnapshotFilter) => {
     setFilter(next);
@@ -118,20 +127,33 @@ export const ReusableUsageTemplate = (props: ReusableUsageTemplateProps) => {
   };
 
   const { pagePath } = props;
-  const getItemHref = useCallback((item: ReusableUsageItem) => toAdminHref(item.adminPath, pagePath), [pagePath]);
-  const getRankedHref = useCallback((item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath), [pagePath]);
+  const getItemHref = useCallback(
+    (item: ReusableUsageItem) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
+  const getRankedHref = useCallback(
+    (item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
   const inventoryHref = toAdminHref(props.contentInventoryPath, pagePath);
 
-  const mostUsedItems = useMemo(() => toUsageRankedItems(report.mostUsed), [report.mostUsed]);
+  const mostUsedItems = useMemo(
+    () => toUsageRankedItems(report.mostUsed),
+    [report.mostUsed],
+  );
 
   const distributionPeriods = useMemo<StatsPeriod[]>(
-    () => report.distribution.items.map((item) => ({ start: item.key, label: item.label })),
+    () =>
+      report.distribution.items.map((item) => ({
+        start: item.key,
+        label: item.label,
+      })),
     [report.distribution.items],
   );
   const distributionSeries = useMemo<StatsSeries[]>(
     () => [
       {
-        key: 'items',
+        key: "items",
         name: distributionCaptions.value,
         values: report.distribution.items.map((item) => item.value),
       },
@@ -149,15 +171,21 @@ export const ReusableUsageTemplate = (props: ReusableUsageTemplateProps) => {
   );
 
   const typeOptions = useMemo(
-    () => report.contentTypeOptions.map((option) => ({ id: option.id, label: option.displayName })),
+    () =>
+      report.contentTypeOptions.map((option) => ({
+        id: option.id,
+        label: option.displayName,
+      })),
     [report.contentTypeOptions],
   );
 
-  const fileSuffix = report.contentTypeId ? `_type-${report.contentTypeId}` : '_all';
+  const fileSuffix = report.contentTypeId
+    ? `_type-${report.contentTypeId}`
+    : "_all";
 
   const exportItemsCsv = () => {
     saveCsv(
-      'reusable-usage-items',
+      "reusable-usage-items",
       `reusable-usage-items${fileSuffix}.csv`,
       toReusableUsageCsv(report.mostUsed, getItemHref),
     );
@@ -165,15 +193,19 @@ export const ReusableUsageTemplate = (props: ReusableUsageTemplateProps) => {
 
   const exportDistributionCsv = () => {
     saveCsv(
-      'reusable-usage-distribution',
+      "reusable-usage-distribution",
       `reusable-usage-distribution${fileSuffix}.csv`,
-      toShareCsv(distributionSlices, distributionCaptions.label, distributionCaptions.value),
+      toShareCsv(
+        distributionSlices,
+        distributionCaptions.label,
+        distributionCaptions.value,
+      ),
     );
   };
 
   const exportTypesCsv = () => {
     saveCsv(
-      'reusable-usage-types',
+      "reusable-usage-types",
       `reusable-usage-types${fileSuffix}.csv`,
       toRankedCsv(report.byContentType.items, typeCaptions, getRankedHref),
     );
@@ -182,10 +214,10 @@ export const ReusableUsageTemplate = (props: ReusableUsageTemplateProps) => {
   const listedText =
     report.usedItems > report.mostUsed.length
       ? ` The ${numberFormat.format(report.mostUsed.length)} most used of ${numberFormat.format(report.usedItems)} are listed.`
-      : '';
+      : "";
 
   const noItems = report.reusableItems === 0;
-  const noItemsMessage = 'No reusable items match the selected content type.';
+  const noItemsMessage = "No reusable items match the selected content type.";
 
   return (
     <div className="SimpleStats-root">
@@ -193,11 +225,13 @@ export const ReusableUsageTemplate = (props: ReusableUsageTemplateProps) => {
         filter={filter}
         onChange={handleFilterChange}
         select={{
-          label: 'Content type',
-          allLabel: 'All content types',
+          label: "Content type",
+          allLabel: "All content types",
           options: typeOptions,
           value: filter.contentTypeId ?? null,
-          onChange: (contentTypeId) => handleFilterChange({ ...filter, contentTypeId }),
+          onChange: (contentTypeId) => {
+            handleFilterChange({ ...filter, contentTypeId });
+          },
         }}
         actions={
           inventoryHref && (
@@ -247,7 +281,11 @@ export const ReusableUsageTemplate = (props: ReusableUsageTemplateProps) => {
         isLoading={isLoading}
         hasError={hasError}
         isEmpty={report.mostUsed.length === 0}
-        emptyMessage={noItems ? noItemsMessage : 'No reusable item is referenced by another content item.'}
+        emptyMessage={
+          noItems
+            ? noItemsMessage
+            : "No reusable item is referenced by another content item."
+        }
         onExportCsv={exportItemsCsv}
         renderChart={() => (
           <RankedBarChart
@@ -258,7 +296,12 @@ export const ReusableUsageTemplate = (props: ReusableUsageTemplateProps) => {
             showShare={false}
           />
         )}
-        renderTable={() => <ReusableUsageTable items={report.mostUsed} getAdminHref={getItemHref} />}
+        renderTable={() => (
+          <ReusableUsageTable
+            items={report.mostUsed}
+            getAdminHref={getItemHref}
+          />
+        )}
       />
 
       <div className="SimpleStats-tiles SimpleStats-tiles--halves">
@@ -295,15 +338,24 @@ export const ReusableUsageTemplate = (props: ReusableUsageTemplateProps) => {
           emptyMessage={noItemsMessage}
           onExportCsv={exportTypesCsv}
           renderTable={() => (
-            <RankedTable items={report.byContentType.items} captions={typeCaptions} getAdminHref={getRankedHref} />
+            <RankedTable
+              items={report.byContentType.items}
+              captions={typeCaptions}
+              getAdminHref={getRankedHref}
+            />
           )}
         />
       </div>
 
-      <Callout type={CalloutType.QuickTip} placement={CalloutPlacementType.OnDesk} headline="What counts as a usage">
+      <Callout
+        type={CalloutType.QuickTip}
+        placement={CalloutPlacementType.OnDesk}
+        headline="What counts as a usage"
+      >
         <p>
-          {usageHint} A usage is one referencing content item, whatever its number of languages, versions and references.{' '}
-          {usedInHint} {deliveredHint}
+          {usageHint} A usage is one referencing content item, whatever its
+          number of languages, versions and references. {usedInHint}{" "}
+          {deliveredHint}
         </p>
       </Callout>
     </div>

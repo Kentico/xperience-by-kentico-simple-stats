@@ -1,11 +1,16 @@
-import * as am5 from '@amcharts/amcharts5';
-import * as am5percent from '@amcharts/amcharts5/percent';
-import type { Colors } from '@kentico/xperience-admin-components';
-import React, { useId, useLayoutEffect, useMemo } from 'react';
+import * as am5 from "@amcharts/amcharts5";
+import * as am5percent from "@amcharts/amcharts5/percent";
+import type { Colors } from "@kentico/xperience-admin-components";
+import React, { useId, useLayoutEffect, useMemo } from "react";
 
-import { createChartRoot, getChartTokens, getSeriesPalette, resolveToken } from './chartTheme';
-import { StatsShareSlice } from './types';
-import { useStableValue } from './useStableValue';
+import {
+  createChartRoot,
+  getChartTokens,
+  getSeriesPalette,
+  resolveToken,
+} from "./chartTheme";
+import type { StatsShareSlice } from "./types";
+import { useStableValue } from "./useStableValue";
 
 export interface DonutChartProps {
   /**
@@ -50,17 +55,20 @@ function getFills(
     if (row.color && fixed) {
       const count = sameColorCount.get(row.color) ?? 0;
       sameColorCount.set(row.color, count + 1);
-      const step = sameColorLightening[Math.min(count, sameColorLightening.length - 1)];
+      const step =
+        sameColorLightening[Math.min(count, sameColorLightening.length - 1)];
       return am5.Color.lighten(am5.color(fixed), step);
     }
     // No fixed color, or its token is missing at runtime: next palette color.
-    return palette.length > 0 ? palette[paletteIndex++ % palette.length] : undefined;
+    return palette.length > 0
+      ? palette[paletteIndex++ % palette.length]
+      : undefined;
   });
 }
 
 /** amCharts reads `[...]` as text formatting; double the brackets so data shows as typed. */
 function escapeChartText(text: string): string {
-  return text.replace(/\[/g, '[[').replace(/\]/g, ']]');
+  return text.replace(/\[/g, "[[").replace(/\]/g, "]]");
 }
 
 /**
@@ -76,7 +84,7 @@ export const DonutChart = React.memo(function DonutChart({
   centerCaption,
   ariaLabel,
 }: DonutChartProps) {
-  const chartId = `stats-chart-${useId().replace(/:/g, '')}`;
+  const chartId = `stats-chart-${useId().replace(/:/g, "")}`;
 
   const rows = useMemo<ChartRow[]>(
     () =>
@@ -92,7 +100,7 @@ export const DonutChart = React.memo(function DonutChart({
 
   useLayoutEffect(() => {
     const root = createChartRoot(chartId);
-    root.numberFormatter.set('numberFormat', '#,##0');
+    root.numberFormatter.set("numberFormat", "#,##0");
 
     const tokens = getChartTokens(root.dom);
     // Colors are read from the chart element (the admin theme wrapper defines the tokens).
@@ -110,43 +118,50 @@ export const DonutChart = React.memo(function DonutChart({
       getFillFromSprite: false,
       autoTextColor: false,
     });
-    tooltip.get('background')?.setAll({
+    tooltip.get("background")?.setAll({
       fill: tokens.tooltip,
       stroke: tokens.tooltip,
     });
-    tooltip.label.set('fill', tokens.tooltipText);
+    tooltip.label.set("fill", tokens.tooltipText);
 
     const series = chart.series.push(
       am5percent.PieSeries.new(root, {
-        categoryField: 'category',
-        valueField: 'value',
-        fillField: 'fill',
+        categoryField: "category",
+        valueField: "value",
+        fillField: "fill",
         alignLabels: false,
         tooltip,
         legendValueText: "{valuePercentTotal.formatNumber('0.0')}%",
       }),
     );
-    series.labels.template.set('forceHidden', true);
-    series.ticks.template.set('forceHidden', true);
+    series.labels.template.set("forceHidden", true);
+    series.ticks.template.set("forceHidden", true);
     series.slices.template.setAll({
-      tooltipText: "[bold]{category}[/]\n{value} ({valuePercentTotal.formatNumber('0.0')}%)",
+      tooltipText:
+        "[bold]{category}[/]\n{value} ({valuePercentTotal.formatNumber('0.0')}%)",
       strokeWidth: 2,
       stroke: tokens.surface,
       // Slices do not pull out on click; the chart is read-only.
-      toggleKey: 'none',
+      toggleKey: "none",
     });
     series.data.setAll(
-      data.map((row, index) => ({ category: row.category, value: row.value, fill: fills[index] })),
+      data.map((row, index) => ({
+        category: row.category,
+        value: row.value,
+        fill: fills[index],
+      })),
     );
 
     if (centerValue) {
       series.children.push(
         am5.Label.new(root, {
           text: `[fontSize:24px bold]${escapeChartText(centerValue)}[/]${
-            centerCaption ? `\n[fontSize:13px]${escapeChartText(centerCaption)}[/]` : ''
+            centerCaption
+              ? `\n[fontSize:13px]${escapeChartText(centerCaption)}[/]`
+              : ""
           }`,
           fill: tokens.text,
-          textAlign: 'center',
+          textAlign: "center",
           centerX: am5.p50,
           centerY: am5.p50,
           populateText: false,

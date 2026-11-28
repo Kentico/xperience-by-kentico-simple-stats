@@ -14,7 +14,7 @@ Slice 1 done; committed in `a8f41b2` (2026-10-07). On `main`.
 | Unit tests `ContentLocks*Tests.cs` | done |
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Content locks" | done |
-| Seed `seed-content-locks.sql` | done (local dev DB only) |
+| Seed `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-11-content-locks.sql` | done (local dev DB only) |
 
 ## Open checks
 

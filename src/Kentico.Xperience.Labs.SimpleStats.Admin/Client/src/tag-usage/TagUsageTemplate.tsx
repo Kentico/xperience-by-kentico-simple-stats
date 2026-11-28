@@ -1,27 +1,34 @@
-import { Callout, CalloutPlacementType, CalloutType, InfoCard } from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
-
-import { toAdminHref } from '../shared/adminLinks';
-import { contentKindOptions } from '../shared/contentKinds';
-import { CoverageBarChart, CoverageCaptions } from '../shared/CoverageBarChart';
-import { CoverageTable } from '../shared/CoverageTable';
-import { toCoverageCsv, toRankedCsv } from '../shared/csv';
-import { formatShare, numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { SnapshotFilterBar } from '../shared/SnapshotFilterBar';
-import { StatsTile } from '../shared/StatsTile';
 import {
+  Callout,
+  CalloutPlacementType,
+  CalloutType,
+  InfoCard,
+} from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
+
+import { toAdminHref } from "../shared/adminLinks";
+import { contentKindOptions } from "../shared/contentKinds";
+import type { CoverageCaptions } from "../shared/CoverageBarChart";
+import { CoverageBarChart } from "../shared/CoverageBarChart";
+import { CoverageTable } from "../shared/CoverageTable";
+import { toCoverageCsv, toRankedCsv } from "../shared/csv";
+import { formatShare, numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { SnapshotFilterBar } from "../shared/SnapshotFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import type {
   StatsCoverageItem,
   StatsRankedCaptions,
   StatsRankedItem,
   StatsRankedResult,
   StatsSnapshotFilter,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import { TagUsageUnusedTag, toUnusedTagCsv, UnusedTagTable } from './UnusedTagTable';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import type { TagUsageUnusedTag } from "./UnusedTagTable";
+import { toUnusedTagCsv, UnusedTagTable } from "./UnusedTagTable";
+import "../shared/stats.css";
 
 /** Mirrors `TagUsageTaxonomyOption`. */
 interface TagUsageTaxonomyOption {
@@ -63,23 +70,23 @@ interface TagUsageTemplateProps {
 }
 
 const fieldCaptions: CoverageCaptions = {
-  covered: 'Tagged',
-  missing: 'Untagged',
-  totalNoun: 'variants',
+  covered: "Tagged",
+  missing: "Untagged",
+  totalNoun: "variants",
 };
 
 const topTagCaptions: StatsRankedCaptions = {
-  label: 'Tag',
-  secondaryLabel: 'Taxonomy',
-  value: 'Uses',
+  label: "Tag",
+  secondaryLabel: "Taxonomy",
+  value: "Uses",
 };
 
 const usesHint =
-  'A use is a language variant with the tag in any field, so an item with the tag in two languages counts twice. A parent tag counts only its own uses, not the uses of its child tags.';
+  "A use is a language variant with the tag in any field, so an item with the tag in two languages counts twice. A parent tag counts only its own uses, not the uses of its child tags.";
 const unusedHint =
-  'Tags that no content item has, in any language or field. The content filter does not apply. A parent tag whose child tags are used is listed when it is not used itself.';
+  "Tags that no content item has, in any language or field. The content filter does not apply. A parent tag whose child tags are used is listed when it is not used itself.";
 const untaggedHint =
-  'Language variants of content types with a taxonomy field that have no tag in it. A variant counts once per taxonomy field its content type has.';
+  "Language variants of content types with a taxonomy field that have no tag in it. A variant counts once per taxonomy field its content type has.";
 
 function toFilter(report: TagUsageResult): StatsSnapshotFilter {
   return { kind: report.kind, channelId: null, taxonomyId: report.taxonomyId };
@@ -87,15 +94,22 @@ function toFilter(report: TagUsageResult): StatsSnapshotFilter {
 
 export const TagUsageTemplate = (props: TagUsageTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<TagUsageResult, StatsSnapshotFilter>(props.report);
-  const [filter, setFilter] = useState<StatsSnapshotFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<TagUsageResult, StatsSnapshotFilter>(props.report);
+  const [filter, setFilter] = useState<StatsSnapshotFilter>(() =>
+    toFilter(props.report),
+  );
 
   const taxonomyOptions = useMemo(
     () =>
       report.taxonomyOptions.map((taxonomy) => ({
         id: taxonomy.id,
         label: taxonomy.displayName,
-        secondaryLabel: `${numberFormat.format(taxonomy.tagCount)} ${taxonomy.tagCount === 1 ? 'tag' : 'tags'}`,
+        secondaryLabel: `${numberFormat.format(taxonomy.tagCount)} ${taxonomy.tagCount === 1 ? "tag" : "tags"}`,
       })),
     [report.taxonomyOptions],
   );
@@ -119,16 +133,21 @@ export const TagUsageTemplate = (props: TagUsageTemplateProps) => {
     [pagePath],
   );
 
-  const taxonomy = report.taxonomyOptions.find((option) => option.id === report.taxonomyId);
-  const fileSuffix = [(report.kind ?? 'all').toLowerCase(), ...(taxonomy ? [`taxonomy-${taxonomy.id}`] : [])].join('_');
+  const taxonomy = report.taxonomyOptions.find(
+    (option) => option.id === report.taxonomyId,
+  );
+  const fileSuffix = [
+    (report.kind ?? "all").toLowerCase(),
+    ...(taxonomy ? [`taxonomy-${taxonomy.id}`] : []),
+  ].join("_");
 
   const exportFieldsCsv = () => {
     saveCsv(
-      'tag-usage-fields',
+      "tag-usage-fields",
       `tag-usage-fields_${fileSuffix}.csv`,
       toCoverageCsv(report.fields, {
-        label: 'Field',
-        secondaryLabel: 'Content types',
+        label: "Field",
+        secondaryLabel: "Content types",
         covered: fieldCaptions.covered,
         missing: fieldCaptions.missing,
       }),
@@ -136,11 +155,19 @@ export const TagUsageTemplate = (props: TagUsageTemplateProps) => {
   };
 
   const exportTopCsv = () => {
-    saveCsv('tag-usage-top', `tag-usage-top_${fileSuffix}.csv`, toRankedCsv(report.topTags.items, topTagCaptions, getAdminHref));
+    saveCsv(
+      "tag-usage-top",
+      `tag-usage-top_${fileSuffix}.csv`,
+      toRankedCsv(report.topTags.items, topTagCaptions, getAdminHref),
+    );
   };
 
   const exportUnusedCsv = () => {
-    saveCsv('tag-usage-unused', `tag-usage-unused_${fileSuffix}.csv`, toUnusedTagCsv(report.unusedTags, getUnusedHref));
+    saveCsv(
+      "tag-usage-unused",
+      `tag-usage-unused_${fileSuffix}.csv`,
+      toUnusedTagCsv(report.unusedTags, getUnusedHref),
+    );
   };
 
   const hasTaxonomies = report.taxonomyOptions.length > 0;
@@ -148,11 +175,11 @@ export const TagUsageTemplate = (props: TagUsageTemplateProps) => {
   const topListed =
     report.topTags.itemCount > report.topTags.items.length
       ? ` The ${numberFormat.format(report.topTags.items.length)} most used of ${numberFormat.format(report.topTags.itemCount)} used tags are listed.`
-      : '';
+      : "";
   const unusedListed =
     report.unusedTagCount > report.unusedTags.length
       ? ` The first ${numberFormat.format(report.unusedTags.length)} of ${numberFormat.format(report.unusedTagCount)} are listed.`
-      : '';
+      : "";
 
   return (
     <div className="SimpleStats-root">
@@ -163,11 +190,13 @@ export const TagUsageTemplate = (props: TagUsageTemplateProps) => {
         select={
           report.taxonomyOptions.length > 1
             ? {
-                label: 'Taxonomy',
-                allLabel: 'All taxonomies',
+                label: "Taxonomy",
+                allLabel: "All taxonomies",
                 options: taxonomyOptions,
                 value: filter.taxonomyId ?? null,
-                onChange: (taxonomyId) => handleFilterChange({ ...filter, taxonomyId }),
+                onChange: (taxonomyId) => {
+                  handleFilterChange({ ...filter, taxonomyId });
+                },
               }
             : undefined
         }
@@ -177,10 +206,14 @@ export const TagUsageTemplate = (props: TagUsageTemplateProps) => {
       />
 
       {!hasTaxonomies ? (
-        <Callout type={CalloutType.QuickTip} placement={CalloutPlacementType.OnDesk} headline="No taxonomies">
+        <Callout
+          type={CalloutType.QuickTip}
+          placement={CalloutPlacementType.OnDesk}
+          headline="No taxonomies"
+        >
           <p>
-            Create a taxonomy with tags in the Taxonomies application and add a taxonomy field to your content types to see
-            how tags are used.
+            Create a taxonomy with tags in the Taxonomies application and add a
+            taxonomy field to your content types to see how tags are used.
           </p>
         </Callout>
       ) : (
@@ -190,7 +223,7 @@ export const TagUsageTemplate = (props: TagUsageTemplateProps) => {
               caption="Taxonomies"
               tooltip="Taxonomies in the taxonomy filter."
               text={numberFormat.format(report.taxonomyCount)}
-              details={taxonomy ? taxonomy.displayName : 'All taxonomies'}
+              details={taxonomy ? taxonomy.displayName : "All taxonomies"}
             />
             <InfoCard
               caption="Tags"
@@ -202,15 +235,23 @@ export const TagUsageTemplate = (props: TagUsageTemplateProps) => {
               caption="Unused tags"
               tooltip={unusedHint}
               text={numberFormat.format(report.unusedTagCount)}
-              details={report.unusedTagCount > 0 ? 'Not on any content item' : 'Every tag is used'}
+              details={
+                report.unusedTagCount > 0
+                  ? "Not on any content item"
+                  : "Every tag is used"
+              }
             />
             <InfoCard
               caption="Untagged share"
               tooltip={untaggedHint}
-              text={report.untaggedShare === null ? '–' : formatShare(report.untaggedShare)}
+              text={
+                report.untaggedShare === null
+                  ? "–"
+                  : formatShare(report.untaggedShare)
+              }
               details={
                 report.untaggedShare === null
-                  ? 'No taxonomy fields in the selected content'
+                  ? "No taxonomy fields in the selected content"
                   : `${numberFormat.format(report.untaggedVariants)} of ${numberFormat.format(report.fieldVariants)} variants`
               }
             />
@@ -280,7 +321,12 @@ export const TagUsageTemplate = (props: TagUsageTemplateProps) => {
               isEmpty={report.unusedTags.length === 0}
               emptyMessage="Every tag is used."
               onExportCsv={exportUnusedCsv}
-              renderTable={() => <UnusedTagTable items={report.unusedTags} getAdminHref={getUnusedHref} />}
+              renderTable={() => (
+                <UnusedTagTable
+                  items={report.unusedTags}
+                  getAdminHref={getUnusedHref}
+                />
+              )}
             />
           </div>
         </>

@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.memberrole>
+  <MemberRoleDescription>Newsletter subscribers without premium content.</MemberRoleDescription>
+  <MemberRoleDisplayName>Newsletter only</MemberRoleDisplayName>
+  <MemberRoleGUID>1a672359-a5c6-49aa-9b76-5ccd12d97a8e</MemberRoleGUID>
+  <MemberRoleName>NewsletterOnly</MemberRoleName>
+</cms.memberrole>

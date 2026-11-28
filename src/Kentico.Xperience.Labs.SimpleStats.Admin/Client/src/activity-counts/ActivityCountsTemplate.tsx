@@ -1,25 +1,25 @@
-import { InfoCard } from '@kentico/xperience-admin-components';
-import React, { useMemo, useState } from 'react';
+import { InfoCard } from "@kentico/xperience-admin-components";
+import React, { useMemo, useState } from "react";
 
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
-import { toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { numberFormat } from '../shared/format';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
-import {
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
+import { toTimeSeriesCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { numberFormat } from "../shared/format";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsChannelOption,
   StatsComparison,
   StatsFilter,
   StatsGrouping,
   StatsPeriod,
   StatsSeries,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import "../shared/stats.css";
 
 /** Mirrors `ActivityCountsSeries`. */
 interface ActivityCountsSeries {
@@ -62,9 +62,15 @@ function toFilter(report: ActivityCountsResult): StatsFilter {
 
 export const ActivityCountsTemplate = (props: ActivityCountsTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } =
-    useStatsCommand<ActivityCountsResult>(props.report);
-  const [filter, setFilter] = useState<StatsFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<ActivityCountsResult>(props.report);
+  const [filter, setFilter] = useState<StatsFilter>(() =>
+    toFilter(props.report),
+  );
 
   const handleFilterChange = (next: StatsFilter) => {
     setFilter(next);
@@ -85,12 +91,12 @@ export const ActivityCountsTemplate = (props: ActivityCountsTemplateProps) => {
     [report.series],
   );
 
-  const topType = report.series[0];
+  const topType = report.series.at(0);
   const rangeText = `${report.from} – ${report.to}`;
 
   const exportCsv = () => {
     saveCsv(
-      'activity-counts',
+      "activity-counts",
       `activity-counts_${report.from}_${report.to}_${report.grouping.toLowerCase()}.csv`,
       toTimeSeriesCsv(report.periods, chartSeries),
     );
@@ -118,13 +124,13 @@ export const ActivityCountsTemplate = (props: ActivityCountsTemplateProps) => {
         <InfoCard
           caption="Top activity type"
           tooltip="Activity type with the most activities in the selected range."
-          text={topType ? topType.displayName : '–'}
+          text={topType ? topType.displayName : "–"}
           details={
             topType
               ? `${numberFormat.format(topType.total)} activities (${Math.round(
                   (topType.total / Math.max(report.total, 1)) * 100,
                 )}%)`
-              : 'No activities'
+              : "No activities"
           }
         />
         <InfoCard

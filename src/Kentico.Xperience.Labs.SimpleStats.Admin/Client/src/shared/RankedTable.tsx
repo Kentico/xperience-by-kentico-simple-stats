@@ -1,17 +1,19 @@
+import type {
+  TableCell,
+  TableColumn,
+  TableRow,
+} from "@kentico/xperience-admin-components";
 import {
   CellType,
   Link,
   LinkTableCellComponent,
   Table,
-  TableCell,
-  TableColumn,
-  TableRow,
-} from '@kentico/xperience-admin-components';
-import React, { useMemo } from 'react';
+} from "@kentico/xperience-admin-components";
+import React, { useMemo } from "react";
 
-import { formatItemChange, formatShare, formatValue } from './format';
-import { column, stringCell } from './table';
-import { StatsRankedCaptions, StatsRankedItem } from './types';
+import { formatItemChange, formatShare, formatValue } from "./format";
+import { column, stringCell } from "./table";
+import type { StatsRankedCaptions, StatsRankedItem } from "./types";
 
 export interface RankedTableProps {
   readonly items: readonly StatsRankedItem[];
@@ -44,7 +46,8 @@ export const RankedTable = ({
   showSecondaryLabel = false,
   showShare = true,
 }: RankedTableProps) => {
-  const showSecondaryLabelColumn = showSecondaryLabel && Boolean(captions.secondaryLabel);
+  const showSecondaryLabelColumn =
+    showSecondaryLabel && Boolean(captions.secondaryLabel);
   const showSecondaryValue = Boolean(captions.secondaryValue);
   const showTertiaryValue = Boolean(captions.tertiaryValue);
   const showPreviousValue = Boolean(captions.previousValue);
@@ -52,17 +55,33 @@ export const RankedTable = ({
 
   const columns = useMemo<TableColumn[]>(
     () => [
-      column('rank', '#', 6, 8),
-      column('label', captions.label, 30, 100),
-      ...(showSecondaryLabelColumn ? [column('secondaryLabel', captions.secondaryLabel ?? '', 24, 60)] : []),
-      column('value', captions.value, 10, 16),
-      ...(showSecondaryValue ? [column('secondaryValue', captions.secondaryValue ?? '', 12, 20)] : []),
-      ...(showTertiaryValue ? [column('tertiaryValue', captions.tertiaryValue ?? '', 10, 16)] : []),
-      ...(showPreviousValue ? [column('previousValue', captions.previousValue ?? '', 12, 20)] : []),
-      ...(showChange ? [column('change', captions.change ?? '', 10, 14)] : []),
-      ...(showShare ? [column('share', 'Share', 10, 14)] : []),
+      column("rank", "#", 6, 8),
+      column("label", captions.label, 30, 100),
+      ...(showSecondaryLabelColumn
+        ? [column("secondaryLabel", captions.secondaryLabel ?? "", 24, 60)]
+        : []),
+      column("value", captions.value, 10, 16),
+      ...(showSecondaryValue
+        ? [column("secondaryValue", captions.secondaryValue ?? "", 12, 20)]
+        : []),
+      ...(showTertiaryValue
+        ? [column("tertiaryValue", captions.tertiaryValue ?? "", 10, 16)]
+        : []),
+      ...(showPreviousValue
+        ? [column("previousValue", captions.previousValue ?? "", 12, 20)]
+        : []),
+      ...(showChange ? [column("change", captions.change ?? "", 10, 14)] : []),
+      ...(showShare ? [column("share", "Share", 10, 14)] : []),
     ],
-    [captions, showSecondaryLabelColumn, showSecondaryValue, showTertiaryValue, showPreviousValue, showChange, showShare],
+    [
+      captions,
+      showSecondaryLabelColumn,
+      showSecondaryValue,
+      showTertiaryValue,
+      showPreviousValue,
+      showChange,
+      showShare,
+    ],
   );
 
   const rows = useMemo<TableRow[]>(
@@ -71,21 +90,53 @@ export const RankedTable = ({
         identifier: item.key,
         disabled: false,
         cells: [
-          stringCell('rank', String(item.rank)),
+          stringCell("rank", String(item.rank)),
           labelCell(item, getAdminHref ? getAdminHref(item) : null),
-          ...(showSecondaryLabelColumn ? [stringCell('secondaryLabel', item.secondaryLabel ?? '')] : []),
-          stringCell('value', formatValue(item.value, captions.valueKind, item.valueText)),
+          ...(showSecondaryLabelColumn
+            ? [stringCell("secondaryLabel", item.secondaryLabel ?? "")]
+            : []),
+          stringCell(
+            "value",
+            formatValue(item.value, captions.valueKind, item.valueText),
+          ),
           ...(showSecondaryValue
-            ? [stringCell('secondaryValue', formatValue(item.secondaryValue, captions.secondaryValueKind, item.secondaryValueText))]
+            ? [
+                stringCell(
+                  "secondaryValue",
+                  formatValue(
+                    item.secondaryValue,
+                    captions.secondaryValueKind,
+                    item.secondaryValueText,
+                  ),
+                ),
+              ]
             : []),
           ...(showTertiaryValue
-            ? [stringCell('tertiaryValue', formatValue(item.tertiaryValue, captions.tertiaryValueKind, item.tertiaryValueText))]
+            ? [
+                stringCell(
+                  "tertiaryValue",
+                  formatValue(
+                    item.tertiaryValue,
+                    captions.tertiaryValueKind,
+                    item.tertiaryValueText,
+                  ),
+                ),
+              ]
             : []),
           ...(showPreviousValue
-            ? [stringCell('previousValue', formatValue(item.previousValue, captions.valueKind, item.previousValueText))]
+            ? [
+                stringCell(
+                  "previousValue",
+                  formatValue(
+                    item.previousValue,
+                    captions.valueKind,
+                    item.previousValueText,
+                  ),
+                ),
+              ]
             : []),
-          ...(showChange ? [stringCell('change', formatItemChange(item))] : []),
-          ...(showShare ? [stringCell('share', formatShare(item.share))] : []),
+          ...(showChange ? [stringCell("change", formatItemChange(item))] : []),
+          ...(showShare ? [stringCell("share", formatShare(item.share))] : []),
         ],
       })),
     [
@@ -122,18 +173,22 @@ function labelCell(item: StatsRankedItem, adminHref: string | null): TableCell {
     const url = item.url;
     return {
       type: CellType.Component,
-      columnName: 'label',
+      columnName: "label",
       component: () => <LinkTableCellComponent text={item.label} url={url} />,
     } as TableCell;
   }
-  return adminLinkCell('label', item.label, adminHref);
+  return adminLinkCell("label", item.label, adminHref);
 }
 
 /**
  * Text cell that links to a native admin page in the same tab (the admin `Link`, wrapped like the link cell),
  * or a plain string cell when there is no link.
  */
-export function adminLinkCell(columnName: string, text: string, adminHref: string | null): TableCell {
+export function adminLinkCell(
+  columnName: string,
+  text: string,
+  adminHref: string | null,
+): TableCell {
   if (!adminHref) {
     return stringCell(columnName, text);
   }

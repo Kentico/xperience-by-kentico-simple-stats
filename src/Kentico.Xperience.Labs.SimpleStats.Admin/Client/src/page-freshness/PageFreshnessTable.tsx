@@ -1,11 +1,16 @@
-import { Table, TableColumn, TableRow } from '@kentico/xperience-admin-components';
-import React, { useMemo } from 'react';
+import type {
+  TableColumn,
+  TableRow,
+} from "@kentico/xperience-admin-components";
+import { Table } from "@kentico/xperience-admin-components";
+import React, { useMemo } from "react";
 
-import { CsvData, toAbsoluteUrl, toCsv } from '../shared/csv';
-import { numberFormat } from '../shared/format';
-import { adminLinkCell } from '../shared/RankedTable';
-import { column, stringCell } from '../shared/table';
-import { StatsRankedItem } from '../shared/types';
+import type { CsvData } from "../shared/csv";
+import { toAbsoluteUrl, toCsv } from "../shared/csv";
+import { numberFormat } from "../shared/format";
+import { adminLinkCell } from "../shared/RankedTable";
+import { column, stringCell } from "../shared/table";
+import type { StatsRankedItem } from "../shared/types";
 
 /** Mirrors `PageFreshnessItem`: one page language variant. */
 export interface PageFreshnessItem {
@@ -31,7 +36,7 @@ export interface PageFreshnessItem {
 }
 
 /** Which columns a page list shows (table and CSV). */
-export type PageFreshnessColumns = 'visits' | 'firstPublished';
+export type PageFreshnessColumns = "visits" | "firstPublished";
 
 export interface PageFreshnessTableProps {
   readonly items: readonly PageFreshnessItem[];
@@ -41,28 +46,37 @@ export interface PageFreshnessTableProps {
 }
 
 const captions = {
-  name: 'Page',
-  channel: 'Channel',
-  language: 'Language',
-  treePath: 'Tree path',
-  firstPublished: 'First published',
-  lastModified: 'Last modified',
-  visits: 'Visits',
-  visitors: 'Visitors',
+  name: "Page",
+  channel: "Channel",
+  language: "Language",
+  treePath: "Tree path",
+  firstPublished: "First published",
+  lastModified: "Last modified",
+  visits: "Visits",
+  visitors: "Visitors",
 } as const;
 
 /** Page list as a native admin table with plain single-line cells (the name links to the page). */
-export const PageFreshnessTable = ({ items, columns: kind, getAdminHref }: PageFreshnessTableProps) => {
+export const PageFreshnessTable = ({
+  items,
+  columns: kind,
+  getAdminHref,
+}: PageFreshnessTableProps) => {
   const columns = useMemo<TableColumn[]>(
     () => [
-      column('name', captions.name, 24, 60),
-      column('language', captions.language, 10, 20),
-      column('channel', captions.channel, 12, 30),
-      column('treePath', captions.treePath, 20, 60),
-      ...(kind === 'firstPublished' ? [column('firstPublished', captions.firstPublished, 12, 16)] : []),
-      column('lastModified', captions.lastModified, 12, 16),
-      ...(kind === 'visits'
-        ? [column('visits', captions.visits, 8, 12), column('visitors', captions.visitors, 8, 12)]
+      column("name", captions.name, 24, 60),
+      column("language", captions.language, 10, 20),
+      column("channel", captions.channel, 12, 30),
+      column("treePath", captions.treePath, 20, 60),
+      ...(kind === "firstPublished"
+        ? [column("firstPublished", captions.firstPublished, 12, 16)]
+        : []),
+      column("lastModified", captions.lastModified, 12, 16),
+      ...(kind === "visits"
+        ? [
+            column("visits", captions.visits, 8, 12),
+            column("visitors", captions.visitors, 8, 12),
+          ]
         : []),
     ],
     [kind],
@@ -74,14 +88,19 @@ export const PageFreshnessTable = ({ items, columns: kind, getAdminHref }: PageF
         identifier: item.key,
         disabled: false,
         cells: [
-          adminLinkCell('name', item.name, getAdminHref(item)),
-          stringCell('language', item.language),
-          stringCell('channel', item.channel ?? '–'),
-          stringCell('treePath', item.treePath),
-          ...(kind === 'firstPublished' ? [stringCell('firstPublished', item.firstPublished ?? '–')] : []),
-          stringCell('lastModified', item.lastModified),
-          ...(kind === 'visits'
-            ? [stringCell('visits', numberFormat.format(item.visits)), stringCell('visitors', numberFormat.format(item.visitors))]
+          adminLinkCell("name", item.name, getAdminHref(item)),
+          stringCell("language", item.language),
+          stringCell("channel", item.channel ?? "–"),
+          stringCell("treePath", item.treePath),
+          ...(kind === "firstPublished"
+            ? [stringCell("firstPublished", item.firstPublished ?? "–")]
+            : []),
+          stringCell("lastModified", item.lastModified),
+          ...(kind === "visits"
+            ? [
+                stringCell("visits", numberFormat.format(item.visits)),
+                stringCell("visitors", numberFormat.format(item.visitors)),
+              ]
             : []),
         ],
       })),
@@ -107,26 +126,28 @@ export function toPageFreshnessCsv(
       captions.language,
       captions.channel,
       captions.treePath,
-      ...(kind === 'firstPublished' ? [captions.firstPublished] : []),
+      ...(kind === "firstPublished" ? [captions.firstPublished] : []),
       captions.lastModified,
-      ...(kind === 'visits' ? [captions.visits, captions.visitors] : []),
-      'URL',
+      ...(kind === "visits" ? [captions.visits, captions.visitors] : []),
+      "URL",
     ],
     items.map((item) => [
       item.name,
       item.language,
       item.channel,
       item.treePath,
-      ...(kind === 'firstPublished' ? [item.firstPublished] : []),
+      ...(kind === "firstPublished" ? [item.firstPublished] : []),
       item.lastModified,
-      ...(kind === 'visits' ? [item.visits, item.visitors] : []),
+      ...(kind === "visits" ? [item.visits, item.visitors] : []),
       toAbsoluteUrl(getAdminHref(item)),
     ]),
   );
 }
 
 /** Turns pages into ranked items for `RankedBarChart` (value = visits, secondary value = visitors, secondary label = language). */
-export function toVisitRankedItems(items: readonly PageFreshnessItem[]): StatsRankedItem[] {
+export function toVisitRankedItems(
+  items: readonly PageFreshnessItem[],
+): StatsRankedItem[] {
   return items.map((item, index) => ({
     rank: index + 1,
     key: item.key,

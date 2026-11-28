@@ -7,25 +7,25 @@ import {
   InfoCard,
   LinkButton,
   NameToggleButtons,
-} from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
+} from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
 
-import { toAdminHref } from '../shared/adminLinks';
-import { sentences, shownText } from '../shared/campaigns';
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
-import { toRankedCsv, toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { parseServerDateTime } from '../shared/dates';
-import { IdSelect, MultiSelect } from '../shared/filterControls';
-import { numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toStatsSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
-import {
+import { toAdminHref } from "../shared/adminLinks";
+import { sentences, shownText } from "../shared/campaigns";
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
+import { toRankedCsv, toTimeSeriesCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { parseServerDateTime } from "../shared/dates";
+import { IdSelect, MultiSelect } from "../shared/filterControls";
+import { numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toStatsSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsComparison,
   StatsFilter,
   StatsGrouping,
@@ -33,11 +33,12 @@ import {
   StatsRankedItem,
   StatsRankedResult,
   StatsTimeSeriesResult,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import { ContactHeatmap, ContactHeatmapResult, HourFormat, toHeatmapCsv } from './ContactHeatmap';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import type { ContactHeatmapResult, HourFormat } from "./ContactHeatmap";
+import { ContactHeatmap, toHeatmapCsv } from "./ContactHeatmap";
+import "../shared/stats.css";
 
 /** Mirrors `ContactStatsFilter`. */
 interface ContactStatsFilter {
@@ -121,36 +122,66 @@ interface ContactStatsTemplateProps {
   readonly today: string;
 }
 
-const pageVisitType = 'pagevisit';
-const landingPageType = 'landingpage';
-const formSubmitType = 'bizformsubmit';
-const emailClickType = 'emailclick';
+const pageVisitType = "pagevisit";
+const landingPageType = "landingpage";
+const formSubmitType = "bizformsubmit";
+const emailClickType = "emailclick";
 
-const pageCaptions: StatsRankedCaptions = { label: 'Page', secondaryLabel: 'Channel · language', value: 'Visits' };
-const formCaptions: StatsRankedCaptions = { label: 'Form', secondaryLabel: 'Last submitted', value: 'Submissions' };
-const emailCaptions: StatsRankedCaptions = { label: 'Email', secondaryLabel: 'Last clicked', value: 'Clicks' };
-const campaignCaptions: StatsRankedCaptions = { label: 'Source', secondaryLabel: 'Content', value: 'Sessions' };
-const interestCaptions: StatsRankedCaptions = { label: 'Content type', value: 'Visits', secondaryValue: 'Pages' };
-const tagCaptions: StatsRankedCaptions = { label: 'Tag', secondaryLabel: 'Taxonomy', value: 'Visits', secondaryValue: 'Pages' };
+const pageCaptions: StatsRankedCaptions = {
+  label: "Page",
+  secondaryLabel: "Channel · language",
+  value: "Visits",
+};
+const formCaptions: StatsRankedCaptions = {
+  label: "Form",
+  secondaryLabel: "Last submitted",
+  value: "Submissions",
+};
+const emailCaptions: StatsRankedCaptions = {
+  label: "Email",
+  secondaryLabel: "Last clicked",
+  value: "Clicks",
+};
+const campaignCaptions: StatsRankedCaptions = {
+  label: "Source",
+  secondaryLabel: "Content",
+  value: "Sessions",
+};
+const interestCaptions: StatsRankedCaptions = {
+  label: "Content type",
+  value: "Visits",
+  secondaryValue: "Pages",
+};
+const tagCaptions: StatsRankedCaptions = {
+  label: "Tag",
+  secondaryLabel: "Taxonomy",
+  value: "Visits",
+  secondaryValue: "Pages",
+};
 
-type InterestView = 'tags' | 'types';
+type InterestView = "tags" | "types";
 
 const interestViewItems = [
-  { id: 'tags', label: 'Tags' },
-  { id: 'types', label: 'Content types' },
+  { id: "tags", label: "Tags" },
+  { id: "types", label: "Content types" },
 ];
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
 const hourFormatItems = [
-  { id: '24', label: '24h' },
-  { id: '12', label: '12h' },
+  { id: "24", label: "24h" },
+  { id: "12", label: "12h" },
 ];
 
 function toFilter(report: ContactStatsResult): ContactStatsFilter {
   return {
     // One contact, so no channel filter.
-    range: { from: report.from, to: report.to, grouping: report.grouping, channelId: null },
+    range: {
+      from: report.from,
+      to: report.to,
+      grouping: report.grouping,
+      channelId: null,
+    },
     allTime: report.allTime,
     activityTypes: report.activityTypes,
     taxonomyId: report.taxonomyId,
@@ -159,35 +190,49 @@ function toFilter(report: ContactStatsResult): ContactStatsFilter {
 
 function lastSeenDetails(totals: ContactStatsTotals): string {
   if (totals.daysSinceLastSeen === null) {
-    return 'No activity';
+    return "No activity";
   }
   if (totals.daysSinceLastSeen === 0) {
-    return 'Today';
+    return "Today";
   }
-  return totals.daysSinceLastSeen === 1 ? 'Yesterday' : `${numberFormat.format(totals.daysSinceLastSeen)} days ago`;
+  return totals.daysSinceLastSeen === 1
+    ? "Yesterday"
+    : `${numberFormat.format(totals.daysSinceLastSeen)} days ago`;
 }
 
 function formatServerDate(value: string | null): string {
   const date = value ? parseServerDateTime(value) : null;
-  return date ? dateFormat.format(date) : '–';
+  return date ? dateFormat.format(date) : "–";
 }
 
 export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<ContactStatsResult, ContactStatsFilter>(props.report);
-  const heatmapCommand = useStatsCommand<ContactHeatmapResult | null, ContactStatsFilter>(null, 'LOAD_HEATMAP');
-  const [filter, setFilter] = useState<ContactStatsFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<ContactStatsResult, ContactStatsFilter>(props.report);
+  const heatmapCommand = useStatsCommand<
+    ContactHeatmapResult | null,
+    ContactStatsFilter
+  >(null, "LOAD_HEATMAP");
+  const [filter, setFilter] = useState<ContactStatsFilter>(() =>
+    toFilter(props.report),
+  );
   // The heatmap is loaded only after the user asks for it; then it follows the filter.
   const [heatmapRequested, setHeatmapRequested] = useState(false);
-  const [hourFormat, setHourFormat] = useState<HourFormat>('24');
-  const [interestView, setInterestView] = useState<InterestView>('tags');
+  const [hourFormat, setHourFormat] = useState<HourFormat>("24");
+  const [interestView, setInterestView] = useState<InterestView>("tags");
 
   const apply = (next: ContactStatsFilter, refresh = false) => {
     setFilter(next);
     void load(next, { refresh });
     // The heatmap ignores the taxonomy, so a taxonomy-only change keeps it.
     const taxonomyOnly =
-      next.range === filter.range && next.allTime === filter.allTime && next.activityTypes === filter.activityTypes;
+      next.range === filter.range &&
+      next.allTime === filter.allTime &&
+      next.activityTypes === filter.activityTypes;
     if (heatmapRequested && (refresh || !taxonomyOnly)) {
       void heatmapCommand.load(next, { refresh });
     }
@@ -205,15 +250,25 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
   };
 
   const pagePath = report.pagePath;
-  const getAdminHref = useCallback((item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath), [pagePath]);
+  const getAdminHref = useCallback(
+    (item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
   const activitiesHref = toAdminHref(report.activitiesPath, pagePath);
 
-  const chartSeries = useMemo(() => toStatsSeries(report.series.series), [report.series.series]);
+  const chartSeries = useMemo(
+    () => toStatsSeries(report.series.series),
+    [report.series.series],
+  );
 
-  const includes = (type: string) => report.activityTypes.length === 0 || report.activityTypes.includes(type);
-  const notSelected = (name: string) => `${name} are not in the selected activity types.`;
+  const includes = (type: string) =>
+    report.activityTypes.length === 0 || report.activityTypes.includes(type);
+  const notSelected = (name: string) =>
+    `${name} are not in the selected activity types.`;
 
-  const rangeText = report.allTime ? `All time (${report.from} – ${report.to})` : `${report.from} – ${report.to}`;
+  const rangeText = report.allTime
+    ? `All time (${report.from} – ${report.to})`
+    : `${report.from} – ${report.to}`;
   const fileSuffix = `contact-${report.contactId}_${report.from}_${report.to}`;
   const totals = report.totals;
   const heatmap = heatmapCommand.data;
@@ -221,23 +276,28 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
   // Taxonomy select only in the tag view, and only when there is a choice (as in Tag usage).
   const interestControls = () => (
     <>
-      {interestView === 'tags' && (report.taxonomyOptions.length > 1 || filter.taxonomyId !== null) && (
-        <IdSelect
-          label="Taxonomy"
-          allLabel="All taxonomies"
-          options={report.taxonomyOptions.map((option) => ({
-            id: option.id,
-            label: option.displayName,
-            secondaryLabel: `${numberFormat.format(option.tagCount)} tags`,
-          }))}
-          value={filter.taxonomyId}
-          onChange={(taxonomyId) => apply({ ...filter, taxonomyId })}
-        />
-      )}
+      {interestView === "tags" &&
+        (report.taxonomyOptions.length > 1 || filter.taxonomyId !== null) && (
+          <IdSelect
+            label="Taxonomy"
+            allLabel="All taxonomies"
+            options={report.taxonomyOptions.map((option) => ({
+              id: option.id,
+              label: option.displayName,
+              secondaryLabel: `${numberFormat.format(option.tagCount)} tags`,
+            }))}
+            value={filter.taxonomyId}
+            onChange={(taxonomyId) => {
+              apply({ ...filter, taxonomyId });
+            }}
+          />
+        )}
       <NameToggleButtons
         items={interestViewItems}
         selectedItemId={interestView}
-        onChange={(id) => setInterestView(id as InterestView)}
+        onChange={(id) => {
+          setInterestView(id as InterestView);
+        }}
       />
     </>
   );
@@ -248,12 +308,16 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
         filter={filter.range}
         today={props.today}
         onChange={handleRangeChange}
-        onRefresh={() => apply(filter, true)}
+        onRefresh={() => {
+          apply(filter, true);
+        }}
         isLoading={isLoading}
         updatedAt={report.updatedAt}
         showChannel={false}
         allTime={filter.allTime}
-        onAllTime={() => apply({ ...filter, allTime: true })}
+        onAllTime={() => {
+          apply({ ...filter, allTime: true });
+        }}
         actions={
           activitiesHref && (
             <LinkButton
@@ -275,12 +339,18 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
             secondaryLabel: `${numberFormat.format(option.count)} activities`,
           }))}
           value={filter.activityTypes}
-          onChange={(activityTypes) => apply({ ...filter, activityTypes })}
+          onChange={(activityTypes) => {
+            apply({ ...filter, activityTypes });
+          }}
         />
       </StatsFilterBar>
 
       {report.insights.length > 0 && (
-        <Callout type={CalloutType.QuickTip} placement={CalloutPlacementType.OnDesk} headline="Insights">
+        <Callout
+          type={CalloutType.QuickTip}
+          placement={CalloutPlacementType.OnDesk}
+          headline="Insights"
+        >
           <ul className="SimpleStats-insights">
             {report.insights.map((insight) => (
               <li key={insight.kind}>{insight.text}</li>
@@ -308,8 +378,14 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
         <InfoCard
           caption="Sessions"
           tooltip="Landing page activities. A landing is logged for the first page of a browsing session, so this is about the number of visits to the site."
-          text={includes(landingPageType) ? numberFormat.format(totals.sessions) : '–'}
-          details={includes(landingPageType) ? rangeText : 'Landing pages not selected'}
+          text={
+            includes(landingPageType)
+              ? numberFormat.format(totals.sessions)
+              : "–"
+          }
+          details={
+            includes(landingPageType) ? rangeText : "Landing pages not selected"
+          }
         />
         <InfoCard
           caption="Active days"
@@ -332,17 +408,27 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
         hasError={hasError}
         isEmpty={report.series.total === 0}
         emptyMessage="No activities in the selected range and activity types."
-        onExportCsv={() =>
+        onExportCsv={() => {
           saveCsv(
-            'contact-stats-series',
+            "contact-stats-series",
             `contact-stats-series_${fileSuffix}_${report.grouping.toLowerCase()}.csv`,
             toTimeSeriesCsv(report.series.periods, chartSeries),
-          )
-        }
+          );
+        }}
         renderChart={() => (
-          <StackedColumnChart periods={report.series.periods} series={chartSeries} ariaLabel={`Activities by type, ${rangeText}`} />
+          <StackedColumnChart
+            periods={report.series.periods}
+            series={chartSeries}
+            ariaLabel={`Activities by type, ${rangeText}`}
+          />
         )}
-        renderTable={() => <TimeSeriesTable grouping={report.grouping} periods={report.series.periods} series={chartSeries} />}
+        renderTable={() => (
+          <TimeSeriesTable
+            grouping={report.grouping}
+            periods={report.series.periods}
+            series={chartSeries}
+          />
+        )}
       />
 
       <StatsTile
@@ -354,7 +440,13 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
         emptyMessage="No activities in the selected range and activity types."
         onExportCsv={
           heatmap
-            ? () => saveCsv('contact-stats-heatmap', `contact-stats-heatmap_${fileSuffix}.csv`, toHeatmapCsv(heatmap))
+            ? () => {
+                saveCsv(
+                  "contact-stats-heatmap",
+                  `contact-stats-heatmap_${fileSuffix}.csv`,
+                  toHeatmapCsv(heatmap),
+                );
+              }
             : undefined
         }
         headerControls={
@@ -362,7 +454,9 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
             <NameToggleButtons
               items={hourFormatItems}
               selectedItemId={hourFormat}
-              onChange={(id) => setHourFormat(id as HourFormat)}
+              onChange={(id) => {
+                setHourFormat(id as HourFormat);
+              }}
             />
           )
         }
@@ -371,9 +465,16 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
             <ContactHeatmap heatmap={heatmap} hourFormat={hourFormat} />
           ) : (
             <div className="SimpleStats-heatmapStart">
-              <span>Shows on which weekdays and at which hours this contact is active. Loaded on request.</span>
+              <span>
+                Shows on which weekdays and at which hours this contact is
+                active. Loaded on request.
+              </span>
               {!heatmapRequested && (
-                <Button label="Generate heatmap" color={ButtonColor.Secondary} onClick={handleGenerateHeatmap} />
+                <Button
+                  label="Generate heatmap"
+                  color={ButtonColor.Secondary}
+                  onClick={handleGenerateHeatmap}
+                />
               )}
             </div>
           )
@@ -382,55 +483,101 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
 
       <StatsTile
         headline="Pages visited"
-        description={sentences('Page visits per page and language.', shownText(report.topPages, 'pages'), 'Links open the live page.')}
+        description={sentences(
+          "Page visits per page and language.",
+          shownText(report.topPages, "pages"),
+          "Links open the live page.",
+        )}
         isLoading={isLoading}
         hasError={hasError}
         isEmpty={report.topPages.items.length === 0}
-        emptyMessage={includes(pageVisitType) ? 'No page visits in the selected range.' : notSelected('Page visits')}
-        onExportCsv={() =>
-          saveCsv('contact-stats-pages', `contact-stats-pages_${fileSuffix}.csv`, toRankedCsv(report.topPages.items, pageCaptions))
+        emptyMessage={
+          includes(pageVisitType)
+            ? "No page visits in the selected range."
+            : notSelected("Page visits")
         }
+        onExportCsv={() => {
+          saveCsv(
+            "contact-stats-pages",
+            `contact-stats-pages_${fileSuffix}.csv`,
+            toRankedCsv(report.topPages.items, pageCaptions),
+          );
+        }}
         renderChart={() => (
-          <RankedBarChart items={report.topPages.items} captions={pageCaptions} ariaLabel={`Pages visited, ${rangeText}`} />
+          <RankedBarChart
+            items={report.topPages.items}
+            captions={pageCaptions}
+            ariaLabel={`Pages visited, ${rangeText}`}
+          />
         )}
-        renderTable={() => <RankedTable items={report.topPages.items} captions={pageCaptions} showSecondaryLabel />}
+        renderTable={() => (
+          <RankedTable
+            items={report.topPages.items}
+            captions={pageCaptions}
+            showSecondaryLabel
+          />
+        )}
       />
 
       <div className="SimpleStats-tiles SimpleStats-tiles--halves">
         <StatsTile
           headline="Forms submitted"
-          description={sentences('Form submissions per form.', shownText(report.forms, 'forms'))}
+          description={sentences(
+            "Form submissions per form.",
+            shownText(report.forms, "forms"),
+          )}
           isLoading={isLoading}
           hasError={hasError}
           isEmpty={report.forms.items.length === 0}
-          emptyMessage={includes(formSubmitType) ? 'No form submissions in the selected range.' : notSelected('Form submissions')}
-          onExportCsv={() =>
+          emptyMessage={
+            includes(formSubmitType)
+              ? "No form submissions in the selected range."
+              : notSelected("Form submissions")
+          }
+          onExportCsv={() => {
             saveCsv(
-              'contact-stats-forms',
+              "contact-stats-forms",
               `contact-stats-forms_${fileSuffix}.csv`,
               toRankedCsv(report.forms.items, formCaptions, getAdminHref),
-            )
-          }
+            );
+          }}
           renderTable={() => (
-            <RankedTable items={report.forms.items} captions={formCaptions} getAdminHref={getAdminHref} showSecondaryLabel />
+            <RankedTable
+              items={report.forms.items}
+              captions={formCaptions}
+              getAdminHref={getAdminHref}
+              showSecondaryLabel
+            />
           )}
         />
         <StatsTile
           headline="Emails clicked"
-          description={sentences('Email link clicks per email.', shownText(report.emails, 'emails'))}
+          description={sentences(
+            "Email link clicks per email.",
+            shownText(report.emails, "emails"),
+          )}
           isLoading={isLoading}
           hasError={hasError}
           isEmpty={report.emails.items.length === 0}
-          emptyMessage={includes(emailClickType) ? 'No email clicks in the selected range.' : notSelected('Email clicks')}
-          onExportCsv={() =>
+          emptyMessage={
+            includes(emailClickType)
+              ? "No email clicks in the selected range."
+              : notSelected("Email clicks")
+          }
+          onExportCsv={() => {
             saveCsv(
-              'contact-stats-emails',
+              "contact-stats-emails",
               `contact-stats-emails_${fileSuffix}.csv`,
               toRankedCsv(report.emails.items, emailCaptions, getAdminHref),
-            )
-          }
+            );
+          }}
           renderTable={() => (
-            <RankedTable items={report.emails.items} captions={emailCaptions} getAdminHref={getAdminHref} showSecondaryLabel />
+            <RankedTable
+              items={report.emails.items}
+              captions={emailCaptions}
+              getAdminHref={getAdminHref}
+              showSecondaryLabel
+            />
           )}
         />
       </div>
@@ -439,38 +586,50 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
         <StatsTile
           headline="Campaign sources"
           description={sentences(
-            'Sessions (landings) per UTM source and content.',
-            shownText(report.campaigns, 'pairs'),
-            '(none) means no content was given.',
+            "Sessions (landings) per UTM source and content.",
+            shownText(report.campaigns, "pairs"),
+            "(none) means no content was given.",
           )}
           isLoading={isLoading}
           hasError={hasError}
           isEmpty={report.campaigns.items.length === 0}
           emptyMessage={
-            includes(landingPageType) ? 'No campaign sessions in the selected range.' : notSelected('Landing pages')
+            includes(landingPageType)
+              ? "No campaign sessions in the selected range."
+              : notSelected("Landing pages")
           }
-          onExportCsv={() =>
+          onExportCsv={() => {
             saveCsv(
-              'contact-stats-campaigns',
+              "contact-stats-campaigns",
               `contact-stats-campaigns_${fileSuffix}.csv`,
               toRankedCsv(report.campaigns.items, campaignCaptions),
-            )
-          }
+            );
+          }}
           renderChart={() => (
-            <RankedBarChart items={report.campaigns.items} captions={campaignCaptions} ariaLabel={`Campaign sources, ${rangeText}`} />
+            <RankedBarChart
+              items={report.campaigns.items}
+              captions={campaignCaptions}
+              ariaLabel={`Campaign sources, ${rangeText}`}
+            />
           )}
-          renderTable={() => <RankedTable items={report.campaigns.items} captions={campaignCaptions} showSecondaryLabel />}
+          renderTable={() => (
+            <RankedTable
+              items={report.campaigns.items}
+              captions={campaignCaptions}
+              showSecondaryLabel
+            />
+          )}
         />
       )}
 
-      {interestView === 'tags' ? (
+      {interestView === "tags" ? (
         <StatsTile
           key="tags"
           headline="Interests"
           description={sentences(
-            'Page visits per tag. Tags come from the visited page and the items it links to (including images), so filter by taxonomy to focus.',
-            'A visit counts once per tag, so the numbers do not add up.',
-            shownText(report.interestTags, 'tags'),
+            "Page visits per tag. Tags come from the visited page and the items it links to (including images), so filter by taxonomy to focus.",
+            "A visit counts once per tag, so the numbers do not add up.",
+            shownText(report.interestTags, "tags"),
           )}
           headerControls={interestControls()}
           isLoading={isLoading}
@@ -478,18 +637,18 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
           isEmpty={report.interestTags.items.length === 0}
           emptyMessage={
             !includes(pageVisitType)
-              ? notSelected('Page visits')
+              ? notSelected("Page visits")
               : report.taxonomyId !== null
-                ? 'The page visits in the selected range reached no tags of this taxonomy.'
-                : 'The page visits in the selected range reached no tags.'
+                ? "The page visits in the selected range reached no tags of this taxonomy."
+                : "The page visits in the selected range reached no tags."
           }
-          onExportCsv={() =>
+          onExportCsv={() => {
             saveCsv(
-              'contact-stats-tags',
-              `contact-stats-tags_${fileSuffix}${report.taxonomyId === null ? '' : `_taxonomy-${report.taxonomyId}`}.csv`,
+              "contact-stats-tags",
+              `contact-stats-tags_${fileSuffix}${report.taxonomyId === null ? "" : `_taxonomy-${report.taxonomyId}`}.csv`,
               toRankedCsv(report.interestTags.items, tagCaptions),
-            )
-          }
+            );
+          }}
           renderChart={() => (
             <RankedBarChart
               items={report.interestTags.items}
@@ -499,7 +658,12 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
             />
           )}
           renderTable={() => (
-            <RankedTable items={report.interestTags.items} captions={tagCaptions} showSecondaryLabel showShare={false} />
+            <RankedTable
+              items={report.interestTags.items}
+              captions={tagCaptions}
+              showSecondaryLabel
+              showShare={false}
+            />
           )}
         />
       ) : (
@@ -508,25 +672,38 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
           headline="Interests"
           headerControls={interestControls()}
           description={sentences(
-            'Page visits per content type of the visited page.',
-            shownText(report.interests, 'content types'),
-            'Pages that no longer exist are left out.',
+            "Page visits per content type of the visited page.",
+            shownText(report.interests, "content types"),
+            "Pages that no longer exist are left out.",
           )}
           isLoading={isLoading}
           hasError={hasError}
           isEmpty={report.interests.items.length === 0}
-          emptyMessage={includes(pageVisitType) ? 'No page visits in the selected range.' : notSelected('Page visits')}
-          onExportCsv={() =>
+          emptyMessage={
+            includes(pageVisitType)
+              ? "No page visits in the selected range."
+              : notSelected("Page visits")
+          }
+          onExportCsv={() => {
             saveCsv(
-              'contact-stats-interests',
+              "contact-stats-interests",
               `contact-stats-interests_${fileSuffix}.csv`,
               toRankedCsv(report.interests.items, interestCaptions),
-            )
-          }
+            );
+          }}
           renderChart={() => (
-            <RankedBarChart items={report.interests.items} captions={interestCaptions} ariaLabel={`Interests, ${rangeText}`} />
+            <RankedBarChart
+              items={report.interests.items}
+              captions={interestCaptions}
+              ariaLabel={`Interests, ${rangeText}`}
+            />
           )}
-          renderTable={() => <RankedTable items={report.interests.items} captions={interestCaptions} />}
+          renderTable={() => (
+            <RankedTable
+              items={report.interests.items}
+              captions={interestCaptions}
+            />
+          )}
         />
       )}
 

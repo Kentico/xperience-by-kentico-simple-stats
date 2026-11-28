@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useState } from "react";
 
 /**
  * Returns the same reference as long as the value's content (its JSON) does not change.
@@ -9,12 +9,17 @@ import { useRef } from 'react';
  * Use it for small, JSON-serializable data (chart rows, series).
  */
 export function useStableValue<T>(value: T): T {
-  const ref = useRef<{ readonly key: string; readonly value: T } | null>(null);
   const key = JSON.stringify(value);
+  const [stable, setStable] = useState<{
+    readonly key: string;
+    readonly value: T;
+  }>(() => ({ key, value }));
 
-  if (ref.current === null || ref.current.key !== key) {
-    ref.current = { key, value };
+  // Adjusting state while rendering (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes)
+  if (stable.key !== key) {
+    setStable({ key, value });
+    return value;
   }
 
-  return ref.current.value;
+  return stable.value;
 }

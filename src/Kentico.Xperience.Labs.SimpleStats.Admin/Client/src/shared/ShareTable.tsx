@@ -1,9 +1,13 @@
-import { Table, TableColumn, TableRow } from '@kentico/xperience-admin-components';
-import React, { useMemo } from 'react';
+import type {
+  TableColumn,
+  TableRow,
+} from "@kentico/xperience-admin-components";
+import { Table } from "@kentico/xperience-admin-components";
+import React, { useMemo } from "react";
 
-import { formatShare, formatValue } from './format';
-import { column, stringCell } from './table';
-import { StatsShareSlice, StatsValueKind } from './types';
+import { formatShare, formatValue } from "./format";
+import { column, stringCell } from "./table";
+import type { StatsShareSlice, StatsValueKind } from "./types";
 
 export interface ShareTableProps {
   readonly slices: readonly StatsShareSlice[];
@@ -27,10 +31,12 @@ export const ShareTable = ({
 }: ShareTableProps) => {
   const columns = useMemo<TableColumn[]>(
     () => [
-      column('label', labelCaption, 20, 40),
-      column('value', valueCaption, 10, 20),
-      ...(secondaryValueCaption ? [column('secondaryValue', secondaryValueCaption, 12, 20)] : []),
-      column('share', 'Share', 10, 16),
+      column("label", labelCaption, 20, 40),
+      column("value", valueCaption, 10, 20),
+      ...(secondaryValueCaption
+        ? [column("secondaryValue", secondaryValueCaption, 12, 20)]
+        : []),
+      column("share", "Share", 10, 16),
     ],
     [labelCaption, valueCaption, secondaryValueCaption],
   );
@@ -41,12 +47,21 @@ export const ShareTable = ({
       identifier: slice.key,
       disabled: false,
       cells: [
-        stringCell('label', slice.name),
-        stringCell('value', formatValue(slice.value)),
+        stringCell("label", slice.name),
+        stringCell("value", formatValue(slice.value)),
         ...(secondaryValueCaption
-          ? [stringCell('secondaryValue', formatValue(slice.secondaryValue, secondaryValueKind, slice.secondaryValueText))]
+          ? [
+              stringCell(
+                "secondaryValue",
+                formatValue(
+                  slice.secondaryValue,
+                  secondaryValueKind,
+                  slice.secondaryValueText,
+                ),
+              ),
+            ]
           : []),
-        stringCell('share', formatShare(total > 0 ? slice.value / total : 0)),
+        stringCell("share", formatShare(total > 0 ? slice.value / total : 0)),
       ],
     }));
   }, [slices, secondaryValueCaption, secondaryValueKind]);

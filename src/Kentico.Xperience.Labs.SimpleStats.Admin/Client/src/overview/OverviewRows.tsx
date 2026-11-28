@@ -1,8 +1,8 @@
-import { Link } from '@kentico/xperience-admin-components';
-import React from 'react';
+import { Link } from "@kentico/xperience-admin-components";
+import React from "react";
 
-import { formatRowDate } from './format';
-import { OverviewRow } from './types';
+import { formatRowDate } from "./format";
+import type { OverviewRow } from "./types";
 
 export interface OverviewRowsProps {
   readonly rows: readonly OverviewRow[];
@@ -13,7 +13,12 @@ export interface OverviewRowsProps {
 }
 
 /** Short list of an Overview card: label (link), detail and date. */
-export const OverviewRows = ({ rows, emptyMessage, getHref, total }: OverviewRowsProps) => {
+export const OverviewRows = ({
+  rows,
+  emptyMessage,
+  getHref,
+  total,
+}: OverviewRowsProps) => {
   if (rows.length === 0) {
     return <div className="SimpleStats-empty">{emptyMessage}</div>;
   }
@@ -28,16 +33,28 @@ export const OverviewRows = ({ rows, emptyMessage, getHref, total }: OverviewRow
           // Always render all three cells so the columns line up across rows.
           return (
             <li key={row.key} className="SimpleStats-overviewListRow">
-              <span className="SimpleStats-overviewListDate">{row.date ? formatRowDate(row.date) : ''}</span>
-              <span className="SimpleStats-overviewListText">
-                {href ? <Link href={href} text={row.label} ellipsis /> : row.label}
+              <span className="SimpleStats-overviewListDate">
+                {row.date ? formatRowDate(row.date) : ""}
               </span>
-              <span className="SimpleStats-overviewListDetail">{row.detail ?? ''}</span>
+              <span className="SimpleStats-overviewListText">
+                {href ? (
+                  <Link href={href} text={row.label} ellipsis />
+                ) : (
+                  row.label
+                )}
+              </span>
+              <span className="SimpleStats-overviewListDetail">
+                {row.detail ?? ""}
+              </span>
             </li>
           );
         })}
       </ul>
-      {more > 0 && <div className="SimpleStats-overviewMore">and {more} more in the full report</div>}
+      {more > 0 && (
+        <div className="SimpleStats-overviewMore">
+          and {more} more in the full report
+        </div>
+      )}
     </>
   );
 };

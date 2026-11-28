@@ -1,18 +1,22 @@
-import { StatsTone, StatsValueComparison, StatsValueKind } from '../shared/types';
+import type {
+  StatsTone,
+  StatsValueComparison,
+  StatsValueKind,
+} from "../shared/types";
 
 /** Tile keys (`OverviewTiles` on the server), in page order. */
 export type OverviewTileKey =
-  | 'content'
-  | 'locks'
-  | 'freshness'
-  | 'calendar'
-  | 'emails'
-  | 'forms'
-  | 'contacts'
-  | 'members'
-  | 'orders'
-  | 'events'
-  | 'traffic';
+  | "content"
+  | "locks"
+  | "freshness"
+  | "calendar"
+  | "emails"
+  | "forms"
+  | "contacts"
+  | "members"
+  | "orders"
+  | "events"
+  | "traffic";
 
 /** Mirrors `OverviewKpi`. */
 export interface OverviewKpi {

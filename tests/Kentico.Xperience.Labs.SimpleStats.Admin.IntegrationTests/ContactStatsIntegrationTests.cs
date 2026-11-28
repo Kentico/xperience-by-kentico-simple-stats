@@ -77,7 +77,7 @@ public class ContactStatsIntegrationTests : IntegrationFixture
         .ItemTag(3, 1201, coffeeTag)
         .ItemTag(4, 1102, dealsTag)
         .ItemTag(5, 1202, draftTag)
-        .Form(5, "Contact us", FormClass)
+        .Form(5, "Contact us", FormClass, MainWorkspace)
         .Activity(1, ContactId, At(3, 2, 9, 0), PageVisit, 1, coffee, English, "https://one.test/coffee?x=1")
         .Activity(2, ContactId, At(3, 2, 10, 0), PageVisit, 1, coffee, English, "https://one.test/coffee")
         .Activity(3, ContactId, At(3, 3, 9, 0), PageVisit, 1, promo, English, "https://one.test/promo")
@@ -122,7 +122,7 @@ public class ContactStatsIntegrationTests : IntegrationFixture
                 new ContactStatsPageRow(coffee, English, 2, new DateTime(2026, 3, 2, 10, 0, 0, DateTimeKind.Unspecified), "https://one.test/coffee", "Coffee", "English", "Site One"),
                 new ContactStatsPageRow(promo, English, 1, new DateTime(2026, 3, 3, 9, 0, 0, DateTimeKind.Unspecified), "https://one.test/promo", "Promo", "English", "Site One"),
             }));
-            Assert.That(data.Forms, Is.EqualTo(new[] { new ContactStatsItemRow(5, 1, new DateTime(2026, 3, 4, 12, 0, 0, DateTimeKind.Unspecified), "Contact us") }));
+            Assert.That(data.Forms, Is.EqualTo(new[] { new ContactStatsItemRow(5, 1, new DateTime(2026, 3, 4, 12, 0, 0, DateTimeKind.Unspecified), "Contact us") { WorkspaceId = MainWorkspace } }));
             // No email tables in the test schema: the click is counted without a name.
             Assert.That(data.Emails, Is.EqualTo(new[] { new ContactStatsItemRow(7, 1, new DateTime(2026, 3, 5, 12, 0, 0, DateTimeKind.Unspecified), null) }));
             Assert.That(data.Sources, Is.EqualTo(new[] { new ContactStatsSourceRow("news", null, 1) }));

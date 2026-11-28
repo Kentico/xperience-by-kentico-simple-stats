@@ -1,25 +1,25 @@
+import type { NameToggleButton } from "@kentico/xperience-admin-components";
 import {
   ButtonColor,
   Colors,
   LinkButton,
-  NameToggleButton,
-} from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
+} from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
 
-import { toAdminHref } from '../shared/adminLinks';
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
-import { toRankedCsv, toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { allOptionId, OptionToggle } from '../shared/filterControls';
-import { formatPreviousPeriod, numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toStatsSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
-import {
+import { toAdminHref } from "../shared/adminLinks";
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
+import { toRankedCsv, toTimeSeriesCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { allOptionId, OptionToggle } from "../shared/filterControls";
+import { formatPreviousPeriod, numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toStatsSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsComparison,
   StatsFilter,
   StatsRankedCaptions,
@@ -27,11 +27,11 @@ import {
   StatsRankedResult,
   StatsSeries,
   StatsTimeSeriesResult,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import { TopSourcesTile } from './TopSourcesTile';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import { TopSourcesTile } from "./TopSourcesTile";
+import "../shared/stats.css";
 
 /** Mirrors `EventLogTypeTotal`. */
 interface EventLogTypeTotal {
@@ -91,20 +91,20 @@ const typeColors: Readonly<Record<string, Colors>> = {
 
 /** Plural nouns per type code, for KPI details and empty messages. */
 const typeNouns: Readonly<Record<string, string>> = {
-  E: 'errors',
-  W: 'warnings',
-  I: 'information events',
+  E: "errors",
+  W: "warnings",
+  I: "information events",
 };
 
 const typeItems: NameToggleButton[] = [
-  { id: allOptionId, label: 'All' },
-  { id: 'E', label: 'Errors' },
-  { id: 'W', label: 'Warnings' },
-  { id: 'I', label: 'Information' },
+  { id: allOptionId, label: "All" },
+  { id: "E", label: "Errors" },
+  { id: "W", label: "Warnings" },
+  { id: "I", label: "Information" },
 ];
 
 const eventLogDocsUrl =
-  'https://docs.kentico.com/documentation/developers-and-admins/configuration/event-log';
+  "https://docs.kentico.com/documentation/developers-and-admins/configuration/event-log";
 
 function toFilter(report: EventLogResult): EventLogFilter {
   // Events have no channel; the range filter type is shared with channel reports.
@@ -125,21 +125,26 @@ function capitalize(text: string): string {
 
 function retentionMessage(limit: number | null): string {
   if (limit === 0) {
-    return 'The Event log size setting is 0, so no events are logged and this report stays empty.';
+    return "The Event log size setting is 0, so no events are logged and this report stays empty.";
   }
   const size =
-    limit === null ? 'a maximum number of events' : `at most ${numberFormat.format(limit)} events`;
+    limit === null
+      ? "a maximum number of events"
+      : `at most ${numberFormat.format(limit)} events`;
   return `The event log keeps ${size} (Event log size setting). When the log is full, the oldest events are deleted, so long ranges can show fewer events in older periods than really happened.`;
 }
 
 export const EventLogTemplate = (props: EventLogTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<
-    EventLogResult,
-    EventLogFilter
-  >(props.report);
-  const [filter, setFilter] = useState<EventLogFilter>(() => toFilter(props.report));
-
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<EventLogResult, EventLogFilter>(props.report);
+  const [filter, setFilter] = useState<EventLogFilter>(() =>
+    toFilter(props.report),
+  );
 
   const handleFilterChange = (next: EventLogFilter) => {
     setFilter(next);
@@ -159,41 +164,50 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
 
   const { trend, topCodes, topUsers, totalComparison } = report;
   const rangeText = `${trend.from} – ${trend.to}`;
-  const noun = report.eventType ? (typeNouns[report.eventType] ?? 'events') : 'events';
+  const noun = report.eventType
+    ? (typeNouns[report.eventType] ?? "events")
+    : "events";
   const emptyMessage = `No ${noun} in the selected range. Try a longer range or another event type.`;
-  const typeSuffix = report.eventType ? `_${report.eventType.toLowerCase()}` : '';
+  const typeSuffix = report.eventType
+    ? `_${report.eventType.toLowerCase()}`
+    : "";
 
   const series = useMemo<StatsSeries[]>(
-    () => toStatsSeries(trend.series).map((s) => ({ ...s, color: typeColors[s.key] })),
+    () =>
+      toStatsSeries(trend.series).map((s) => ({
+        ...s,
+        color: typeColors[s.key],
+      })),
     [trend.series],
   );
 
   const changeCaptions = useMemo(
     () => ({
-      value: 'Events',
+      value: "Events",
       previousValue: capitalize(formatPreviousPeriod(totalComparison)),
-      change: 'Change',
+      change: "Change",
     }),
     [totalComparison],
   );
   const sourceCaptions = useMemo<StatsRankedCaptions>(
-    () => ({ label: 'Source', ...changeCaptions }),
+    () => ({ label: "Source", ...changeCaptions }),
     [changeCaptions],
   );
   const codeCaptions = useMemo<StatsRankedCaptions>(
-    () => ({ label: 'Event code', ...changeCaptions }),
+    () => ({ label: "Event code", ...changeCaptions }),
     [changeCaptions],
   );
   const userCaptions = useMemo<StatsRankedCaptions>(
-    () => ({ label: 'User', ...changeCaptions }),
+    () => ({ label: "User", ...changeCaptions }),
     [changeCaptions],
   );
 
-  const totalFor = (type: string) => report.totals.find((t) => t.eventType === type);
+  const totalFor = (type: string) =>
+    report.totals.find((t) => t.eventType === type);
 
   const exportTrendCsv = () => {
     saveCsv(
-      'event-log',
+      "event-log",
       `event-log${typeSuffix}_${trend.from}_${trend.to}_${trend.grouping.toLowerCase()}.csv`,
       toTimeSeriesCsv(trend.periods, series),
     );
@@ -214,7 +228,7 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
 
   const filteredHint = report.eventType
     ? ` Only ${noun}, as selected in the Event type filter.`
-    : '';
+    : "";
   const changeHint = `Change compares with the ${formatPreviousPeriod(totalComparison)} (${totalComparison.previousFrom} – ${totalComparison.previousTo}). "New" means none in that period.`;
 
   return (
@@ -222,7 +236,9 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
       <StatsFilterBar
         filter={filter.range}
         today={props.today}
-        onChange={(range) => handleFilterChange({ ...filter, range })}
+        onChange={(range) => {
+          handleFilterChange({ ...filter, range });
+        }}
         onRefresh={handleRefresh}
         isLoading={isLoading}
         updatedAt={report.updatedAt}
@@ -242,7 +258,9 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
           label="Event type"
           items={typeItems}
           value={filter.eventType}
-          onChange={(eventType) => handleFilterChange({ ...filter, eventType })}
+          onChange={(eventType) => {
+            handleFilterChange({ ...filter, eventType });
+          }}
         />
       </StatsFilterBar>
 
@@ -253,7 +271,7 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
           comparison={totalComparison}
           noun="events"
         />
-        {['E', 'W', 'I'].map((type) => {
+        {["E", "W", "I"].map((type) => {
           const total = totalFor(type);
           return total ? (
             <ComparisonInfoCard
@@ -261,7 +279,7 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
               caption={total.displayName}
               tooltip={`${total.displayName} events in the selected range (${rangeText}). Not affected by the Event type filter.`}
               comparison={total.comparison}
-              noun={typeNouns[type] ?? 'events'}
+              noun={typeNouns[type] ?? "events"}
             />
           ) : null;
         })}
@@ -283,7 +301,11 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
           />
         )}
         renderTable={() => (
-          <TimeSeriesTable grouping={trend.grouping} periods={trend.periods} series={series} />
+          <TimeSeriesTable
+            grouping={trend.grouping}
+            periods={trend.periods}
+            series={series}
+          />
         )}
       />
 
@@ -298,7 +320,9 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
         emptyMessage={emptyMessage}
         descriptionSuffix={`${changeHint}${filteredHint}`}
         rangeText={rangeText}
-        onExportCsv={(name, result) => exportRankedCsv(name, result, sourceCaptions)}
+        onExportCsv={(name, result) => {
+          exportRankedCsv(name, result, sourceCaptions);
+        }}
       />
 
       <StatsTile
@@ -308,7 +332,9 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
         hasError={hasError}
         isEmpty={topCodes.items.length === 0}
         emptyMessage={emptyMessage}
-        onExportCsv={() => exportRankedCsv('codes', topCodes, codeCaptions)}
+        onExportCsv={() => {
+          exportRankedCsv("codes", topCodes, codeCaptions);
+        }}
         renderChart={() => (
           <RankedBarChart
             items={topCodes.items}
@@ -316,7 +342,9 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
             ariaLabel={`Top event codes, ${rangeText}`}
           />
         )}
-        renderTable={() => <RankedTable items={topCodes.items} captions={codeCaptions} />}
+        renderTable={() => (
+          <RankedTable items={topCodes.items} captions={codeCaptions} />
+        )}
       />
 
       <StatsTile
@@ -326,7 +354,9 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
         hasError={hasError}
         isEmpty={topUsers.items.length === 0}
         emptyMessage={emptyMessage}
-        onExportCsv={() => exportRankedCsv('users', topUsers, userCaptions, getAdminHref)}
+        onExportCsv={() => {
+          exportRankedCsv("users", topUsers, userCaptions, getAdminHref);
+        }}
         renderChart={() => (
           <RankedBarChart
             items={topUsers.items}
@@ -336,13 +366,20 @@ export const EventLogTemplate = (props: EventLogTemplateProps) => {
           />
         )}
         renderTable={() => (
-          <RankedTable items={topUsers.items} captions={userCaptions} getAdminHref={getAdminHref} />
+          <RankedTable
+            items={topUsers.items}
+            captions={userCaptions}
+            getAdminHref={getAdminHref}
+          />
         )}
       />
 
       <DataRetentionNote
         message={retentionMessage(report.logSizeLimit)}
-        link={{ href: eventLogDocsUrl, label: 'Learn about the event log settings' }}
+        link={{
+          href: eventLogDocsUrl,
+          label: "Learn about the event log settings",
+        }}
       />
     </div>
   );

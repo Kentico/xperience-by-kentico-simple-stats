@@ -14,7 +14,7 @@ Slice 1 done; committed in `3dc9fa2` (2026-10-01). On `main`.
 | Unit tests `EmailSummary*Tests.cs` | done |
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Email summary" | done |
-| Seed `seed-email-statistics.sql` | done (local dev DB only) |
+| Seed `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-10-email-statistics.sql` | done (local dev DB only) |
 
 ## Open checks
 

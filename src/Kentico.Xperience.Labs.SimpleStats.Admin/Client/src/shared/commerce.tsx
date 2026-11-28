@@ -1,7 +1,7 @@
-import React from 'react';
+import React from "react";
 
-import { IdSelect } from './filterControls';
-import { StatsSeries } from './types';
+import { IdSelect } from "./filterControls";
+import type { StatsSeries } from "./types";
 
 /** Mirrors `CommerceOrderStatusOption`: an order status of the project, in status order. */
 export interface CommerceOrderStatusOption {
@@ -10,14 +10,17 @@ export interface CommerceOrderStatusOption {
 }
 
 /** Product docs of digital commerce, linked from the data notes of the commerce reports. */
-export const commerceDocsUrl = 'https://docs.kentico.com/documentation/business-users/manage-commerce-stores';
+export const commerceDocsUrl =
+  "https://docs.kentico.com/documentation/business-users/manage-commerce-stores";
 
 /** CSV headers of amount columns: values are raw numbers (dot decimal, no currency), not the formatted amounts. */
-export const rawAmountNote = '(raw amount)';
+export const rawAmountNote = "(raw amount)";
 
 /** Marks the CSV header of an amount series with `rawAmountNote`. */
 export function toRawCsvSeries(series: StatsSeries): StatsSeries {
-  return series.kind === 'Amount' ? { ...series, name: `${series.name} ${rawAmountNote}` } : series;
+  return series.kind === "Amount"
+    ? { ...series, name: `${series.name} ${rawAmountNote}` }
+    : series;
 }
 
 export interface OrderStatusSelectProps {
@@ -29,7 +32,11 @@ export interface OrderStatusSelectProps {
 }
 
 /** "Order status" filter item of the commerce reports: "All statuses" plus the project's statuses. */
-export const OrderStatusSelect = ({ statuses, value, onChange }: OrderStatusSelectProps) =>
+export const OrderStatusSelect = ({
+  statuses,
+  value,
+  onChange,
+}: OrderStatusSelectProps) =>
   statuses.length > 0 ? (
     <IdSelect
       label="Order status"

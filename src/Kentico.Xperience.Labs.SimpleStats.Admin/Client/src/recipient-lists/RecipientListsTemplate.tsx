@@ -1,22 +1,27 @@
-import { ButtonColor, LinkButton } from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
+import { ButtonColor, LinkButton } from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
 
-import { toAdminHref } from '../shared/adminLinks';
-import { ComboChart } from '../shared/ComboChart';
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
-import { toAbsoluteUrl, toCsv, toShareCsv, toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { DonutChart } from '../shared/DonutChart';
-import { IdSelect } from '../shared/filterControls';
-import { formatShare } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { ShareTable } from '../shared/ShareTable';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toValueSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
+import { toAdminHref } from "../shared/adminLinks";
+import { ComboChart } from "../shared/ComboChart";
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
 import {
+  toAbsoluteUrl,
+  toCsv,
+  toShareCsv,
+  toTimeSeriesCsv,
+} from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { DonutChart } from "../shared/DonutChart";
+import { IdSelect } from "../shared/filterControls";
+import { formatShare } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { ShareTable } from "../shared/ShareTable";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toValueSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsFilter,
   StatsGrouping,
   StatsPeriod,
@@ -25,11 +30,11 @@ import {
   StatsShareSlice,
   StatsValueComparison,
   StatsValueSeries,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import { RecipientListTable } from './RecipientListTable';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import { RecipientListTable } from "./RecipientListTable";
+import "../shared/stats.css";
 
 /** Mirrors `RecipientListOption`. */
 interface RecipientListOption {
@@ -111,33 +116,46 @@ interface RecipientListsTemplateProps {
 }
 
 const recipientListsDocsUrl =
-  'https://docs.kentico.com/documentation/business-users/digital-marketing/emails/send-regular-emails-to-subscribers';
+  "https://docs.kentico.com/documentation/business-users/digital-marketing/emails/send-regular-emails-to-subscribers";
 
 const eventsHint =
-  'A subscription is a confirmed subscription of a contact (after double opt-in, when the list uses it). An unsubscription is a revoked subscription. Subscribing again counts again. Only subscriptions stored by Xperience count: custom code that deletes subscription records instead of revoking them leaves no unsubscriptions.';
+  "A subscription is a confirmed subscription of a contact (after double opt-in, when the list uses it). An unsubscription is a revoked subscription. Subscribing again counts again. Only subscriptions stored by Xperience count: custom code that deletes subscription records instead of revoking them leaves no unsubscriptions.";
 
 const subscribersHint =
-  'Subscribers on a day are contacts who are members of the list now and whose latest subscription or unsubscription on or before that day is a subscription. Membership is current state (it has no history), and bounces are not applied. With all lists, each contact subscribed to at least one list is counted once.';
+  "Subscribers on a day are contacts who are members of the list now and whose latest subscription or unsubscription on or before that day is a subscription. Membership is current state (it has no history), and bounces are not applied. With all lists, each contact subscribed to at least one list is counted once.";
 
 const statusHint =
-  'Current state of list members, counted like the recipient list overview in the Recipient lists application. Receiving: subscribed and the email has not bounced. Bounced: subscribed, but the email had a hard bounce or reached the soft bounce limit. Unsubscribed: the latest action is an unsubscription. Not confirmed: a member without a confirmed subscription (double opt-in pending, or added without confirmation).';
+  "Current state of list members, counted like the recipient list overview in the Recipient lists application. Receiving: subscribed and the email has not bounced. Bounced: subscribed, but the email had a hard bounce or reached the soft bounce limit. Unsubscribed: the latest action is an unsubscription. Not confirmed: a member without a confirmed subscription (double opt-in pending, or added without confirmation).";
 
-const listCaptions: StatsRankedCaptions = { label: 'Recipient list', value: 'Receiving' };
+const listCaptions: StatsRankedCaptions = {
+  label: "Recipient list",
+  value: "Receiving",
+};
 
 function toFilter(report: RecipientListsResult): RecipientListsFilter {
   // Recipient lists have no channel; the range filter type is shared with channel reports.
   return {
-    range: { from: report.from, to: report.to, grouping: report.grouping, channelId: null },
+    range: {
+      from: report.from,
+      to: report.to,
+      grouping: report.grouping,
+      channelId: null,
+    },
     recipientListId: report.recipientListId,
   };
 }
 
 export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<RecipientListsResult, RecipientListsFilter>(
-    props.report,
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<RecipientListsResult, RecipientListsFilter>(props.report);
+  const [filter, setFilter] = useState<RecipientListsFilter>(() =>
+    toFilter(props.report),
   );
-  const [filter, setFilter] = useState<RecipientListsFilter>(() => toFilter(props.report));
 
   const handleFilterChange = (next: RecipientListsFilter) => {
     setFilter(next);
@@ -153,23 +171,51 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
   const appHref = toAdminHref(report.recipientListsAppPath, pagePath);
   const rangeText = `${report.from} – ${report.to}`;
   const period = report.grouping.toLowerCase();
-  const listName = report.listOptions.find((l) => l.id === report.recipientListId)?.displayName;
-  const listSuffix = report.recipientListId === null ? '' : `_list-${report.recipientListId}`;
-  const filteredHint = listName ? ` Only list ${listName}.` : '';
-  const pairsHint = listName ? '' : ' With all lists, each contact is counted once per list.';
+  const listName = report.listOptions.find(
+    (l) => l.id === report.recipientListId,
+  )?.displayName;
+  const listSuffix =
+    report.recipientListId === null ? "" : `_list-${report.recipientListId}`;
+  const filteredHint = listName ? ` Only list ${listName}.` : "";
+  const pairsHint = listName
+    ? ""
+    : " With all lists, each contact is counted once per list.";
 
-  const subscriptionSeries = useMemo(() => toValueSeries(report.subscriptions), [report.subscriptions]);
-  const unsubscriptionSeries = useMemo(() => toValueSeries(report.unsubscriptions), [report.unsubscriptions]);
-  const eventSeries = useMemo(() => [subscriptionSeries, unsubscriptionSeries], [subscriptionSeries, unsubscriptionSeries]);
-  const subscriberSeries = useMemo(() => toValueSeries(report.subscribers), [report.subscribers]);
-  const subscriberTableSeries = useMemo(() => [subscriberSeries], [subscriberSeries]);
+  const subscriptionSeries = useMemo(
+    () => toValueSeries(report.subscriptions),
+    [report.subscriptions],
+  );
+  const unsubscriptionSeries = useMemo(
+    () => toValueSeries(report.unsubscriptions),
+    [report.unsubscriptions],
+  );
+  const eventSeries = useMemo(
+    () => [subscriptionSeries, unsubscriptionSeries],
+    [subscriptionSeries, unsubscriptionSeries],
+  );
+  const subscriberSeries = useMemo(
+    () => toValueSeries(report.subscribers),
+    [report.subscribers],
+  );
+  const subscriberTableSeries = useMemo(
+    () => [subscriberSeries],
+    [subscriberSeries],
+  );
 
   const statusSlices = useMemo<StatsShareSlice[]>(
     () => [
-      { key: 'receiving', name: 'Receiving', value: statuses.receiving },
-      { key: 'bounced', name: 'Bounced', value: statuses.bounced },
-      { key: 'unsubscribed', name: 'Unsubscribed', value: statuses.unsubscribed },
-      { key: 'not-confirmed', name: 'Not confirmed', value: statuses.notConfirmed },
+      { key: "receiving", name: "Receiving", value: statuses.receiving },
+      { key: "bounced", name: "Bounced", value: statuses.bounced },
+      {
+        key: "unsubscribed",
+        name: "Unsubscribed",
+        value: statuses.unsubscribed,
+      },
+      {
+        key: "not-confirmed",
+        name: "Not confirmed",
+        value: statuses.notConfirmed,
+      },
     ],
     [statuses],
   );
@@ -177,7 +223,10 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
 
   // The bar chart reuses the shared ranked chart: receiving members per list.
   const listItems = useMemo<StatsRankedItem[]>(() => {
-    const receiving = byList.reduce((sum, list) => sum + list.statuses.receiving, 0);
+    const receiving = byList.reduce(
+      (sum, list) => sum + list.statuses.receiving,
+      0,
+    );
     return byList.map((list, index) => ({
       rank: index + 1,
       key: `list:${list.id}`,
@@ -191,25 +240,35 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
     }));
   }, [byList]);
 
-  const getListHref = useCallback((item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath), [pagePath]);
-  const getSummaryHref = useCallback((list: RecipientListSummary) => toAdminHref(list.adminPath, pagePath), [pagePath]);
+  const getListHref = useCallback(
+    (item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
+  const getSummaryHref = useCallback(
+    (list: RecipientListSummary) => toAdminHref(list.adminPath, pagePath),
+    [pagePath],
+  );
 
-  const noTables = 'Recipient list tables were not found in this project, so there are no recipient lists to show.';
+  const noTables =
+    "Recipient list tables were not found in this project, so there are no recipient lists to show.";
   const noLists = report.available
     ? report.listOptions.length === 0
-      ? 'There are no recipient lists yet. Create recipient lists in the Recipient lists application.'
+      ? "There are no recipient lists yet. Create recipient lists in the Recipient lists application."
       : null
     : noTables;
   const eventsEmpty =
-    noLists ?? `No subscriptions or unsubscriptions in the selected range.${filteredHint} Try a longer range.`;
-  const subscribersEmpty = noLists ?? `No contacts were subscribed on any day of the selected range.${filteredHint}`;
+    noLists ??
+    `No subscriptions or unsubscriptions in the selected range.${filteredHint} Try a longer range.`;
+  const subscribersEmpty =
+    noLists ??
+    `No contacts were subscribed on any day of the selected range.${filteredHint}`;
   const statusEmpty = noLists ?? `The list has no members.${filteredHint}`;
 
   const fileSuffix = `${listSuffix}_${report.from}_${report.to}`;
 
   const exportEventsCsv = () => {
     saveCsv(
-      'recipient-lists-events',
+      "recipient-lists-events",
       `recipient-lists-events${fileSuffix}_${period}.csv`,
       toTimeSeriesCsv(periods, eventSeries, { includeTotal: false }),
     );
@@ -218,7 +277,7 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
   const exportSubscribersCsv = () => {
     // Point-in-time values per period end; no total column (the values do not add up).
     saveCsv(
-      'recipient-lists-subscribers',
+      "recipient-lists-subscribers",
       `recipient-lists-subscribers${fileSuffix}_${period}.csv`,
       toTimeSeriesCsv(periods, subscriberTableSeries, { includeTotal: false }),
     );
@@ -226,41 +285,45 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
 
   const exportListsCsv = () => {
     saveCsv(
-      'recipient-lists',
+      "recipient-lists",
       `recipient-lists_${report.from}_${report.to}.csv`,
       toCsv(
         [
-          'Recipient list',
-          'Receiving',
-          'Bounced',
-          'Unsubscribed',
-          'Not confirmed',
-          'Subscriptions',
-          'Unsubscriptions',
-          'Subscriber change',
-          'Subscribers before range',
+          "Recipient list",
+          "Receiving",
+          "Bounced",
+          "Unsubscribed",
+          "Not confirmed",
+          "Subscriptions",
+          "Unsubscriptions",
+          "Subscriber change",
+          "Subscribers before range",
           `Subscribers ${report.to}`,
-          'URL',
+          "URL",
         ],
         byList.map((list) => [
-            list.displayName,
-            list.statuses.receiving,
-            list.statuses.bounced,
-            list.statuses.unsubscribed,
-            list.statuses.notConfirmed,
-            list.subscriptions,
-            list.unsubscriptions,
-            list.subscribers - list.previousSubscribers,
-            list.previousSubscribers,
-            list.subscribers,
-            toAbsoluteUrl(getSummaryHref(list)),
-          ]),
+          list.displayName,
+          list.statuses.receiving,
+          list.statuses.bounced,
+          list.statuses.unsubscribed,
+          list.statuses.notConfirmed,
+          list.subscriptions,
+          list.unsubscriptions,
+          list.subscribers - list.previousSubscribers,
+          list.previousSubscribers,
+          list.subscribers,
+          toAbsoluteUrl(getSummaryHref(list)),
+        ]),
       ),
     );
   };
 
   const exportStatusCsv = () => {
-    saveCsv('recipient-lists-status', `recipient-lists-status${listSuffix}_${props.today}.csv`, toShareCsv(statusSlices, 'Status', 'Members'));
+    saveCsv(
+      "recipient-lists-status",
+      `recipient-lists-status${listSuffix}_${props.today}.csv`,
+      toShareCsv(statusSlices, "Status", "Members"),
+    );
   };
 
   return (
@@ -268,7 +331,9 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
       <StatsFilterBar
         filter={filter.range}
         today={props.today}
-        onChange={(range) => handleFilterChange({ ...filter, range })}
+        onChange={(range) => {
+          handleFilterChange({ ...filter, range });
+        }}
         onRefresh={handleRefresh}
         isLoading={isLoading}
         updatedAt={report.updatedAt}
@@ -288,9 +353,14 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
           <IdSelect
             label="Recipient list"
             allLabel="All lists"
-            options={report.listOptions.map((l) => ({ id: l.id, label: l.displayName }))}
+            options={report.listOptions.map((l) => ({
+              id: l.id,
+              label: l.displayName,
+            }))}
             value={filter.recipientListId}
-            onChange={(recipientListId) => handleFilterChange({ ...filter, recipientListId })}
+            onChange={(recipientListId) => {
+              handleFilterChange({ ...filter, recipientListId });
+            }}
           />
         )}
       </StatsFilterBar>
@@ -328,7 +398,10 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
           description={`Subscriptions and unsubscriptions per ${period}, stacked. ${eventsHint}${filteredHint}`}
           isLoading={isLoading}
           hasError={hasError}
-          isEmpty={report.subscriptions.total === 0 && report.unsubscriptions.total === 0}
+          isEmpty={
+            report.subscriptions.total === 0 &&
+            report.unsubscriptions.total === 0
+          }
           emptyMessage={eventsEmpty}
           onExportCsv={exportEventsCsv}
           renderChart={() => (
@@ -338,7 +411,14 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
               ariaLabel={`Subscriptions and unsubscriptions, ${rangeText}`}
             />
           )}
-          renderTable={() => <TimeSeriesTable grouping={report.grouping} periods={periods} series={eventSeries} showTotal={false} />}
+          renderTable={() => (
+            <TimeSeriesTable
+              grouping={report.grouping}
+              periods={periods}
+              series={eventSeries}
+              showTotal={false}
+            />
+          )}
         />
 
         <StatsTile
@@ -349,9 +429,20 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
           isEmpty={report.subscribers.values.every((v) => v === 0)}
           emptyMessage={subscribersEmpty}
           onExportCsv={exportSubscribersCsv}
-          renderChart={() => <ComboChart periods={periods} line={subscriberSeries} ariaLabel={`Subscribers, ${rangeText}`} />}
+          renderChart={() => (
+            <ComboChart
+              periods={periods}
+              line={subscriberSeries}
+              ariaLabel={`Subscribers, ${rangeText}`}
+            />
+          )}
           renderTable={() => (
-            <TimeSeriesTable grouping={report.grouping} periods={periods} series={subscriberTableSeries} showTotal={false} />
+            <TimeSeriesTable
+              grouping={report.grouping}
+              periods={periods}
+              series={subscriberTableSeries}
+              showTotal={false}
+            />
           )}
         />
 
@@ -371,7 +462,13 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
               ariaLabel="Subscriber status, now"
             />
           )}
-          renderTable={() => <ShareTable slices={statusSlices} labelCaption="Status" valueCaption="Members" />}
+          renderTable={() => (
+            <ShareTable
+              slices={statusSlices}
+              labelCaption="Status"
+              valueCaption="Members"
+            />
+          )}
         />
       </div>
 
@@ -381,7 +478,7 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
         isLoading={isLoading}
         hasError={hasError}
         isEmpty={byList.length === 0}
-        emptyMessage={noLists ?? 'There are no recipient lists yet.'}
+        emptyMessage={noLists ?? "There are no recipient lists yet."}
         onExportCsv={exportListsCsv}
         defaultView="table"
         renderChart={() => (
@@ -393,12 +490,17 @@ export const RecipientListsTemplate = (props: RecipientListsTemplateProps) => {
             ariaLabel="Receiving members per recipient list, now"
           />
         )}
-        renderTable={() => <RecipientListTable lists={byList} getAdminHref={getSummaryHref} />}
+        renderTable={() => (
+          <RecipientListTable lists={byList} getAdminHref={getSummaryHref} />
+        )}
       />
 
       <DataRetentionNote
         message="The report reads stored subscriptions and unsubscriptions (subscription confirmations) of contacts. Deleting a contact also deletes its subscriptions, also for past dates, so numbers can be lower than they were; merged contacts keep their subscriptions. Custom code that deletes subscription records instead of revoking them hides those unsubscriptions. List membership and bounces are current state only, so they are applied as they are now."
-        link={{ href: recipientListsDocsUrl, label: 'Learn about recipient lists and subscriptions' }}
+        link={{
+          href: recipientListsDocsUrl,
+          label: "Learn about recipient lists and subscriptions",
+        }}
       />
     </div>
   );

@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<om.recipientlist>
+  <ContactGroupDisplayName>Product news</ContactGroupDisplayName>
+  <ContactGroupEnabled>True</ContactGroupEnabled>
+  <ContactGroupGUID>8c59af26-6473-491b-9567-72e9c0e4879b</ContactGroupGUID>
+  <ContactGroupIsRecipientList>True</ContactGroupIsRecipientList>
+  <ContactGroupIsSegment>False</ContactGroupIsSegment>
+  <ContactGroupName>DancingGoat.ProductNews</ContactGroupName>
+</om.recipientlist>

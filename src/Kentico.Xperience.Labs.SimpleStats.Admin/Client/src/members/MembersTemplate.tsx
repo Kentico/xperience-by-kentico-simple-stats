@@ -1,21 +1,25 @@
-import { ButtonColor, InfoCard, LinkButton } from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
-
-import { toAdminHref } from '../shared/adminLinks';
-import { ComboChart } from '../shared/ComboChart';
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
-import { toRankedCsv, toShareCsv, toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { DonutChart } from '../shared/DonutChart';
-import { formatShare, numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { ShareTable } from '../shared/ShareTable';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toValueSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
 import {
+  ButtonColor,
+  InfoCard,
+  LinkButton,
+} from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
+
+import { toAdminHref } from "../shared/adminLinks";
+import { ComboChart } from "../shared/ComboChart";
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
+import { toRankedCsv, toShareCsv, toTimeSeriesCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { DonutChart } from "../shared/DonutChart";
+import { formatShare, numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { ShareTable } from "../shared/ShareTable";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toValueSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsFilter,
   StatsGrouping,
   StatsPeriod,
@@ -25,10 +29,10 @@ import {
   StatsShareSlice,
   StatsValueComparison,
   StatsValueSeries,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import "../shared/stats.css";
 
 /** Mirrors `MembersTotals`. */
 interface MembersTotals {
@@ -71,26 +75,39 @@ interface MembersTemplateProps {
   readonly pagePath: string | null;
 }
 
-const membersDocsUrl = 'https://docs.kentico.com/documentation/business-users/members';
+const membersDocsUrl =
+  "https://docs.kentico.com/documentation/business-users/members";
 
 const externalHint =
-  'External members signed up through an external sign-in provider (for example Google or Microsoft). Internal members registered on the site.';
+  "External members signed up through an external sign-in provider (for example Google or Microsoft). Internal members registered on the site.";
 
 const roleCaptions: StatsRankedCaptions = {
-  label: 'Role',
-  value: 'Members',
-  secondaryValue: 'New in range',
+  label: "Role",
+  value: "Members",
+  secondaryValue: "New in range",
 };
 
 function toFilter(report: MembersResult): StatsFilter {
   // Members have no channel; the filter type is shared with channel reports.
-  return { from: report.from, to: report.to, grouping: report.grouping, channelId: null };
+  return {
+    from: report.from,
+    to: report.to,
+    grouping: report.grouping,
+    channelId: null,
+  };
 }
 
 export const MembersTemplate = (props: MembersTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<MembersResult>(props.report);
-  const [filter, setFilter] = useState<StatsFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<MembersResult>(props.report);
+  const [filter, setFilter] = useState<StatsFilter>(() =>
+    toFilter(props.report),
+  );
 
   const handleFilterChange = (next: StatsFilter) => {
     setFilter(next);
@@ -107,10 +124,22 @@ export const MembersTemplate = (props: MembersTemplateProps) => {
   const rangeText = `${report.from} – ${report.to}`;
   const period = report.grouping.toLowerCase();
 
-  const newSeries = useMemo(() => toValueSeries(report.newMembers), [report.newMembers]);
-  const internalSeries = useMemo(() => toValueSeries(report.internalMembers), [report.internalMembers]);
-  const externalSeries = useMemo(() => toValueSeries(report.externalMembers), [report.externalMembers]);
-  const totalSeries = useMemo(() => toValueSeries(report.totalMembers), [report.totalMembers]);
+  const newSeries = useMemo(
+    () => toValueSeries(report.newMembers),
+    [report.newMembers],
+  );
+  const internalSeries = useMemo(
+    () => toValueSeries(report.internalMembers),
+    [report.internalMembers],
+  );
+  const externalSeries = useMemo(
+    () => toValueSeries(report.externalMembers),
+    [report.externalMembers],
+  );
+  const totalSeries = useMemo(
+    () => toValueSeries(report.totalMembers),
+    [report.totalMembers],
+  );
   const growthTableSeries = useMemo(
     () => [newSeries, internalSeries, externalSeries, totalSeries],
     [newSeries, internalSeries, externalSeries, totalSeries],
@@ -118,33 +147,53 @@ export const MembersTemplate = (props: MembersTemplateProps) => {
 
   const slices = useMemo<StatsShareSlice[]>(
     () => [
-      { key: report.internalMembers.key, name: report.internalMembers.displayName, value: report.internalMembers.total },
-      { key: report.externalMembers.key, name: report.externalMembers.displayName, value: report.externalMembers.total },
+      {
+        key: report.internalMembers.key,
+        name: report.internalMembers.displayName,
+        value: report.internalMembers.total,
+      },
+      {
+        key: report.externalMembers.key,
+        name: report.externalMembers.displayName,
+        value: report.externalMembers.total,
+      },
     ],
     [report.internalMembers, report.externalMembers],
   );
 
-  const getRoleHref = useCallback((item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath), [pagePath]);
+  const getRoleHref = useCallback(
+    (item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
 
-  const noMembers = 'Member tables were not found in this project, so there are no members to show.';
+  const noMembers =
+    "Member tables were not found in this project, so there are no members to show.";
   const newEmpty = report.available
-    ? 'No members registered in the selected range. Try a longer range.'
+    ? "No members registered in the selected range. Try a longer range."
     : noMembers;
 
   const exportGrowthCsv = () => {
     saveCsv(
-      'members-growth',
+      "members-growth",
       `members-growth_${report.from}_${report.to}_${period}.csv`,
       toTimeSeriesCsv(periods, growthTableSeries, { includeTotal: false }),
     );
   };
 
   const exportSignInCsv = () => {
-    saveCsv('members-sign-in-type', `members-sign-in-type_${report.from}_${report.to}.csv`, toShareCsv(slices, 'Sign-in type', 'New members'));
+    saveCsv(
+      "members-sign-in-type",
+      `members-sign-in-type_${report.from}_${report.to}.csv`,
+      toShareCsv(slices, "Sign-in type", "New members"),
+    );
   };
 
   const exportRolesCsv = () => {
-    saveCsv('members-by-role', `members-by-role_${report.to}.csv`, toRankedCsv(byRole.items, roleCaptions, getRoleHref));
+    saveCsv(
+      "members-by-role",
+      `members-by-role_${report.to}.csv`,
+      toRankedCsv(byRole.items, roleCaptions, getRoleHref),
+    );
   };
 
   const externalShare = totals.externalShare.current;
@@ -205,7 +254,9 @@ export const MembersTemplate = (props: MembersTemplateProps) => {
           isLoading={isLoading}
           hasError={hasError}
           isEmpty={!report.available || report.totalMembers.total === 0}
-          emptyMessage={report.available ? 'There are no members yet.' : noMembers}
+          emptyMessage={
+            report.available ? "There are no members yet." : noMembers
+          }
           onExportCsv={exportGrowthCsv}
           renderChart={() => (
             <ComboChart
@@ -216,7 +267,12 @@ export const MembersTemplate = (props: MembersTemplateProps) => {
             />
           )}
           renderTable={() => (
-            <TimeSeriesTable grouping={report.grouping} periods={periods} series={growthTableSeries} showTotal={false} />
+            <TimeSeriesTable
+              grouping={report.grouping}
+              periods={periods}
+              series={growthTableSeries}
+              showTotal={false}
+            />
           )}
         />
 
@@ -231,12 +287,20 @@ export const MembersTemplate = (props: MembersTemplateProps) => {
           renderChart={() => (
             <DonutChart
               slices={slices}
-              centerValue={externalShare === null ? '–' : formatShare(externalShare)}
+              centerValue={
+                externalShare === null ? "–" : formatShare(externalShare)
+              }
               centerCaption="external"
               ariaLabel={`New members by sign-in type, ${rangeText}`}
             />
           )}
-          renderTable={() => <ShareTable slices={slices} labelCaption="Sign-in type" valueCaption="New members" />}
+          renderTable={() => (
+            <ShareTable
+              slices={slices}
+              labelCaption="Sign-in type"
+              valueCaption="New members"
+            />
+          )}
         />
 
         <StatsTile
@@ -245,18 +309,31 @@ export const MembersTemplate = (props: MembersTemplateProps) => {
           isLoading={isLoading}
           hasError={hasError}
           isEmpty={byRole.items.length === 0}
-          emptyMessage={report.available ? 'There are no members yet.' : noMembers}
+          emptyMessage={
+            report.available ? "There are no members yet." : noMembers
+          }
           onExportCsv={exportRolesCsv}
           renderChart={() => (
-            <RankedBarChart items={byRole.items} captions={roleCaptions} getHref={getRoleHref} ariaLabel="Members by role" />
+            <RankedBarChart
+              items={byRole.items}
+              captions={roleCaptions}
+              getHref={getRoleHref}
+              ariaLabel="Members by role"
+            />
           )}
-          renderTable={() => <RankedTable items={byRole.items} captions={roleCaptions} getAdminHref={getRoleHref} />}
+          renderTable={() => (
+            <RankedTable
+              items={byRole.items}
+              captions={roleCaptions}
+              getAdminHref={getRoleHref}
+            />
+          )}
         />
       </div>
 
       <DataRetentionNote
         message="Members are counted by the date their account was created. Deleted members are not counted, also not for past dates, so totals can be lower than they were. Disabled members and roles are the current state."
-        link={{ href: membersDocsUrl, label: 'Learn how to manage members' }}
+        link={{ href: membersDocsUrl, label: "Learn how to manage members" }}
       />
     </div>
   );

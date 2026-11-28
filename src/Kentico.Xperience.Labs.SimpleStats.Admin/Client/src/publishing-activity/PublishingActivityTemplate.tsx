@@ -1,25 +1,31 @@
-import { Callout, CalloutPlacementType, CalloutType, InfoCard } from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
+import {
+  Callout,
+  CalloutPlacementType,
+  CalloutType,
+  InfoCard,
+} from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
 
-import { toAdminHref } from '../shared/adminLinks';
-import { AgedItemCaptions, AgedItemTable, toDaysRankedItems } from '../shared/AgedItemTable';
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
+import { toAdminHref } from "../shared/adminLinks";
+import type { AgedItemCaptions } from "../shared/AgedItemTable";
+import { AgedItemTable, toDaysRankedItems } from "../shared/AgedItemTable";
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
 import {
   channelsForContentKind,
   contentKindLabel,
   contentKindOptions,
   fitRangeContentChannel,
-} from '../shared/contentKinds';
-import { toAgedCsv, toTimeSeriesCsv } from '../shared/csv';
-import { OptionToggle } from '../shared/filterControls';
-import { numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toStatsSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
-import {
+} from "../shared/contentKinds";
+import { toAgedCsv, toTimeSeriesCsv } from "../shared/csv";
+import { OptionToggle } from "../shared/filterControls";
+import { numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toStatsSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsAgedItem,
   StatsChannelOption,
   StatsComparison,
@@ -28,17 +34,17 @@ import {
   StatsRankedCaptions,
   StatsRankedItem,
   StatsTimeSeriesResult,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import type { PublishingActivityContentType } from "./PublishingTypeTable";
 import {
   formatDays,
-  PublishingActivityContentType,
   PublishingTypeTable,
   toCreatedRankedItems,
   toPublishingTypeCsv,
-} from './PublishingTypeTable';
-import '../shared/stats.css';
+} from "./PublishingTypeTable";
+import "../shared/stats.css";
 
 /** Mirrors `PublishingActivityResult`. */
 interface PublishingActivityResult {
@@ -85,46 +91,60 @@ interface PublishingActivityTemplateProps {
 }
 
 const slowestCaptions: AgedItemCaptions = {
-  label: 'Item',
-  category: 'Content type',
-  language: 'Language',
-  channel: 'Channel',
-  since: 'Created',
-  until: 'First published',
-  days: 'Days to publish',
+  label: "Item",
+  category: "Content type",
+  language: "Language",
+  channel: "Channel",
+  since: "Created",
+  until: "First published",
+  days: "Days to publish",
 };
 
 const slowestDaysCaptions: StatsRankedCaptions = {
-  label: 'Item',
-  secondaryLabel: 'Content type',
-  value: 'Days to publish',
+  label: "Item",
+  secondaryLabel: "Content type",
+  value: "Days to publish",
 };
 
 const typeCaptions: StatsRankedCaptions = {
-  label: 'Content type',
-  value: 'Created',
-  secondaryValue: 'First published',
+  label: "Content type",
+  value: "Created",
+  secondaryValue: "First published",
 };
 
-const variantHint = 'Counts are per language variant: an item in two languages counts twice.';
+const variantHint =
+  "Counts are per language variant: an item in two languages counts twice.";
 
 const disabledHint =
-  'Content versioning is not enabled (Settings → Content → Content versioning), so updates (publishes after the first) are not counted.';
+  "Content versioning is not enabled (Settings → Content → Content versioning), so updates (publishes after the first) are not counted.";
 
 function toFilter(report: PublishingActivityResult): PublishingActivityFilter {
   return {
-    range: { from: report.from, to: report.to, grouping: report.grouping, channelId: report.channelId },
+    range: {
+      from: report.from,
+      to: report.to,
+      grouping: report.grouping,
+      channelId: report.channelId,
+    },
     kind: report.kind,
   };
 }
 
-export const PublishingActivityTemplate = (props: PublishingActivityTemplateProps) => {
+export const PublishingActivityTemplate = (
+  props: PublishingActivityTemplateProps,
+) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<
-    PublishingActivityResult,
-    PublishingActivityFilter
-  >(props.report);
-  const [filter, setFilter] = useState<PublishingActivityFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<PublishingActivityResult, PublishingActivityFilter>(
+    props.report,
+  );
+  const [filter, setFilter] = useState<PublishingActivityFilter>(() =>
+    toFilter(props.report),
+  );
 
   const channels = useMemo(
     () => channelsForContentKind(props.channels, filter.kind),
@@ -142,34 +162,47 @@ export const PublishingActivityTemplate = (props: PublishingActivityTemplateProp
   };
 
   const { pagePath } = props;
-  const getRankedHref = useCallback((item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath), [pagePath]);
-  const getAgedHref = useCallback((item: StatsAgedItem) => toAdminHref(item.adminPath, pagePath), [pagePath]);
+  const getRankedHref = useCallback(
+    (item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
+  const getAgedHref = useCallback(
+    (item: StatsAgedItem) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
   const getTypeHref = useCallback(
-    (item: PublishingActivityContentType) => toAdminHref(item.adminPath, pagePath),
+    (item: PublishingActivityContentType) =>
+      toAdminHref(item.adminPath, pagePath),
     [pagePath],
   );
 
   const { series: trend } = report;
   const series = useMemo(() => toStatsSeries(trend.series), [trend.series]);
-  const typeItems = useMemo(() => toCreatedRankedItems(report.byContentType), [report.byContentType]);
-  const slowestDays = useMemo(() => toDaysRankedItems(report.slowest), [report.slowest]);
+  const typeItems = useMemo(
+    () => toCreatedRankedItems(report.byContentType),
+    [report.byContentType],
+  );
+  const slowestDays = useMemo(
+    () => toDaysRankedItems(report.slowest),
+    [report.slowest],
+  );
 
   const rangeText = `${report.from} – ${report.to}`;
   const period = trend.grouping.toLowerCase();
-  const fileSuffix = `${report.from}_${report.to}_${(report.kind ?? 'all').toLowerCase()}${report.channelId ? `_channel-${report.channelId}` : ''}`;
+  const fileSuffix = `${report.from}_${report.to}_${(report.kind ?? "all").toLowerCase()}${report.channelId ? `_channel-${report.channelId}` : ""}`;
   const historyText =
     report.versionHistoryLength > 0
       ? ` It keeps the last ${numberFormat.format(report.versionHistoryLength)} versions of each language variant, so older updates are missing.`
-      : '';
+      : "";
   const updatesHint = `Updates are publishes after the first, read from content version history. History starts when content versioning was enabled, so earlier updates are not counted. Emails are not versioned, so they have no updates.${historyText}`;
   const unknownHint =
     report.publishedDateUnknown > 0
-      ? ` ${numberFormat.format(report.publishedDateUnknown)} published ${report.publishedDateUnknown === 1 ? 'item has' : 'items have'} no first publish date (for example migrated content), so ${report.publishedDateUnknown === 1 ? 'it is' : 'they are'} not in the first published counts.`
-      : '';
+      ? ` ${numberFormat.format(report.publishedDateUnknown)} published ${report.publishedDateUnknown === 1 ? "item has" : "items have"} no first publish date (for example migrated content), so ${report.publishedDateUnknown === 1 ? "it is" : "they are"} not in the first published counts.`
+      : "";
 
   const exportSeriesCsv = () => {
     saveCsv(
-      'publishing-activity-series',
+      "publishing-activity-series",
       `publishing-activity-series_${fileSuffix}_${period}.csv`,
       toTimeSeriesCsv(trend.periods, series, { includeTotal: false }),
     );
@@ -177,23 +210,30 @@ export const PublishingActivityTemplate = (props: PublishingActivityTemplateProp
 
   const exportTypesCsv = () => {
     saveCsv(
-      'publishing-activity-types',
+      "publishing-activity-types",
       `publishing-activity-types_${fileSuffix}.csv`,
-      toPublishingTypeCsv(report.byContentType, report.versionHistoryEnabled, getTypeHref),
+      toPublishingTypeCsv(
+        report.byContentType,
+        report.versionHistoryEnabled,
+        getTypeHref,
+      ),
     );
   };
 
   const exportSlowestCsv = () => {
     saveCsv(
-      'publishing-activity-slowest',
+      "publishing-activity-slowest",
       `publishing-activity-slowest_${fileSuffix}.csv`,
       toAgedCsv(report.slowest, slowestCaptions, getAgedHref),
     );
   };
 
-  const filterText = report.kind ? ` ${contentKindLabel(report.kind)} only.` : '';
+  const filterText = report.kind
+    ? ` ${contentKindLabel(report.kind)} only.`
+    : "";
   const isEmpty = trend.total === 0;
-  const emptyMessage = 'No content was created or published in the selected range. Try a longer range.';
+  const emptyMessage =
+    "No content was created or published in the selected range. Try a longer range.";
 
   return (
     <div className="SimpleStats-root">
@@ -201,7 +241,9 @@ export const PublishingActivityTemplate = (props: PublishingActivityTemplateProp
         filter={filter.range}
         today={props.today}
         channels={channels}
-        onChange={(range) => handleFilterChange({ ...filter, range })}
+        onChange={(range) => {
+          handleFilterChange({ ...filter, range });
+        }}
         onRefresh={handleRefresh}
         isLoading={isLoading}
         updatedAt={report.updatedAt}
@@ -210,7 +252,9 @@ export const PublishingActivityTemplate = (props: PublishingActivityTemplateProp
           label={contentKindOptions.label}
           items={contentKindOptions.items}
           value={filter.kind}
-          onChange={(kind) => handleFilterChange({ ...filter, kind })}
+          onChange={(kind) => {
+            handleFilterChange({ ...filter, kind });
+          }}
         />
       </StatsFilterBar>
 
@@ -258,7 +302,7 @@ export const PublishingActivityTemplate = (props: PublishingActivityTemplateProp
           text={formatDays(report.medianDaysToPublish)}
           details={
             report.percentile90DaysToPublish === null
-              ? 'Nothing first published in the range'
+              ? "Nothing first published in the range"
               : `90% within ${formatDays(report.percentile90DaysToPublish)} days`
           }
         />
@@ -266,7 +310,7 @@ export const PublishingActivityTemplate = (props: PublishingActivityTemplateProp
 
       <StatsTile
         headline="Created and published"
-        description={`Language variants created, first published${report.versionHistoryEnabled ? ' and updated' : ''} per ${period}.${filterText}`}
+        description={`Language variants created, first published${report.versionHistoryEnabled ? " and updated" : ""} per ${period}.${filterText}`}
         isLoading={isLoading}
         hasError={hasError}
         isEmpty={isEmpty}
@@ -281,7 +325,12 @@ export const PublishingActivityTemplate = (props: PublishingActivityTemplateProp
           />
         )}
         renderTable={() => (
-          <TimeSeriesTable grouping={trend.grouping} periods={trend.periods} series={series} showTotal={false} />
+          <TimeSeriesTable
+            grouping={trend.grouping}
+            periods={trend.periods}
+            series={series}
+            showTotal={false}
+          />
         )}
       />
 
@@ -331,16 +380,26 @@ export const PublishingActivityTemplate = (props: PublishingActivityTemplateProp
             />
           )}
           renderTable={() => (
-            <AgedItemTable items={report.slowest} captions={slowestCaptions} getAdminHref={getAgedHref} />
+            <AgedItemTable
+              items={report.slowest}
+              captions={slowestCaptions}
+              getAdminHref={getAgedHref}
+            />
           )}
         />
       </div>
 
-      <Callout type={CalloutType.QuickTip} placement={CalloutPlacementType.OnDesk} headline="How content is counted">
+      <Callout
+        type={CalloutType.QuickTip}
+        placement={CalloutPlacementType.OnDesk}
+        headline="How content is counted"
+      >
         <p>
-          {variantHint} Created is when the language variant was created; first published is its first publish in that
-          language. {report.versionHistoryEnabled ? updatesHint : disabledHint}
-          {unknownHint} Deleted items are not counted, also not for past dates. Page folders are left out.
+          {variantHint} Created is when the language variant was created; first
+          published is its first publish in that language.{" "}
+          {report.versionHistoryEnabled ? updatesHint : disabledHint}
+          {unknownHint} Deleted items are not counted, also not for past dates.
+          Page folders are left out.
         </p>
       </Callout>
     </div>

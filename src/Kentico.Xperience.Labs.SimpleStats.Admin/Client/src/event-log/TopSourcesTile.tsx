@@ -1,24 +1,27 @@
-import { NameToggleButton, NameToggleButtons } from '@kentico/xperience-admin-components';
-import React, { useState } from 'react';
+import type { NameToggleButton } from "@kentico/xperience-admin-components";
+import { NameToggleButtons } from "@kentico/xperience-admin-components";
+import React, { useState } from "react";
 
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { StatsTile } from '../shared/StatsTile';
-import { StatsRankedCaptions, StatsRankedResult } from '../shared/types';
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { StatsTile } from "../shared/StatsTile";
+import type { StatsRankedCaptions, StatsRankedResult } from "../shared/types";
 
-type SourceKind = 'all' | 'xperience' | 'custom';
+type SourceKind = "all" | "xperience" | "custom";
 
 /** Toggle items. Xperience sources start with `CMS.`, `Kentico.` or are named `WebFarmMonitor` (server list). */
 const sourceKindItems: NameToggleButton[] = [
-  { id: 'all', label: 'All' },
-  { id: 'xperience', label: 'Xperience' },
-  { id: 'custom', label: 'Custom' },
+  { id: "all", label: "All" },
+  { id: "xperience", label: "Xperience" },
+  { id: "custom", label: "Custom" },
 ];
 
 const sourceKindHints: Readonly<Record<SourceKind, string>> = {
-  all: '',
-  xperience: ' Only sources logged by Xperience (starting with CMS. or Kentico., and WebFarmMonitor).',
-  custom: ' Only custom sources (all other sources), usually logged by project code.',
+  all: "",
+  xperience:
+    " Only sources logged by Xperience (starting with CMS. or Kentico., and WebFarmMonitor).",
+  custom:
+    " Only custom sources (all other sources), usually logged by project code.",
 };
 
 export interface TopSourcesTileProps {
@@ -56,14 +59,16 @@ export const TopSourcesTile = ({
   rangeText,
   onExportCsv,
 }: TopSourcesTileProps) => {
-  const [kind, setKind] = useState<SourceKind>('all');
+  const [kind, setKind] = useState<SourceKind>("all");
 
-  const sources = kind === 'xperience' ? xperience : kind === 'custom' ? custom : all;
-  const kindNoun = kind === 'all' ? '' : `${kind === 'xperience' ? 'Xperience' : 'custom'} `;
+  const sources =
+    kind === "xperience" ? xperience : kind === "custom" ? custom : all;
+  const kindNoun =
+    kind === "all" ? "" : `${kind === "xperience" ? "Xperience" : "custom"} `;
   const message =
-    kind === 'all'
+    kind === "all"
       ? emptyMessage
-      : `No ${noun} from ${kindNoun}sources in the selected range.${kind === 'custom' ? ' Custom sources appear when project code logs events.' : ''}`;
+      : `No ${noun} from ${kindNoun}sources in the selected range.${kind === "custom" ? " Custom sources appear when project code logs events." : ""}`;
 
   return (
     <StatsTile
@@ -73,12 +78,16 @@ export const TopSourcesTile = ({
       hasError={hasError}
       isEmpty={sources.items.length === 0}
       emptyMessage={message}
-      onExportCsv={() => onExportCsv(kind === 'all' ? 'sources' : `sources-${kind}`, sources)}
+      onExportCsv={() => {
+        onExportCsv(kind === "all" ? "sources" : `sources-${kind}`, sources);
+      }}
       headerControls={
         <NameToggleButtons
           items={sourceKindItems}
           selectedItemId={kind}
-          onChange={(id) => setKind(id as SourceKind)}
+          onChange={(id) => {
+            setKind(id as SourceKind);
+          }}
         />
       }
       renderChart={() => (
@@ -88,7 +97,9 @@ export const TopSourcesTile = ({
           ariaLabel={`Top ${kindNoun}event sources, ${rangeText}`}
         />
       )}
-      renderTable={() => <RankedTable items={sources.items} captions={captions} />}
+      renderTable={() => (
+        <RankedTable items={sources.items} captions={captions} />
+      )}
     />
   );
 };

@@ -2,10 +2,12 @@ import {
   Callout,
   CalloutPlacementType,
   CalloutType,
-} from '@kentico/xperience-admin-components';
-import React, { ReactNode } from 'react';
+} from "@kentico/xperience-admin-components";
+import type { ReactNode } from "react";
+import React from "react";
 
-const inactiveContactsDocsUrl = 'https://docs.kentico.com/x/delete_inactive_contacts_xp';
+const inactiveContactsDocsUrl =
+  "https://docs.kentico.com/x/delete_inactive_contacts_xp";
 
 export interface DataRetentionNoteLink {
   readonly href: string;
@@ -30,7 +32,7 @@ const defaultMessage = (
 
 const defaultLink: DataRetentionNoteLink = {
   href: inactiveContactsDocsUrl,
-  label: 'Learn how inactive contacts are deleted',
+  label: "Learn how inactive contacts are deleted",
 };
 
 /** Explains that cleanup deletes old data, so drops in trends can be deletions. */

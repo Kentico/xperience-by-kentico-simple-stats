@@ -15,7 +15,7 @@ Slice 1 done; committed in `ebda9c2` (2026-10-01). On `main`.
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Recipient lists" | done |
 | Emails section `UIPages/StatsEmailsSection.cs` | done |
-| Seed `seed-recipient-lists.sql` | done (local dev DB only) |
+| Seed `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-09-recipient-lists.sql` | done (local dev DB only) |
 
 ## Open checks
 

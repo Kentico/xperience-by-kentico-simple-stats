@@ -1,26 +1,26 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from "react";
 
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
-import { toShareCsv, toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { DonutChart } from '../shared/DonutChart';
-import { formatShare } from '../shared/format';
-import { ShareTable } from '../shared/ShareTable';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toStatsSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
-import {
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
+import { toShareCsv, toTimeSeriesCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { DonutChart } from "../shared/DonutChart";
+import { formatShare } from "../shared/format";
+import { ShareTable } from "../shared/ShareTable";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toStatsSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsComparison,
   StatsFilter,
   StatsSeries,
   StatsShareSlice,
   StatsTimeSeriesResult,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import "../shared/stats.css";
 
 /** Mirrors `NewContactsResult`. */
 interface NewContactsResult {
@@ -42,7 +42,8 @@ interface NewContactsTemplateProps {
   readonly today: string;
 }
 
-const identifiedHint = 'Identified contacts have an email address. Anonymous contacts do not.';
+const identifiedHint =
+  "Identified contacts have an email address. Anonymous contacts do not.";
 
 function toFilter(report: NewContactsResult): StatsFilter {
   // Contacts have no channel; the filter type is shared with channel reports.
@@ -56,9 +57,15 @@ function toFilter(report: NewContactsResult): StatsFilter {
 
 export const NewContactsTemplate = (props: NewContactsTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } =
-    useStatsCommand<NewContactsResult>(props.report);
-  const [filter, setFilter] = useState<StatsFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<NewContactsResult>(props.report);
+  const [filter, setFilter] = useState<StatsFilter>(() =>
+    toFilter(props.report),
+  );
 
   const handleFilterChange = (next: StatsFilter) => {
     setFilter(next);
@@ -75,16 +82,24 @@ export const NewContactsTemplate = (props: NewContactsTemplateProps) => {
   const rangeText = `${trend.from} – ${trend.to}`;
   const anonymousShare = total > 0 ? report.anonymous / total : 0;
 
-  const series = useMemo<StatsSeries[]>(() => toStatsSeries(trend.series), [trend.series]);
+  const series = useMemo<StatsSeries[]>(
+    () => toStatsSeries(trend.series),
+    [trend.series],
+  );
 
   const slices = useMemo<StatsShareSlice[]>(
-    () => trend.series.map((s) => ({ key: s.key, name: s.displayName, value: s.total })),
+    () =>
+      trend.series.map((s) => ({
+        key: s.key,
+        name: s.displayName,
+        value: s.total,
+      })),
     [trend.series],
   );
 
   const exportTrendCsv = () => {
     saveCsv(
-      'new-contacts',
+      "new-contacts",
       `new-contacts_${trend.from}_${trend.to}_${trend.grouping.toLowerCase()}.csv`,
       toTimeSeriesCsv(trend.periods, series),
     );
@@ -92,13 +107,14 @@ export const NewContactsTemplate = (props: NewContactsTemplateProps) => {
 
   const exportShareCsv = () => {
     saveCsv(
-      'new-contacts-share',
+      "new-contacts-share",
       `new-contacts-share_${trend.from}_${trend.to}.csv`,
-      toShareCsv(slices, 'Segment', 'Contacts'),
+      toShareCsv(slices, "Segment", "Contacts"),
     );
   };
 
-  const emptyMessage = 'No contacts were created in the selected range. Try a longer range.';
+  const emptyMessage =
+    "No contacts were created in the selected range. Try a longer range.";
 
   return (
     <div className="SimpleStats-root">
@@ -121,13 +137,13 @@ export const NewContactsTemplate = (props: NewContactsTemplateProps) => {
         />
         <ComparisonInfoCard
           caption="Identified"
-          tooltip={`${identifiedHint} ${isEmpty ? 'No new contacts.' : `${formatShare(report.identifiedShare)} of new contacts.`}`}
+          tooltip={`${identifiedHint} ${isEmpty ? "No new contacts." : `${formatShare(report.identifiedShare)} of new contacts.`}`}
           comparison={report.identifiedComparison}
           noun="identified contacts"
         />
         <ComparisonInfoCard
           caption="Anonymous"
-          tooltip={`${identifiedHint} ${isEmpty ? 'No new contacts.' : `${formatShare(anonymousShare)} of new contacts.`}`}
+          tooltip={`${identifiedHint} ${isEmpty ? "No new contacts." : `${formatShare(anonymousShare)} of new contacts.`}`}
           comparison={report.anonymousComparison}
           noun="anonymous contacts"
         />
@@ -150,7 +166,11 @@ export const NewContactsTemplate = (props: NewContactsTemplateProps) => {
             />
           )}
           renderTable={() => (
-            <TimeSeriesTable grouping={trend.grouping} periods={trend.periods} series={series} />
+            <TimeSeriesTable
+              grouping={trend.grouping}
+              periods={trend.periods}
+              series={series}
+            />
           )}
         />
 
@@ -171,7 +191,11 @@ export const NewContactsTemplate = (props: NewContactsTemplateProps) => {
             />
           )}
           renderTable={() => (
-            <ShareTable slices={slices} labelCaption="Segment" valueCaption="Contacts" />
+            <ShareTable
+              slices={slices}
+              labelCaption="Segment"
+              valueCaption="Contacts"
+            />
           )}
         />
       </div>

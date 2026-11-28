@@ -62,8 +62,11 @@ internal sealed class SeedBuilder
     public SeedBuilder ContentType(int id, string displayName, string? contentTypeType) =>
         Class(id, displayName, ClassType.CONTENT_TYPE, contentTypeType);
 
-    public SeedBuilder Form(int id, string displayName, int classId) =>
-        Add("CMS_Form", "[FormID], [FormDisplayName], [FormName], [FormClassID], [FormGUID]", id, displayName, "it_form_" + Text(id), classId, newId);
+    /// <summary>
+    /// A form in a workspace (Xperience 31.11 requires one; seed it with <see cref="Workspace"/>).
+    /// </summary>
+    public SeedBuilder Form(int id, string displayName, int classId, int workspaceId) =>
+        Add("CMS_Form", "[FormID], [FormDisplayName], [FormName], [FormClassID], [FormWorkspaceID], [FormGUID]", id, displayName, "it_form_" + Text(id), classId, workspaceId, newId);
 
     public SeedBuilder Item(int id, int contentTypeId, int? channelId = null, int? workspaceId = null) =>
         Add("CMS_ContentItem",

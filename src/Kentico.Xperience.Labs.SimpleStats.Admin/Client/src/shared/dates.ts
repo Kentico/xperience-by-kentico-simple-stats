@@ -1,14 +1,14 @@
 /** Parses a `yyyy-MM-dd` string as a local date (no time zone shift). */
 export function parseDateOnly(value: string): Date {
-  const [year, month, day] = value.split('-').map(Number);
+  const [year, month, day] = value.split("-").map(Number);
   return new Date(year, month - 1, day);
 }
 
 /** Formats a local date as `yyyy-MM-dd`. */
 export function formatDateOnly(date: Date): string {
   const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 
@@ -45,7 +45,7 @@ export function formatServerDateTimeCsv(value: string): string {
   if (!date) {
     return value;
   }
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
   return `${formatDateOnly(date)} ${hh}:${mm}`;
 }

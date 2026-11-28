@@ -1,10 +1,14 @@
-import { Table, TableColumn, TableRow } from '@kentico/xperience-admin-components';
-import React, { useMemo } from 'react';
+import type {
+  TableColumn,
+  TableRow,
+} from "@kentico/xperience-admin-components";
+import { Table } from "@kentico/xperience-admin-components";
+import React, { useMemo } from "react";
 
-import { formatValue, numberFormat } from './format';
-import { column, stringCell } from './table';
-import { periodCaption, periodTotals } from './timeSeries';
-import { StatsGrouping, StatsPeriod, StatsSeries } from './types';
+import { formatValue, numberFormat } from "./format";
+import { column, stringCell } from "./table";
+import { periodCaption, periodTotals } from "./timeSeries";
+import type { StatsGrouping, StatsPeriod, StatsSeries } from "./types";
 
 export interface TimeSeriesTableProps {
   readonly grouping: StatsGrouping;
@@ -19,12 +23,17 @@ export interface TimeSeriesTableProps {
 }
 
 /** Period × series grid with an optional total column, as a native admin table. */
-export const TimeSeriesTable = ({ grouping, periods, series, showTotal = true }: TimeSeriesTableProps) => {
+export const TimeSeriesTable = ({
+  grouping,
+  periods,
+  series,
+  showTotal = true,
+}: TimeSeriesTableProps) => {
   const columns = useMemo<TableColumn[]>(
     () => [
-      column('period', periodCaption[grouping], 14, 20),
+      column("period", periodCaption[grouping], 14, 20),
       ...series.map((s, index) => column(`s${index}`, s.name, 10, 24)),
-      ...(showTotal ? [column('total', 'Total', 10, 16)] : []),
+      ...(showTotal ? [column("total", "Total", 10, 16)] : []),
     ],
     [grouping, series, showTotal],
   );
@@ -35,11 +44,16 @@ export const TimeSeriesTable = ({ grouping, periods, series, showTotal = true }:
       identifier: period.start,
       disabled: false,
       cells: [
-        stringCell('period', period.label),
+        stringCell("period", period.label),
         ...series.map((s, seriesIndex) =>
-          stringCell(`s${seriesIndex}`, formatValue(s.values[index] ?? 0, s.kind, s.texts?.[index])),
+          stringCell(
+            `s${seriesIndex}`,
+            formatValue(s.values[index] ?? 0, s.kind, s.texts?.[index]),
+          ),
         ),
-        ...(showTotal ? [stringCell('total', numberFormat.format(totals[index]))] : []),
+        ...(showTotal
+          ? [stringCell("total", numberFormat.format(totals[index]))]
+          : []),
       ],
     }));
   }, [periods, series, showTotal]);

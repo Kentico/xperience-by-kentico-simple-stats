@@ -1,7 +1,8 @@
-import { usePageCommandProvider } from '@kentico/xperience-admin-base';
-import { useCallback } from 'react';
+import { usePageCommandProvider } from "@kentico/xperience-admin-base";
+import { useCallback } from "react";
 
-import { CsvData, downloadCsv } from './csv';
+import type { CsvData } from "./csv";
+import { downloadCsv } from "./csv";
 
 /** Mirrors `StatsExportLogRequest`. */
 interface StatsExportLogRequest {
@@ -24,11 +25,13 @@ export function useCsvExport() {
     (exportName: string, fileName: string, csv: CsvData) => {
       downloadCsv(fileName, csv);
 
-      executeCommand<void, StatsExportLogRequest>('LOG_EXPORT', {
+      executeCommand<unknown, StatsExportLogRequest>("LOG_EXPORT", {
         exportName,
         fileName,
         rowCount: csv.rowCount,
-      }).catch((error: unknown) => console.error('The CSV export could not be logged.', error));
+      }).catch((error: unknown) => {
+        console.error("The CSV export could not be logged.", error);
+      });
     },
     [executeCommand],
   );

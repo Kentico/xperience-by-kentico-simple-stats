@@ -113,7 +113,7 @@ public class PublishingCalendarServiceTests
         await service.GetReport(all, refresh: false, CancellationToken.None);
 
         var settings = cache.Settings.Single();
-        Assert.That(settings.GetCacheDependency, Is.Null);
+        Assert.That(settings.GetCacheDependency is null, Is.True);
         Assert.That(settings.CacheMinutes, Is.EqualTo(StatsCache.CacheMinutes));
         Assert.That(settings.CacheItemName, Does.Contain("publishing-calendar"));
     }

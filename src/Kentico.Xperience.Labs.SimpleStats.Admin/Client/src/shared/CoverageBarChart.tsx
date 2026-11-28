@@ -1,12 +1,18 @@
-import * as am5 from '@amcharts/amcharts5';
-import * as am5xy from '@amcharts/amcharts5/xy';
-import { Colors } from '@kentico/xperience-admin-components';
-import React, { useId, useLayoutEffect, useMemo } from 'react';
+import * as am5 from "@amcharts/amcharts5";
+import * as am5xy from "@amcharts/amcharts5/xy";
+import { Colors } from "@kentico/xperience-admin-components";
+import React, { useId, useLayoutEffect, useMemo } from "react";
 
-import { chartLogoSpace, createChartRoot, getChartTokens, getSeriesPalette, resolveToken } from './chartTheme';
-import { formatShare, numberFormat } from './format';
-import { StatsCoverageItem } from './types';
-import { useStableValue } from './useStableValue';
+import {
+  chartLogoSpace,
+  createChartRoot,
+  getChartTokens,
+  getSeriesPalette,
+  resolveToken,
+} from "./chartTheme";
+import { formatShare, numberFormat } from "./format";
+import type { StatsCoverageItem } from "./types";
+import { useStableValue } from "./useStableValue";
 
 export interface CoverageCaptions {
   /** Caption of the covered part, for example "With variant". */
@@ -23,8 +29,13 @@ export interface CoverageCaptions {
 }
 
 /** Covered rows without the flagged ones (when `captions.flagged` is set), else all covered rows. */
-export function coveredNotFlagged(item: StatsCoverageItem, captions: CoverageCaptions): number {
-  return captions.flagged ? Math.max(item.covered - (item.flagged ?? 0), 0) : item.covered;
+export function coveredNotFlagged(
+  item: StatsCoverageItem,
+  captions: CoverageCaptions,
+): number {
+  return captions.flagged
+    ? Math.max(item.covered - (item.flagged ?? 0), 0)
+    : item.covered;
 }
 
 export interface CoverageBarChartProps {
@@ -52,7 +63,7 @@ const defaultLabelWidth = 160;
 
 /** amCharts reads `[...]` as text formatting; double the brackets so data shows as typed. */
 function escapeChartText(text: string): string {
-  return text.replace(/\[/g, '[[').replace(/\]/g, ']]');
+  return text.replace(/\[/g, "[[").replace(/\]/g, "]]");
 }
 
 /**
@@ -67,7 +78,7 @@ export const CoverageBarChart = React.memo(function CoverageBarChart({
   ariaLabel,
   labelWidth = defaultLabelWidth,
 }: CoverageBarChartProps) {
-  const chartId = `stats-chart-${useId().replace(/:/g, '')}`;
+  const chartId = `stats-chart-${useId().replace(/:/g, "")}`;
 
   const rows = useMemo<ChartRow[]>(
     () =>
@@ -86,10 +97,16 @@ export const CoverageBarChart = React.memo(function CoverageBarChart({
           tooltip: [
             `[bold]${escapeChartText(item.label)}[/]`,
             coveredLine,
-            ...(captions.flagged ? [`${captions.flagged}: ${numberFormat.format(flagged)}`] : []),
+            ...(captions.flagged
+              ? [`${captions.flagged}: ${numberFormat.format(flagged)}`]
+              : []),
             `${captions.missing}: ${numberFormat.format(item.missing)}`,
-            ...(captions.flagged ? [`Total: ${numberFormat.format(item.total)} ${captions.totalNoun}`] : []),
-          ].join('\n'),
+            ...(captions.flagged
+              ? [
+                  `Total: ${numberFormat.format(item.total)} ${captions.totalNoun}`,
+                ]
+              : []),
+          ].join("\n"),
         };
       }),
     [items, captions],
@@ -97,39 +114,50 @@ export const CoverageBarChart = React.memo(function CoverageBarChart({
   // Rebuild the chart only when the rows change by content, not on every new prop identity.
   const data = useStableValue(rows);
 
-  const height = Math.max(minHeight, data.length * rowHeight + chartPadding) + chartLogoSpace;
+  const height =
+    Math.max(minHeight, data.length * rowHeight + chartPadding) +
+    chartLogoSpace;
 
   useLayoutEffect(() => {
     const root = createChartRoot(chartId);
-    root.numberFormatter.set('numberFormat', '#,###');
+    root.numberFormatter.set("numberFormat", "#,###");
 
     const tokens = getChartTokens(root.dom);
     const coveredColor = getSeriesPalette(root.dom)[0];
     const missingColor = resolveToken(Colors.BackgroundDisabled, root.dom);
-    const flaggedColor = resolveToken(Colors.AlertBackgroundHighEmphasis, root.dom);
+    const flaggedColor = resolveToken(
+      Colors.AlertBackgroundHighEmphasis,
+      root.dom,
+    );
 
     const chart = root.container.children.push(
       am5xy.XYChart.new(root, {
         panX: false,
         panY: false,
-        wheelX: 'none',
-        wheelY: 'none',
+        wheelX: "none",
+        wheelY: "none",
         layout: root.verticalLayout,
         paddingLeft: 0,
         // Room for the centered "100%" label at the end of the x axis.
         paddingRight: 24,
       }),
     );
-    chart.zoomOutButton.set('forceHidden', true);
+    chart.zoomOutButton.set("forceHidden", true);
 
     const createTooltip = () => {
       const tooltip = am5.Tooltip.new(root, {
         getFillFromSprite: false,
         autoTextColor: false,
-        pointerOrientation: 'horizontal',
+        pointerOrientation: "horizontal",
       });
-      tooltip.get('background')?.setAll({ fill: tokens.tooltip, stroke: tokens.tooltip });
-      tooltip.label.setAll({ fill: tokens.tooltipText, maxWidth: 480, oversizedBehavior: 'wrap' });
+      tooltip
+        .get("background")
+        ?.setAll({ fill: tokens.tooltip, stroke: tokens.tooltip });
+      tooltip.label.setAll({
+        fill: tokens.tooltipText,
+        maxWidth: 480,
+        oversizedBehavior: "wrap",
+      });
       return tooltip;
     };
 
@@ -140,21 +168,24 @@ export const CoverageBarChart = React.memo(function CoverageBarChart({
       cellStartLocation: 0.2,
       cellEndLocation: 0.8,
     });
-    yRenderer.grid.template.set('visible', false);
+    yRenderer.grid.template.set("visible", false);
     yRenderer.labels.template.setAll({
       fill: tokens.text,
       fontSize: 13,
-      oversizedBehavior: 'truncate',
-      ellipsis: '…',
+      oversizedBehavior: "truncate",
+      ellipsis: "…",
       maxWidth: labelWidth,
     });
-    yRenderer.labels.template.adapters.add('text', (text, target) => {
+    yRenderer.labels.template.adapters.add("text", (text, target) => {
       const row = target.dataItem?.dataContext as ChartRow | undefined;
       return row ? escapeChartText(row.label) : text;
     });
 
     const yAxis = chart.yAxes.push(
-      am5xy.CategoryAxis.new(root, { categoryField: 'key', renderer: yRenderer }),
+      am5xy.CategoryAxis.new(root, {
+        categoryField: "key",
+        renderer: yRenderer,
+      }),
     );
     yAxis.data.setAll(data);
 
@@ -173,22 +204,26 @@ export const CoverageBarChart = React.memo(function CoverageBarChart({
       }),
     );
 
-    const createSeries = (field: 'covered' | 'flagged' | 'missing', name: string, fill?: am5.Color) => {
+    const createSeries = (
+      field: "covered" | "flagged" | "missing",
+      name: string,
+      fill?: am5.Color,
+    ) => {
       const series = chart.series.push(
         am5xy.ColumnSeries.new(root, {
           name,
           xAxis,
           yAxis,
           stacked: true,
-          categoryYField: 'key',
+          categoryYField: "key",
           valueXField: field,
-          valueXShow: 'valueXTotalPercent',
+          valueXShow: "valueXTotalPercent",
           tooltip: createTooltip(),
           ...(fill ? { fill, stroke: fill } : {}),
         }),
       );
       series.columns.template.setAll({
-        tooltipText: '{tooltip}',
+        tooltipText: "{tooltip}",
         height: am5.percent(100),
         strokeOpacity: 0,
       });
@@ -197,11 +232,19 @@ export const CoverageBarChart = React.memo(function CoverageBarChart({
       return series;
     };
 
-    const covered = createSeries('covered', captions.covered, coveredColor);
+    const covered = createSeries("covered", captions.covered, coveredColor);
     if (captions.flagged) {
-      createSeries('flagged', captions.flagged, flaggedColor ? am5.color(flaggedColor) : undefined);
+      createSeries(
+        "flagged",
+        captions.flagged,
+        flaggedColor ? am5.color(flaggedColor) : undefined,
+      );
     }
-    createSeries('missing', captions.missing, missingColor ? am5.color(missingColor) : undefined);
+    createSeries(
+      "missing",
+      captions.missing,
+      missingColor ? am5.color(missingColor) : undefined,
+    );
 
     // Share label inside the covered part, when there is room.
     covered.bullets.push(() =>
@@ -215,7 +258,7 @@ export const CoverageBarChart = React.memo(function CoverageBarChart({
           centerX: am5.p0,
           dx: 6,
           populateText: true,
-          oversizedBehavior: 'hide',
+          oversizedBehavior: "hide",
         }),
       }),
     );
@@ -235,7 +278,14 @@ export const CoverageBarChart = React.memo(function CoverageBarChart({
     return () => {
       root.dispose();
     };
-  }, [chartId, data, captions.covered, captions.flagged, captions.missing, labelWidth]);
+  }, [
+    chartId,
+    data,
+    captions.covered,
+    captions.flagged,
+    captions.missing,
+    labelWidth,
+  ]);
 
   return (
     <div

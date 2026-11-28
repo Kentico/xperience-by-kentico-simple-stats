@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.consent>
+  <ConsentContent>
+    <ConsentContent xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+      <ConsentLanguageVersions>
+        <ConsentLanguageVersion>
+          <FullText>
+            <![CDATA[<p>This is a sample consent declaration used for demonstration purposes only. We strongly recommend forming a consent declaration suited for your website and consulting it with a lawyer.</p>]]>
+          </FullText>
+          <LanguageName>en</LanguageName>
+          <ShortText>
+            <![CDATA[<p>I hereby accept that these provided information can be used for marketing purposes and targeted website content.</p>]]>
+          </ShortText>
+        </ConsentLanguageVersion>
+        <ConsentLanguageVersion>
+          <FullText>
+            <![CDATA[<p>Esta es una declaración de consentimiento de muestra que se usa sólo para fines de demostración. Recomendamos encarecidamente formar una declaración de consentimiento adecuada para su sitio web y consultarla con un abogado.</p>]]>
+          </FullText>
+          <LanguageName>es</LanguageName>
+          <ShortText>
+            <![CDATA[<p>Por lo presente acepto que esta información proporcionada puede ser utilizada con fines de marketing y contenido de sitios web dirigidos.</p>]]>
+          </ShortText>
+        </ConsentLanguageVersion>
+      </ConsentLanguageVersions>
+    </ConsentContent>
+  </ConsentContent>
+  <ConsentDisplayName>Dancing Goat - Coffee sample list form</ConsentDisplayName>
+  <ConsentGuid>7488e2f8-2a24-4c39-91ad-d37159f85e2d</ConsentGuid>
+  <ConsentHash>
+    <![CDATA[424262e8f45a0dde9ea74e326920038432bd22970d3f6e9efce86ccce4b4a9c4]]>
+  </ConsentHash>
+  <ConsentName>DancingGoatCoffeeSampleListForm</ConsentName>
+</cms.consent>

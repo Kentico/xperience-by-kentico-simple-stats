@@ -14,7 +14,7 @@ Slice 1 done; committed in `1767381` (2026-10-07). On `main`.
 | Unit tests `PageFreshness*Tests.cs` | done |
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Page freshness" | done |
-| Seed data | uses `.agent-resources/report-05-content-inventory/seed-content-age.sql` |
+| Seed data | uses `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-03-content-age.sql` |
 
 ## Open checks
 

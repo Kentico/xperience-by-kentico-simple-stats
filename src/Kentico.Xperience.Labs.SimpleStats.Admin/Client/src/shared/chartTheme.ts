@@ -1,6 +1,6 @@
-import * as am5 from '@amcharts/amcharts5';
-import am5ThemesAnimated from '@amcharts/amcharts5/themes/Animated';
-import { Colors } from '@kentico/xperience-admin-components';
+import * as am5 from "@amcharts/amcharts5";
+import am5ThemesAnimated from "@amcharts/amcharts5/themes/Animated";
+import { Colors } from "@kentico/xperience-admin-components";
 
 /**
  * Same font rule as the admin design system chart theme
@@ -8,8 +8,8 @@ import { Colors } from '@kentico/xperience-admin-components';
  */
 export function getXbkTheme(root: am5.Root): am5.Theme {
   const theme = am5.Theme.new(root);
-  theme.rule('Label').setAll({
-    fontFamily: 'GT Walsheim, sans-serif',
+  theme.rule("Label").setAll({
+    fontFamily: "GT Walsheim, sans-serif",
   });
   return theme;
 }
@@ -20,13 +20,16 @@ export function getXbkTheme(root: am5.Root): am5.Theme {
  * The admin defines the tokens on its theme wrapper (light or dark theme class), not on `<html>`,
  * so pass an element inside the admin, for example the chart's `root.dom`.
  */
-export function resolveToken(token: Colors, element: Element): string | undefined {
+export function resolveToken(
+  token: Colors,
+  element: Element,
+): string | undefined {
   const name = /var\((--[^)]+)\)/.exec(token)?.[1];
   if (!name) {
     return undefined;
   }
   const value = getComputedStyle(element).getPropertyValue(name).trim();
-  return value.startsWith('#') || value.startsWith('rgb') ? value : undefined;
+  return value.startsWith("#") || value.startsWith("rgb") ? value : undefined;
 }
 
 /**
@@ -70,12 +73,12 @@ export function getChartTokens(element: Element): ChartTokens {
 
   // Fallbacks match tokens.css values in case a token is missing at runtime.
   return {
-    text: read(Colors.TextDefaultOnLight, '#151515'),
-    textLow: read(Colors.TextLowEmphasis, '#525252'),
-    grid: read(Colors.DividerDefault, '#dfdfdf'),
-    tooltip: read(Colors.TooltipBackground, '#151515'),
-    tooltipText: read(Colors.TextDefaultOnDark, '#ffffff'),
-    surface: read(Colors.PaperBackground, '#ffffff'),
+    text: read(Colors.TextDefaultOnLight, "#151515"),
+    textLow: read(Colors.TextLowEmphasis, "#525252"),
+    grid: read(Colors.DividerDefault, "#dfdfdf"),
+    tooltip: read(Colors.TooltipBackground, "#151515"),
+    tooltipText: read(Colors.TextDefaultOnDark, "#ffffff"),
+    surface: read(Colors.PaperBackground, "#ffffff"),
   };
 }
 
@@ -94,7 +97,7 @@ export const chartLogoSpace = 28;
 export function createChartRoot(elementId: string): am5.Root {
   const root = am5.Root.new(elementId);
   root.setThemes([am5ThemesAnimated.new(root), getXbkTheme(root)]);
-  root.container.set('paddingBottom', chartLogoSpace);
+  root.container.set("paddingBottom", chartLogoSpace);
   return root;
 }
 
@@ -102,11 +105,17 @@ export function createChartRoot(elementId: string): am5.Root {
  * Returns the palette color that differs most from `base` (RGB distance), for a second series that must
  * stand out from the first (for example a line over columns). Falls back to `base`.
  */
-export function getContrastingColor(palette: readonly am5.Color[], base: am5.Color | undefined): am5.Color | undefined {
+export function getContrastingColor(
+  palette: readonly am5.Color[],
+  base: am5.Color | undefined,
+): am5.Color | undefined {
   if (!base) {
     return palette[1] ?? palette[0];
   }
   const distance = (a: am5.Color, b: am5.Color) =>
     (a.r - b.r) ** 2 + (a.g - b.g) ** 2 + (a.b - b.b) ** 2;
-  return palette.reduce<am5.Color>((best, c) => (distance(c, base) > distance(best, base) ? c : best), base);
+  return palette.reduce<am5.Color>(
+    (best, c) => (distance(c, base) > distance(best, base) ? c : best),
+    base,
+  );
 }

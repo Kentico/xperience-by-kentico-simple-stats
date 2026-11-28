@@ -14,7 +14,7 @@ Slice 1 done; committed in `604635b` (2026-09-30). On `main`.
 | Unit tests `Members*Tests.cs` | done |
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Member registrations" | done |
-| Seed `seed-members.sql`, `seed-member-roles.sql` | done (local dev DB only) |
+| Seed `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-06-members.sql`, `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-07-member-roles.sql` | done (local dev DB only) |
 
 ## Open checks
 

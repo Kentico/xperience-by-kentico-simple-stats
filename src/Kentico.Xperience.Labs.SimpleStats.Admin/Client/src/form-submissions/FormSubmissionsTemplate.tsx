@@ -1,19 +1,19 @@
-import { InfoCard } from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
+import { InfoCard } from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
 
-import { toAdminHref } from '../shared/adminLinks';
-import { toRankedCsv, toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { rangeLength } from '../shared/dates';
-import { formatComparison, numberFormat } from '../shared/format';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { RankedTable } from '../shared/RankedTable';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toStatsSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
-import {
+import { toAdminHref } from "../shared/adminLinks";
+import { toRankedCsv, toTimeSeriesCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { rangeLength } from "../shared/dates";
+import { formatComparison, numberFormat } from "../shared/format";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { RankedTable } from "../shared/RankedTable";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toStatsSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsComparison,
   StatsFilter,
   StatsRankedCaptions,
@@ -21,10 +21,10 @@ import {
   StatsRankedResult,
   StatsSeries,
   StatsTimeSeriesResult,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import "../shared/stats.css";
 
 /** Mirrors `FormSubmissionsResult`. */
 interface FormSubmissionsResult {
@@ -49,17 +49,19 @@ interface FormSubmissionsTemplateProps {
   readonly pagePath: string | null;
 }
 
-const averageFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+const averageFormat = new Intl.NumberFormat(undefined, {
+  maximumFractionDigits: 1,
+});
 
-const personalDataErasureDocsUrl = 'https://docs.kentico.com/x/04B1CQ';
+const personalDataErasureDocsUrl = "https://docs.kentico.com/x/04B1CQ";
 
 const captions: StatsRankedCaptions = {
-  label: 'Form',
-  value: 'Submissions',
+  label: "Form",
+  value: "Submissions",
 };
 
 const sourceHint =
-  'Counts come from the form data tables, so they include every stored submission, not only submissions logged as contact activities.';
+  "Counts come from the form data tables, so they include every stored submission, not only submissions logged as contact activities.";
 
 function toFilter(report: FormSubmissionsResult): StatsFilter {
   // Form data has no channel; the filter type is shared with channel reports.
@@ -71,11 +73,19 @@ function toFilter(report: FormSubmissionsResult): StatsFilter {
   };
 }
 
-export const FormSubmissionsTemplate = (props: FormSubmissionsTemplateProps) => {
+export const FormSubmissionsTemplate = (
+  props: FormSubmissionsTemplateProps,
+) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } =
-    useStatsCommand<FormSubmissionsResult>(props.report);
-  const [filter, setFilter] = useState<StatsFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<FormSubmissionsResult>(props.report);
+  const [filter, setFilter] = useState<StatsFilter>(() =>
+    toFilter(props.report),
+  );
 
   const handleFilterChange = (next: StatsFilter) => {
     setFilter(next);
@@ -93,7 +103,10 @@ export const FormSubmissionsTemplate = (props: FormSubmissionsTemplateProps) => 
   const comparison = report.totalComparison;
   const unusedForms = forms.items.filter((item) => item.value === 0);
 
-  const series = useMemo<StatsSeries[]>(() => toStatsSeries(trend.series), [trend.series]);
+  const series = useMemo<StatsSeries[]>(
+    () => toStatsSeries(trend.series),
+    [trend.series],
+  );
 
   const { pagePath } = props;
   const getAdminHref = useCallback(
@@ -103,7 +116,7 @@ export const FormSubmissionsTemplate = (props: FormSubmissionsTemplateProps) => 
 
   const exportTrendCsv = () => {
     saveCsv(
-      'form-submissions',
+      "form-submissions",
       `form-submissions_${trend.from}_${trend.to}_${trend.grouping.toLowerCase()}.csv`,
       toTimeSeriesCsv(trend.periods, series),
     );
@@ -111,13 +124,14 @@ export const FormSubmissionsTemplate = (props: FormSubmissionsTemplateProps) => 
 
   const exportFormsCsv = () => {
     saveCsv(
-      'form-submissions-by-form',
+      "form-submissions-by-form",
       `form-submissions-by-form_${forms.from}_${forms.to}.csv`,
       toRankedCsv(forms.items, captions, getAdminHref),
     );
   };
 
-  const emptyMessage = 'No forms were submitted in the selected range. Try a longer range.';
+  const emptyMessage =
+    "No forms were submitted in the selected range. Try a longer range.";
 
   return (
     <div className="SimpleStats-root">
@@ -136,7 +150,7 @@ export const FormSubmissionsTemplate = (props: FormSubmissionsTemplateProps) => 
           caption="Submissions"
           tooltip={`All form submissions in the selected range (${rangeText}). Compared with the previous period of the same length, ${comparison.previousFrom} – ${comparison.previousTo}: ${numberFormat.format(comparison.previous)} submissions. ${sourceHint}`}
           text={numberFormat.format(report.total)}
-          details={formatComparison(comparison, 'submissions')}
+          details={formatComparison(comparison, "submissions")}
         />
         <InfoCard
           caption="Average per day"
@@ -148,7 +162,11 @@ export const FormSubmissionsTemplate = (props: FormSubmissionsTemplateProps) => 
           caption="Forms with no submissions"
           tooltip="Forms without any submission in the selected range. They are listed last in Forms by submissions."
           text={numberFormat.format(unusedForms.length)}
-          details={unusedForms.length === 1 ? unusedForms[0].label : 'In the selected range'}
+          details={
+            unusedForms.length === 1
+              ? unusedForms[0].label
+              : "In the selected range"
+          }
         />
       </div>
 
@@ -168,7 +186,11 @@ export const FormSubmissionsTemplate = (props: FormSubmissionsTemplateProps) => 
           />
         )}
         renderTable={() => (
-          <TimeSeriesTable grouping={trend.grouping} periods={trend.periods} series={series} />
+          <TimeSeriesTable
+            grouping={trend.grouping}
+            periods={trend.periods}
+            series={series}
+          />
         )}
       />
 
@@ -189,20 +211,28 @@ export const FormSubmissionsTemplate = (props: FormSubmissionsTemplateProps) => 
           />
         )}
         renderTable={() => (
-          <RankedTable items={forms.items} captions={captions} getAdminHref={getAdminHref} />
+          <RankedTable
+            items={forms.items}
+            captions={captions}
+            getAdminHref={getAdminHref}
+          />
         )}
       />
 
       <DataRetentionNote
         message={
           <>
-            Deleting a contact (manually or by inactive contact cleanup) deletes their activities
-            but not their form submissions. Submissions are removed only when editors delete them
-            or through personal data erasure. A drop in older periods can mean submissions were
-            deleted, not that fewer forms were submitted.
+            Deleting a contact (manually or by inactive contact cleanup) deletes
+            their activities but not their form submissions. Submissions are
+            removed only when editors delete them or through personal data
+            erasure. A drop in older periods can mean submissions were deleted,
+            not that fewer forms were submitted.
           </>
         }
-        link={{ href: personalDataErasureDocsUrl, label: 'Learn about personal data erasure' }}
+        link={{
+          href: personalDataErasureDocsUrl,
+          label: "Learn about personal data erasure",
+        }}
       />
     </div>
   );

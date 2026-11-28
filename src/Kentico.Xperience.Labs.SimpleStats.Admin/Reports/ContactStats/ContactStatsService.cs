@@ -129,6 +129,10 @@ internal sealed class ContactStatsService(
         bool hasAnyUtmData = snapshot.Data.Totals.CampaignSessions > 0
             || await StatsUtm.HasAnyUtmData(cache, cacheInvalidator, utmDataRepository, refresh, cancellationToken);
 
+        var formWorkspaces = data.Forms
+            .Where(row => row.ItemId is not null)
+            .GroupBy(row => row.ItemId!.Value)
+            .ToDictionary(group => group.Key, group => group.First().WorkspaceId);
         var result = ContactStatsReportBuilder.Build(
             contactId,
             query,
@@ -137,7 +141,7 @@ internal sealed class ContactStatsService(
             displayNames,
             hasAnyUtmData,
             today,
-            formId => FormSubmissionsService.GetSubmissionsPath(adminLinks, formId),
+            formId => FormSubmissionsService.GetSubmissionsPath(adminLinks, formId, formWorkspaces.GetValueOrDefault(formId)),
             (emailId, channelId, language) => EmailSummaryService.GetStatisticsPath(adminLinks, emailId, channelId, language));
 
         var contactParameters = new PageParameterValues { { typeof(ContactEditSection), contactId } };

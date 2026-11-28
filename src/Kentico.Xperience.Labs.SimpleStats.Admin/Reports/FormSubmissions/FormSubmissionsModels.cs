@@ -37,7 +37,8 @@ public sealed record FormSubmissionsResult(
 /// <param name="CodeName">Form code name. Used as series and item key.</param>
 /// <param name="DisplayName">Form display name.</param>
 /// <param name="TableName">Form data table name from the form's class. <c>null</c> when the class is missing.</param>
-public sealed record FormDefinition(int FormId, string CodeName, string DisplayName, string? TableName);
+/// <param name="WorkspaceId">Workspace of the form (the Forms application's URLs include it).</param>
+public sealed record FormDefinition(int FormId, string CodeName, string DisplayName, string? TableName, int? WorkspaceId = null);
 
 /// <summary>
 /// Submissions of one form on one day, as returned by the SQL aggregate.

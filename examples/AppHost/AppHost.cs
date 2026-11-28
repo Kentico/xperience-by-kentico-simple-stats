@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 // Runs everything DancingGoat needs for local development: `aspire run` from the repository root.
 //
 // SQL Server ("Sql:UseExistingServer" in appsettings.json, AppHost user secrets, or environment):
-//   true  (default) DancingGoat uses its own connection string and salt from user secrets
+//   true  (default) DancingGoat uses its own connection string from user secrets
 //                   (scripts/Initialize-Database.ps1 or the setup-local skill)
 //   false           a persistent SQL Server container; the database is created on first run
 //
@@ -16,7 +16,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var repositoryRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", ".."));
 
-var dancingGoat = builder.AddProject<Projects.DancingGoat>("dancinggoat")
+var dancingGoat = builder.AddDotnetProject("dancinggoat", Path.Combine(repositoryRoot, "examples", "DancingGoat", "DancingGoat.csproj"))
     .WithUrls(context =>
     {
         if (context.Urls.FirstOrDefault(url => url.Endpoint?.EndpointName == "http") is { } site)
@@ -53,8 +53,8 @@ if (!builder.Configuration.GetValue("Sql:UseExistingServer", true))
     // IPv4: Docker publishes on 127.0.0.1, and "localhost" makes SqlClient wait on ::1 first
     var server = ReferenceExpression.Create($"{sql.Resource.PrimaryEndpoint.Property(EndpointProperty.IPV4Host)},{sql.Resource.PrimaryEndpoint.Property(EndpointProperty.Port)}");
 
-    // Creates the database when it is missing (dbmanager generates the salt, kept in DancingGoat
-    // user secrets) and updates it when it is behind the application
+    // Creates the database when it is missing (restoring the committed CI repository) and updates
+    // it when it is behind the application
     var databaseInit = builder.AddExecutable("database-init", "pwsh", repositoryRoot)
         .WithArgs(context =>
         {
@@ -88,8 +88,22 @@ if (!builder.Configuration.GetValue("Sql:UseExistingServer", true))
         .WaitForCompletion(databaseInit);
 }
 
-// Admin client webpack dev server (DancingGoat's Development settings use Proxy mode)
-builder.AddJavaScriptApp("admin-client", Path.Combine(repositoryRoot, "src", "Kentico.Xperience.Labs.SimpleStats.Admin", "Client"), "start")
-    .WithNpm(install: true);
+// Admin client webpack dev server (DancingGoat's Development settings use Proxy mode). Its port is
+// the Proxy entry's in DancingGoat's appsettings.Development.json (webpack.config.js devServer.port matches).
+var adminClientPort = new ConfigurationBuilder()
+    .AddJsonFile(Path.Combine(repositoryRoot, "examples", "DancingGoat", "appsettings.Development.json"))
+    .Build()
+    .GetSection("CMSAdminClientModuleSettings").GetChildren().Single()
+    .GetValue<int>("Port");
+
+var adminClient = builder.AddJavaScriptApp("admin-client", Path.Combine(repositoryRoot, "src", "Kentico.Xperience.Labs.SimpleStats.Admin", "Client"), "start")
+    .WithNpm(install: true)
+    // webpack-dev-server owns the port, so no Aspire proxy
+    .WithHttpEndpoint(port: adminClientPort, isProxied: false)
+    // The dev server serves /entry.js once the bundle is built
+    .WithHttpHealthCheck("/entry.js");
+
+// Admin pages that load the client bundle fail until the dev server serves it
+dancingGoat.WaitFor(adminClient);
 
 builder.Build().Run();

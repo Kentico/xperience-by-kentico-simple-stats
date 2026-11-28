@@ -67,7 +67,8 @@ internal sealed class FormSubmissionsRepository(IInfoProvider<BizFormInfo> formP
                 nameof(BizFormInfo.FormID),
                 nameof(BizFormInfo.FormName),
                 nameof(BizFormInfo.FormDisplayName),
-                nameof(BizFormInfo.FormClassID))
+                nameof(BizFormInfo.FormClassID),
+                nameof(BizFormInfo.FormWorkspaceID))
             .GetEnumerableTypedResultAsync(cancellationToken: cancellationToken);
 
         // Data classes are cached by the provider, so this does not add database queries per form.
@@ -76,7 +77,8 @@ internal sealed class FormSubmissionsRepository(IInfoProvider<BizFormInfo> formP
                 form.FormID,
                 form.FormName,
                 string.IsNullOrWhiteSpace(form.FormDisplayName) ? form.FormName : form.FormDisplayName,
-                DataClassInfoProvider.GetDataClassInfo(form.FormClassID)?.ClassTableName))
+                DataClassInfoProvider.GetDataClassInfo(form.FormClassID)?.ClassTableName,
+                form.FormWorkspaceID))
             .ToList();
     }
 }

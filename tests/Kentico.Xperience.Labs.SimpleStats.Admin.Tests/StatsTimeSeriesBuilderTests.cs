@@ -40,7 +40,7 @@ public class StatsTimeSeriesBuilderTests
         {
             Assert.That(result.Periods, Has.Count.EqualTo(3));
             Assert.That(result.Series, Has.Count.EqualTo(2));
-            Assert.That(result.Series, Has.All.Matches<StatsTimeSeries>(s => s.Values.Count == 3 && s.Values.All(v => v == 0) && s.Total == 0));
+            Assert.That(result.Series, Has.All.Matches<StatsTimeSeries>(s => s!.Values.Count == 3 && s.Values.All(v => v == 0) && s.Total == 0));
             Assert.That(result.Total, Is.Zero);
         });
     }

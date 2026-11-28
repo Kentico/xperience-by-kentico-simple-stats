@@ -1,17 +1,17 @@
-import { ButtonColor, LinkButton } from '@kentico/xperience-admin-components';
-import React, { useCallback, useMemo, useState } from 'react';
+import { ButtonColor, LinkButton } from "@kentico/xperience-admin-components";
+import React, { useCallback, useMemo, useState } from "react";
 
-import { toAdminHref } from '../shared/adminLinks';
-import { ComparisonInfoCard } from '../shared/ComparisonInfoCard';
-import { toAbsoluteUrl, toCsv, toTimeSeriesCsv } from '../shared/csv';
-import { DataRetentionNote } from '../shared/DataRetentionNote';
-import { RankedBarChart } from '../shared/RankedBarChart';
-import { StackedColumnChart } from '../shared/StackedColumnChart';
-import { StatsFilterBar } from '../shared/StatsFilterBar';
-import { StatsTile } from '../shared/StatsTile';
-import { toValueSeries } from '../shared/timeSeries';
-import { TimeSeriesTable } from '../shared/TimeSeriesTable';
-import {
+import { toAdminHref } from "../shared/adminLinks";
+import { ComparisonInfoCard } from "../shared/ComparisonInfoCard";
+import { toAbsoluteUrl, toCsv, toTimeSeriesCsv } from "../shared/csv";
+import { DataRetentionNote } from "../shared/DataRetentionNote";
+import { RankedBarChart } from "../shared/RankedBarChart";
+import { StackedColumnChart } from "../shared/StackedColumnChart";
+import { StatsFilterBar } from "../shared/StatsFilterBar";
+import { StatsTile } from "../shared/StatsTile";
+import { toValueSeries } from "../shared/timeSeries";
+import { TimeSeriesTable } from "../shared/TimeSeriesTable";
+import type {
   StatsChannelOption,
   StatsFilter,
   StatsGrouping,
@@ -20,12 +20,18 @@ import {
   StatsRankedItem,
   StatsValueComparison,
   StatsValueSeries,
-} from '../shared/types';
-import { useCsvExport } from '../shared/useCsvExport';
-import { useStatsCommand } from '../shared/useStatsCommand';
-import { AutomatedEmailTable, EmailTable, formatPurpose, formatSendTime } from './EmailTables';
-import { EmailSummaryPerformers, PerformersTile } from './PerformersTile';
-import '../shared/stats.css';
+} from "../shared/types";
+import { useCsvExport } from "../shared/useCsvExport";
+import { useStatsCommand } from "../shared/useStatsCommand";
+import {
+  AutomatedEmailTable,
+  EmailTable,
+  formatPurpose,
+  formatSendTime,
+} from "./EmailTables";
+import type { EmailSummaryPerformers } from "./PerformersTile";
+import { PerformersTile } from "./PerformersTile";
+import "../shared/stats.css";
 
 /** Mirrors `EmailStatisticsValues`: lifetime numbers of an email. Bounces and spam are `null` when not tracked. */
 export interface EmailStatisticsValues {
@@ -121,29 +127,48 @@ interface EmailSummaryTemplateProps {
   readonly pagePath: string | null;
 }
 
-const emailStatisticsDocsUrl = 'https://docs.kentico.com/documentation/business-users/digital-marketing/emails/track-email-statistics';
+const emailStatisticsDocsUrl =
+  "https://docs.kentico.com/documentation/business-users/digital-marketing/emails/track-email-statistics";
 
 const scopeHint =
-  'Regular emails with a send date in the selected range (sent or sending). Numbers are lifetime totals of these emails, the same as their Statistics tab, so opens and clicks after the range still count.';
+  "Regular emails with a send date in the selected range (sent or sending). Numbers are lifetime totals of these emails, the same as their Statistics tab, so opens and clicks after the range still count.";
 
 const rateHint =
-  'Rates follow the Statistics tab: open and click rate = unique opens or clicks divided by delivered. The email list divides by sent, so it can show a slightly lower rate. A click counts as an open, so rates can be over 100% when recipients open or click without a recorded send.';
+  "Rates follow the Statistics tab: open and click rate = unique opens or clicks divided by delivered. The email list divides by sent, so it can show a slightly lower rate. A click counts as an open, so rates can be over 100% when recipients open or click without a recorded send.";
 
-const sumHint = 'Range rates are sums divided by sums (for example all unique opens divided by all delivered), not averages of the email rates.';
+const sumHint =
+  "Range rates are sums divided by sums (for example all unique opens divided by all delivered), not averages of the email rates.";
 
 const activityHint =
-  'Email activity of all emails (regular and automated) by when recipients acted, not by send date. Sent = emails sent. Unique opens, clicks and unsubscribes = recipients with at least one in the period (a click counts as an open); a recipient who acts in two periods counts in both.';
+  "Email activity of all emails (regular and automated) by when recipients acted, not by send date. Sent = emails sent. Unique opens, clicks and unsubscribes = recipients with at least one in the period (a click counts as an open); a recipient who acts in two periods counts in both.";
 
-const emailCaptions: StatsRankedCaptions = { label: 'Email', secondaryLabel: 'Send date', value: 'Open rate', valueKind: 'Ratio' };
+const emailCaptions: StatsRankedCaptions = {
+  label: "Email",
+  secondaryLabel: "Send date",
+  value: "Open rate",
+  valueKind: "Ratio",
+};
 
 function toFilter(report: EmailSummaryResult): StatsFilter {
-  return { from: report.from, to: report.to, grouping: report.grouping, channelId: report.channelId };
+  return {
+    from: report.from,
+    to: report.to,
+    grouping: report.grouping,
+    channelId: report.channelId,
+  };
 }
 
 export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
   const saveCsv = useCsvExport();
-  const { data: report, isLoading, hasError, load } = useStatsCommand<EmailSummaryResult>(props.report);
-  const [filter, setFilter] = useState<StatsFilter>(() => toFilter(props.report));
+  const {
+    data: report,
+    isLoading,
+    hasError,
+    load,
+  } = useStatsCommand<EmailSummaryResult>(props.report);
+  const [filter, setFilter] = useState<StatsFilter>(() =>
+    toFilter(props.report),
+  );
 
   const handleFilterChange = (next: StatsFilter) => {
     setFilter(next);
@@ -159,11 +184,14 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
   const appHref = toAdminHref(report.emailsAppPath, pagePath);
   const rangeText = `${report.from} – ${report.to}`;
   const period = report.grouping.toLowerCase();
-  const channelSuffix = report.channelId === null ? '' : `_channel-${report.channelId}`;
+  const channelSuffix =
+    report.channelId === null ? "" : `_channel-${report.channelId}`;
   const fileSuffix = `${channelSuffix}_${report.from}_${report.to}`;
   const showHardBounces = emails.some((e) => e.statistics.hardBounces !== null);
-  const showHardBouncesKpi = totals.hardBounces.current !== null || totals.hardBounces.previous !== null;
-  const showSpamKpi = totals.spamReports.current !== null || totals.spamReports.previous !== null;
+  const showHardBouncesKpi =
+    totals.hardBounces.current !== null || totals.hardBounces.previous !== null;
+  const showSpamKpi =
+    totals.spamReports.current !== null || totals.spamReports.previous !== null;
 
   const activitySeries = useMemo(
     () => [
@@ -176,8 +204,14 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
   );
   const hasActivity = activitySeries.some((s) => s.values.some((v) => v > 0));
 
-  const getHref = useCallback((path: string | null) => toAdminHref(path, pagePath), [pagePath]);
-  const getItemHref = useCallback((item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath), [pagePath]);
+  const getHref = useCallback(
+    (path: string | null) => toAdminHref(path, pagePath),
+    [pagePath],
+  );
+  const getItemHref = useCallback(
+    (item: StatsRankedItem) => toAdminHref(item.adminPath, pagePath),
+    [pagePath],
+  );
 
   // The bar chart reuses the shared ranked chart: open rate per email, newest first.
   const emailItems = useMemo<StatsRankedItem[]>(
@@ -196,14 +230,15 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
     [emails],
   );
 
-  const noTables = 'Email tables were not found in this project, so there are no emails to show.';
+  const noTables =
+    "Email tables were not found in this project, so there are no emails to show.";
   const noEmails = report.available
-    ? 'No regular email was sent in the selected range. Try a longer range.'
+    ? "No regular email was sent in the selected range. Try a longer range."
     : noTables;
 
   const exportActivityCsv = () => {
     saveCsv(
-      'email-summary-activity',
+      "email-summary-activity",
       `email-summary-activity${fileSuffix}_${period}.csv`,
       toTimeSeriesCsv(periods, activitySeries, { includeTotal: false }),
     );
@@ -211,26 +246,26 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
 
   const exportEmailsCsv = () => {
     saveCsv(
-      'email-summary-emails',
+      "email-summary-emails",
       `email-summary-emails${fileSuffix}.csv`,
       toCsv(
         [
-          'Email',
-          'Send date',
-          'Recipient list',
-          'Sent',
-          'Delivered',
-          'Unique opens',
-          'Unique clicks',
-          'Delivery rate (%)',
-          'Open rate (%)',
-          'Click rate (%)',
-          'Soft bounces',
-          'Hard bounces',
-          'Unsubscribes',
-          'Unsubscribe rate (%)',
-          'Spam reports',
-          'URL',
+          "Email",
+          "Send date",
+          "Recipient list",
+          "Sent",
+          "Delivered",
+          "Unique opens",
+          "Unique clicks",
+          "Delivery rate (%)",
+          "Open rate (%)",
+          "Click rate (%)",
+          "Soft bounces",
+          "Hard bounces",
+          "Unsubscribes",
+          "Unsubscribe rate (%)",
+          "Spam reports",
+          "URL",
         ],
         emails.map((email) => [
           email.name,
@@ -254,16 +289,28 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
     );
   };
 
-  const exportPerformersCsv = (rankBy: string, performers: EmailSummaryPerformers, captions: StatsRankedCaptions) => {
+  const exportPerformersCsv = (
+    rankBy: string,
+    performers: EmailSummaryPerformers,
+    captions: StatsRankedCaptions,
+  ) => {
     const rows = [
-      ...performers.top.items.map((item) => ['Top', item] as const),
-      ...performers.bottom.items.map((item) => ['Bottom', item] as const),
+      ...performers.top.items.map((item) => ["Top", item] as const),
+      ...performers.bottom.items.map((item) => ["Bottom", item] as const),
     ];
     saveCsv(
-      'email-summary-performers',
+      "email-summary-performers",
       `email-summary-performers${fileSuffix}_${rankBy}-rate.csv`,
       toCsv(
-        ['List', 'Rank', 'Email', 'Send date', `${captions.value} (%)`, 'Delivered', 'URL'],
+        [
+          "List",
+          "Rank",
+          "Email",
+          "Send date",
+          `${captions.value} (%)`,
+          "Delivered",
+          "URL",
+        ],
         rows.map(([list, item]) => [
           list,
           item.rank,
@@ -279,10 +326,21 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
 
   const exportAutomatedCsv = () => {
     saveCsv(
-      'email-summary-automated',
+      "email-summary-automated",
       `email-summary-automated${fileSuffix}.csv`,
       toCsv(
-        ['Email', 'Purpose', 'Sent in range', 'Sent (lifetime)', 'Delivered', 'Unique opens', 'Unique clicks', 'Open rate (%)', 'Click rate (%)', 'URL'],
+        [
+          "Email",
+          "Purpose",
+          "Sent in range",
+          "Sent (lifetime)",
+          "Delivered",
+          "Unique opens",
+          "Unique clicks",
+          "Open rate (%)",
+          "Click rate (%)",
+          "URL",
+        ],
         automated.map((email) => [
           email.name,
           formatPurpose(email.purpose),
@@ -311,7 +369,12 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
         updatedAt={report.updatedAt}
         actions={
           appHref && (
-            <LinkButton label="Open emails" color={ButtonColor.Tertiary} href={appHref} title="Open the email list of the email channel" />
+            <LinkButton
+              label="Open emails"
+              color={ButtonColor.Tertiary}
+              href={appHref}
+              title="Open the email list of the email channel"
+            />
           )
         }
       />
@@ -380,12 +443,28 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
         isLoading={isLoading}
         hasError={hasError}
         isEmpty={!hasActivity}
-        emptyMessage={report.available ? 'No email activity in the selected range.' : noTables}
+        emptyMessage={
+          report.available
+            ? "No email activity in the selected range."
+            : noTables
+        }
         onExportCsv={exportActivityCsv}
         renderChart={() => (
-          <StackedColumnChart periods={periods} series={activitySeries} stacked={false} ariaLabel={`Email activity, ${rangeText}`} />
+          <StackedColumnChart
+            periods={periods}
+            series={activitySeries}
+            stacked={false}
+            ariaLabel={`Email activity, ${rangeText}`}
+          />
         )}
-        renderTable={() => <TimeSeriesTable grouping={report.grouping} periods={periods} series={activitySeries} showTotal={false} />}
+        renderTable={() => (
+          <TimeSeriesTable
+            grouping={report.grouping}
+            periods={periods}
+            series={activitySeries}
+            showTotal={false}
+          />
+        )}
       />
 
       <StatsTile
@@ -406,7 +485,13 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
             ariaLabel={`Open rate per email, ${rangeText}`}
           />
         )}
-        renderTable={() => <EmailTable emails={emails} showHardBounces={showHardBounces} getAdminHref={getHref} />}
+        renderTable={() => (
+          <EmailTable
+            emails={emails}
+            showHardBounces={showHardBounces}
+            getAdminHref={getHref}
+          />
+        )}
       />
 
       <div className="SimpleStats-tiles SimpleStats-tiles--halves">
@@ -432,7 +517,11 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
           isLoading={isLoading}
           hasError={hasError}
           isEmpty={automated.length === 0}
-          emptyMessage={report.available ? 'No automated email has statistics yet.' : noTables}
+          emptyMessage={
+            report.available
+              ? "No automated email has statistics yet."
+              : noTables
+          }
           onExportCsv={exportAutomatedCsv}
           defaultView="table"
           renderChart={() => (
@@ -448,19 +537,28 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
                 url: null,
                 adminPath: email.statisticsPath,
               }))}
-              captions={{ label: 'Email', secondaryLabel: 'Purpose', value: 'Sent (lifetime)' }}
+              captions={{
+                label: "Email",
+                secondaryLabel: "Purpose",
+                value: "Sent (lifetime)",
+              }}
               getHref={getItemHref}
               showShare={false}
               ariaLabel="Automated emails by sent, lifetime"
             />
           )}
-          renderTable={() => <AutomatedEmailTable emails={automated} getAdminHref={getHref} />}
+          renderTable={() => (
+            <AutomatedEmailTable emails={automated} getAdminHref={getHref} />
+          )}
         />
       </div>
 
       <DataRetentionNote
         message="Email numbers come from the email statistics, which are recalculated by a scheduled task (or Refresh on the Statistics tab), so the newest opens and clicks can be missing. Bounces, delivered and spam reports depend on the delivery provider. Deleting an email deletes its statistics."
-        link={{ href: emailStatisticsDocsUrl, label: 'Learn about email statistics' }}
+        link={{
+          href: emailStatisticsDocsUrl,
+          label: "Learn about email statistics",
+        }}
       />
     </div>
   );
@@ -468,5 +566,7 @@ export const EmailSummaryTemplate = (props: EmailSummaryTemplateProps) => {
 
 /** Ratio as a percentage with one decimal for CSV, empty when `null`. */
 function toPercent(value: number | null | undefined): number | null {
-  return value === null || value === undefined ? null : Math.round(value * 1000) / 10;
+  return value === null || value === undefined
+    ? null
+    : Math.round(value * 1000) / 10;
 }

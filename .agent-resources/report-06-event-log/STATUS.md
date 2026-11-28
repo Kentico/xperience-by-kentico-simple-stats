@@ -14,7 +14,7 @@ Slices 1–4 done; committed together in `94ff144` (2026-09-30). On `main`.
 | Unit tests `EventLog*Tests.cs` | done |
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Event log" | done |
-| Seed `seed-event-log.sql` | done (local dev DB only) |
+| Seed `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-04-event-log.sql` | done (local dev DB only) |
 
 ## Open checks
 

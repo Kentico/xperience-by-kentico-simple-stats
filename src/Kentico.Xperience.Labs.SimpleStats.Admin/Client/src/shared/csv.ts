@@ -1,6 +1,6 @@
-import { formatItemChange } from './format';
-import { periodTotals } from './timeSeries';
-import {
+import { formatItemChange } from "./format";
+import { periodTotals } from "./timeSeries";
+import type {
   StatsAgedItem,
   StatsCoverageItem,
   StatsPeriod,
@@ -8,7 +8,7 @@ import {
   StatsRankedItem,
   StatsSeries,
   StatsShareSlice,
-} from './types';
+} from "./types";
 
 export type CsvValue = string | number | null | undefined;
 
@@ -20,13 +20,13 @@ export interface CsvData {
 
 function escapeCell(value: CsvValue): string {
   if (value === null || value === undefined) {
-    return '';
+    return "";
   }
 
   let text = String(value);
 
   // Prevent spreadsheet formula injection from text values.
-  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) {
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) {
     text = `'${text}`;
   }
 
@@ -39,7 +39,9 @@ export function toCsv(
   rows: readonly (readonly CsvValue[])[],
 ): CsvData {
   return {
-    text: [header, ...rows].map((row) => row.map(escapeCell).join(',')).join('\r\n'),
+    text: [header, ...rows]
+      .map((row) => row.map(escapeCell).join(","))
+      .join("\r\n"),
     rowCount: rows.length,
   };
 }
@@ -55,7 +57,7 @@ export function toRankedCsv(
   getAdminHref?: (item: StatsRankedItem) => string | null,
 ): CsvData {
   const header: CsvValue[] = [
-    'Rank',
+    "Rank",
     captions.label,
     ...(captions.secondaryLabel ? [captions.secondaryLabel] : []),
     captions.value,
@@ -63,8 +65,8 @@ export function toRankedCsv(
     ...(captions.tertiaryValue ? [captions.tertiaryValue] : []),
     ...(captions.previousValue ? [captions.previousValue] : []),
     ...(captions.change ? [`${captions.change} (%)`] : []),
-    'Share (%)',
-    'URL',
+    "Share (%)",
+    "URL",
   ];
 
   const rows = items.map((item): CsvValue[] => [
@@ -96,7 +98,12 @@ export function toTimeSeriesCsv(
   const includeTotal = options.includeTotal ?? true;
   const totals = periodTotals(periods, series);
   return toCsv(
-    ['Period start', 'Period', ...series.map((s) => s.name), ...(includeTotal ? ['Total'] : [])],
+    [
+      "Period start",
+      "Period",
+      ...series.map((s) => s.name),
+      ...(includeTotal ? ["Total"] : []),
+    ],
     periods.map((period, index) => [
       period.start,
       period.label,
@@ -118,7 +125,12 @@ export function toShareCsv(
 ): CsvData {
   const total = slices.reduce((sum, s) => sum + s.value, 0);
   return toCsv(
-    [labelCaption, valueCaption, ...(secondaryValueCaption ? [secondaryValueCaption] : []), 'Share (%)'],
+    [
+      labelCaption,
+      valueCaption,
+      ...(secondaryValueCaption ? [secondaryValueCaption] : []),
+      "Share (%)",
+    ],
     slices.map((slice) => [
       slice.name,
       slice.value,
@@ -149,13 +161,15 @@ export function toCoverageCsv(
       captions.covered,
       ...(captions.flagged ? [captions.flagged] : []),
       captions.missing,
-      'Total',
-      'Share (%)',
+      "Total",
+      "Share (%)",
     ],
     items.map((item) => [
       item.label,
       ...(captions.secondaryLabel ? [item.secondaryLabel] : []),
-      captions.flagged ? Math.max(item.covered - (item.flagged ?? 0), 0) : item.covered,
+      captions.flagged
+        ? Math.max(item.covered - (item.flagged ?? 0), 0)
+        : item.covered,
       ...(captions.flagged ? [item.flagged ?? 0] : []),
       item.missing,
       item.total,
@@ -194,7 +208,7 @@ export function toAgedCsv(
       ...(captions.lastModified ? [captions.lastModified] : []),
       ...(captions.until ? [captions.until] : []),
       captions.days,
-      'URL',
+      "URL",
     ],
     items.map((item) => [
       item.label,
@@ -213,9 +227,9 @@ export function toAgedCsv(
 
 /** Starts a browser download of CSV text. Adds a BOM so Excel reads UTF-8. */
 export function downloadCsv(fileName: string, csv: CsvData): void {
-  const blob = new Blob(['﻿', csv.text], { type: 'text/csv;charset=utf-8' });
+  const blob = new Blob(["﻿", csv.text], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
+  const link = document.createElement("a");
   link.href = url;
   link.download = fileName;
   document.body.appendChild(link);
@@ -229,7 +243,7 @@ function toChangeCsv(item: StatsRankedItem): CsvValue {
   if (item.change !== null && item.change !== undefined) {
     return Math.round(item.change * 1000) / 10;
   }
-  return formatItemChange(item) === 'New' ? 'New' : null;
+  return formatItemChange(item) === "New" ? "New" : null;
 }
 
 /** Makes a same-origin path absolute, so CSV links work outside the admin. */

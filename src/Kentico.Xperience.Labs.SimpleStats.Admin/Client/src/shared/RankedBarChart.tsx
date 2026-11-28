@@ -1,12 +1,23 @@
-import * as am5 from '@amcharts/amcharts5';
-import * as am5xy from '@amcharts/amcharts5/xy';
-import { Colors } from '@kentico/xperience-admin-components';
-import React, { useId, useLayoutEffect, useMemo } from 'react';
+import * as am5 from "@amcharts/amcharts5";
+import * as am5xy from "@amcharts/amcharts5/xy";
+import { Colors } from "@kentico/xperience-admin-components";
+import React, { useId, useLayoutEffect, useMemo } from "react";
 
-import { chartLogoSpace, createChartRoot, getChartTokens, getSeriesPalette, resolveToken } from './chartTheme';
-import { chartNumberFormat, formatItemChange, formatShare, formatValue } from './format';
-import { StatsRankedCaptions, StatsRankedItem } from './types';
-import { useStableValue } from './useStableValue';
+import {
+  chartLogoSpace,
+  createChartRoot,
+  getChartTokens,
+  getSeriesPalette,
+  resolveToken,
+} from "./chartTheme";
+import {
+  chartNumberFormat,
+  formatItemChange,
+  formatShare,
+  formatValue,
+} from "./format";
+import type { StatsRankedCaptions, StatsRankedItem } from "./types";
+import { useStableValue } from "./useStableValue";
 
 export interface RankedBarChartProps {
   readonly items: readonly StatsRankedItem[];
@@ -45,7 +56,7 @@ const ratioStep = 0.2;
 
 /** amCharts reads `[...]` as text formatting; double the brackets so data shows as typed. */
 function escapeChartText(text: string): string {
-  return text.replace(/\[/g, '[[').replace(/\]/g, ']]');
+  return text.replace(/\[/g, "[[").replace(/\]/g, "]]");
 }
 
 /**
@@ -61,7 +72,7 @@ export const RankedBarChart = React.memo(function RankedBarChart({
   showShare = true,
   highlightFrom,
 }: RankedBarChartProps) {
-  const chartId = `stats-chart-${useId().replace(/:/g, '')}`;
+  const chartId = `stats-chart-${useId().replace(/:/g, "")}`;
 
   const rows = useMemo<ChartRow[]>(
     () =>
@@ -71,23 +82,35 @@ export const RankedBarChart = React.memo(function RankedBarChart({
           ...(captions.secondaryLabel && item.secondaryLabel
             ? [escapeChartText(item.secondaryLabel)]
             : []),
-          `${captions.value}: ${escapeChartText(formatValue(item.value, captions.valueKind, item.valueText))}${showShare ? ` (${formatShare(item.share)})` : ''}`,
+          `${captions.value}: ${escapeChartText(formatValue(item.value, captions.valueKind, item.valueText))}${showShare ? ` (${formatShare(item.share)})` : ""}`,
           ...(captions.secondaryValue && item.secondaryValue !== null
-            ? [`${captions.secondaryValue}: ${escapeChartText(formatValue(item.secondaryValue, captions.secondaryValueKind, item.secondaryValueText))}`]
+            ? [
+                `${captions.secondaryValue}: ${escapeChartText(formatValue(item.secondaryValue, captions.secondaryValueKind, item.secondaryValueText))}`,
+              ]
             : []),
-          ...(captions.tertiaryValue && item.tertiaryValue !== null && item.tertiaryValue !== undefined
-            ? [`${captions.tertiaryValue}: ${escapeChartText(formatValue(item.tertiaryValue, captions.tertiaryValueKind, item.tertiaryValueText))}`]
+          ...(captions.tertiaryValue &&
+          item.tertiaryValue !== null &&
+          item.tertiaryValue !== undefined
+            ? [
+                `${captions.tertiaryValue}: ${escapeChartText(formatValue(item.tertiaryValue, captions.tertiaryValueKind, item.tertiaryValueText))}`,
+              ]
             : []),
-          ...(captions.previousValue && item.previousValue !== null && item.previousValue !== undefined
-            ? [`${captions.previousValue}: ${escapeChartText(formatValue(item.previousValue, captions.valueKind, item.previousValueText))}`]
+          ...(captions.previousValue &&
+          item.previousValue !== null &&
+          item.previousValue !== undefined
+            ? [
+                `${captions.previousValue}: ${escapeChartText(formatValue(item.previousValue, captions.valueKind, item.previousValueText))}`,
+              ]
             : []),
-          ...(captions.change ? [`${captions.change}: ${formatItemChange(item)}`] : []),
+          ...(captions.change
+            ? [`${captions.change}: ${formatItemChange(item)}`]
+            : []),
         ];
         return {
           key: item.key,
           label: item.label,
           value: item.value,
-          tooltip: lines.join('\n'),
+          tooltip: lines.join("\n"),
           href: getHref?.(item) ?? null,
           highlight: highlightFrom !== undefined && item.value >= highlightFrom,
           valueLabel: item.valueText ? escapeChartText(item.valueText) : null,
@@ -98,44 +121,58 @@ export const RankedBarChart = React.memo(function RankedBarChart({
   // Rebuild the chart only when the rows change by content, not on every new prop identity.
   const data = useStableValue(rows);
 
-  const height = Math.max(minHeight, data.length * rowHeight + chartPadding) + chartLogoSpace;
+  const height =
+    Math.max(minHeight, data.length * rowHeight + chartPadding) +
+    chartLogoSpace;
 
   useLayoutEffect(() => {
     const root = createChartRoot(chartId);
     // Value labels at the bar ends and axis labels, formatted by the value kind (counts as before).
-    root.numberFormatter.set('numberFormat', captions.valueKind ? chartNumberFormat(captions.valueKind) : '#,###');
+    root.numberFormatter.set(
+      "numberFormat",
+      captions.valueKind ? chartNumberFormat(captions.valueKind) : "#,###",
+    );
 
-    const isRatio = captions.valueKind === 'Ratio';
+    const isRatio = captions.valueKind === "Ratio";
     const tokens = getChartTokens(root.dom);
-    const barColor = getSeriesPalette(root.dom)[0];
-    const highlightValue = resolveToken(Colors.AlertBackgroundHighEmphasis, root.dom);
-    const highlightColor = highlightValue ? am5.color(highlightValue) : undefined;
+    const barColor = getSeriesPalette(root.dom).at(0);
+    const highlightValue = resolveToken(
+      Colors.AlertBackgroundHighEmphasis,
+      root.dom,
+    );
+    const highlightColor = highlightValue
+      ? am5.color(highlightValue)
+      : undefined;
 
     const chart = root.container.children.push(
       am5xy.XYChart.new(root, {
         panX: false,
         panY: false,
-        wheelX: 'none',
-        wheelY: 'none',
+        wheelX: "none",
+        wheelY: "none",
         layout: root.verticalLayout,
         paddingLeft: 0,
         // Room for the last value axis label (centered on the right edge) and, for ratios, a bar-end label near the end of the fixed scale.
         paddingRight: isRatio ? 44 : 24,
       }),
     );
-    chart.zoomOutButton.set('forceHidden', true);
+    chart.zoomOutButton.set("forceHidden", true);
 
     const createTooltip = () => {
       const tooltip = am5.Tooltip.new(root, {
         getFillFromSprite: false,
         autoTextColor: false,
-        pointerOrientation: 'horizontal',
+        pointerOrientation: "horizontal",
       });
-      tooltip.get('background')?.setAll({
+      tooltip.get("background")?.setAll({
         fill: tokens.tooltip,
         stroke: tokens.tooltip,
       });
-      tooltip.label.setAll({ fill: tokens.tooltipText, maxWidth: 480, oversizedBehavior: 'wrap' });
+      tooltip.label.setAll({
+        fill: tokens.tooltipText,
+        maxWidth: 480,
+        oversizedBehavior: "wrap",
+      });
       return tooltip;
     };
 
@@ -146,30 +183,30 @@ export const RankedBarChart = React.memo(function RankedBarChart({
       cellStartLocation: 0.15,
       cellEndLocation: 0.85,
     });
-    yRenderer.grid.template.set('visible', false);
+    yRenderer.grid.template.set("visible", false);
     yRenderer.labels.template.setAll({
       fill: tokens.text,
       fontSize: 13,
-      oversizedBehavior: 'truncate',
-      ellipsis: '…',
+      oversizedBehavior: "truncate",
+      ellipsis: "…",
       maxWidth: minLabelWidth,
       // Replaced by the adapter below; any text enables the hover tooltip.
-      tooltipText: '{category}',
+      tooltipText: "{category}",
       tooltip: createTooltip(),
     });
     // Show the label (not the unique key) and keep the full text for the tooltip.
-    yRenderer.labels.template.adapters.add('text', (text, target) => {
+    yRenderer.labels.template.adapters.add("text", (text, target) => {
       const row = target.dataItem?.dataContext as ChartRow | undefined;
       return row ? escapeChartText(row.label) : text;
     });
-    yRenderer.labels.template.adapters.add('tooltipText', (text, target) => {
+    yRenderer.labels.template.adapters.add("tooltipText", (text, target) => {
       const row = target.dataItem?.dataContext as ChartRow | undefined;
       return row ? escapeChartText(row.label) : text;
     });
 
     const yAxis = chart.yAxes.push(
       am5xy.CategoryAxis.new(root, {
-        categoryField: 'key',
+        categoryField: "key",
         renderer: yRenderer,
       }),
     );
@@ -181,12 +218,17 @@ export const RankedBarChart = React.memo(function RankedBarChart({
 
     // Ratios use a fixed 0-100% scale (more when a rate is over 100%) with a tick every 20%.
     const ratioMax = isRatio
-      ? Math.max(1, Math.ceil(Math.max(0, ...data.map((row) => row.value)) / ratioStep - 1e-9) * ratioStep)
+      ? Math.max(
+          1,
+          Math.ceil(
+            Math.max(0, ...data.map((row) => row.value)) / ratioStep - 1e-9,
+          ) * ratioStep,
+        )
       : 0;
     if (isRatio) {
       // The axis's own grid would pick its own steps; ticks are drawn as axis ranges below.
-      xRenderer.labels.template.set('forceHidden', true);
-      xRenderer.grid.template.set('forceHidden', true);
+      xRenderer.labels.template.set("forceHidden", true);
+      xRenderer.grid.template.set("forceHidden", true);
     }
 
     const xAxis = chart.xAxes.push(
@@ -205,9 +247,15 @@ export const RankedBarChart = React.memo(function RankedBarChart({
 
     if (isRatio) {
       for (let step = 0; step * ratioStep <= ratioMax + 1e-9; step++) {
-        const range = xAxis.createAxisRange(xAxis.makeDataItem({ value: step * ratioStep }));
-        range.get('grid')?.setAll({ stroke: tokens.grid, strokeOpacity: 1, forceHidden: false });
-        range.get('label')?.setAll({
+        const range = xAxis.createAxisRange(
+          xAxis.makeDataItem({ value: step * ratioStep }),
+        );
+        range.get("grid")?.setAll({
+          stroke: tokens.grid,
+          strokeOpacity: 1,
+          forceHidden: false,
+        });
+        range.get("label")?.setAll({
           text: `${Math.round(step * ratioStep * 100)}%`,
           fill: tokens.textLow,
           fontSize: 12,
@@ -221,22 +269,22 @@ export const RankedBarChart = React.memo(function RankedBarChart({
         name: captions.value,
         xAxis,
         yAxis,
-        categoryYField: 'key',
-        valueXField: 'value',
+        categoryYField: "key",
+        valueXField: "value",
         // The fixed ratio scale has no extra room, so bar-end labels may draw past the plot area.
         maskBullets: !isRatio,
         tooltip: createTooltip(),
       }),
     );
     series.columns.template.setAll({
-      tooltipText: '{tooltip}',
+      tooltipText: "{tooltip}",
       height: am5.percent(100),
       strokeOpacity: 0,
       cornerRadiusTR: 2,
       cornerRadiusBR: 2,
       ...(barColor ? { fill: barColor } : {}),
       // Per-row overrides (the highlight fill below).
-      templateField: 'columnSettings',
+      templateField: "columnSettings",
     });
 
     series.bullets.push(() =>
@@ -244,7 +292,10 @@ export const RankedBarChart = React.memo(function RankedBarChart({
         locationX: 1,
         sprite: am5.Label.new(root, {
           // Server-formatted values (amounts with currency) when every row has one; else the chart formats the number.
-          text: data.length > 0 && data.every((row) => row.valueLabel) ? '{valueLabel}' : '{valueX}',
+          text:
+            data.length > 0 && data.every((row) => row.valueLabel)
+              ? "{valueLabel}"
+              : "{valueX}",
           fill: tokens.text,
           fontSize: 12,
           centerY: am5.p50,
@@ -259,7 +310,9 @@ export const RankedBarChart = React.memo(function RankedBarChart({
     // (a `fill` adapter on the template did not take effect).
     series.data.setAll(
       data.map((row) =>
-        row.highlight && highlightColor ? { ...row, columnSettings: { fill: highlightColor } } : row,
+        row.highlight && highlightColor
+          ? { ...row, columnSettings: { fill: highlightColor } }
+          : row,
       ),
     );
 
@@ -267,10 +320,11 @@ export const RankedBarChart = React.memo(function RankedBarChart({
     if (data.some((row) => row.href)) {
       const hrefOf = (target: am5.Sprite) =>
         (target.dataItem?.dataContext as ChartRow | undefined)?.href ?? null;
-      series.columns.template.adapters.add('cursorOverStyle', (style, target) =>
-        hrefOf(target) ? 'pointer' : style,
+      series.columns.template.adapters.add(
+        "cursorOverStyle",
+        (style, target) => (hrefOf(target) ? "pointer" : style),
       );
-      series.columns.template.events.on('click', (ev) => {
+      series.columns.template.events.on("click", (ev) => {
         const href = hrefOf(ev.target);
         if (href) {
           window.location.assign(href);
@@ -279,10 +333,13 @@ export const RankedBarChart = React.memo(function RankedBarChart({
     }
 
     // Truncate labels relative to the chart width, so wide screens show more text.
-    chart.events.on('boundschanged', () => {
-      const maxWidth = Math.max(minLabelWidth, Math.round(chart.width() * labelWidthRatio));
-      if (yRenderer.labels.template.get('maxWidth') !== maxWidth) {
-        yRenderer.labels.template.set('maxWidth', maxWidth);
+    chart.events.on("boundschanged", () => {
+      const maxWidth = Math.max(
+        minLabelWidth,
+        Math.round(chart.width() * labelWidthRatio),
+      );
+      if (yRenderer.labels.template.get("maxWidth") !== maxWidth) {
+        yRenderer.labels.template.set("maxWidth", maxWidth);
       }
     });
 

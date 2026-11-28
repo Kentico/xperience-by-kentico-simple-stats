@@ -1,7 +1,19 @@
-import { CellType, ColumnContentType, TableCell, TableColumn } from '@kentico/xperience-admin-components';
+import type {
+  TableCell,
+  TableColumn,
+} from "@kentico/xperience-admin-components";
+import {
+  CellType,
+  ColumnContentType,
+} from "@kentico/xperience-admin-components";
 
 /** Plain text column for the admin `Table` (not sortable, not searchable). */
-export function column(name: string, caption: string, minWidth: number, maxWidth: number): TableColumn {
+export function column(
+  name: string,
+  caption: string,
+  minWidth: number,
+  maxWidth: number,
+): TableColumn {
   return {
     name,
     caption,

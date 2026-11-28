@@ -1,9 +1,14 @@
-import { Table, TableColumn, TableRow } from '@kentico/xperience-admin-components';
-import React, { useMemo } from 'react';
+import type {
+  TableColumn,
+  TableRow,
+} from "@kentico/xperience-admin-components";
+import { Table } from "@kentico/xperience-admin-components";
+import React, { useMemo } from "react";
 
-import { CsvData, toAbsoluteUrl, toCsv } from '../shared/csv';
-import { adminLinkCell } from '../shared/RankedTable';
-import { column, stringCell } from '../shared/table';
+import type { CsvData } from "../shared/csv";
+import { toAbsoluteUrl, toCsv } from "../shared/csv";
+import { adminLinkCell } from "../shared/RankedTable";
+import { column, stringCell } from "../shared/table";
 
 /** Mirrors `TagUsageUnusedTag`: a tag no content item has. */
 export interface TagUsageUnusedTag {
@@ -18,9 +23,9 @@ export interface TagUsageUnusedTag {
 }
 
 const captions = {
-  tag: 'Tag',
-  taxonomy: 'Taxonomy',
-  parent: 'Parent tag',
+  tag: "Tag",
+  taxonomy: "Taxonomy",
+  parent: "Parent tag",
 } as const;
 
 export interface UnusedTagTableProps {
@@ -29,12 +34,15 @@ export interface UnusedTagTableProps {
 }
 
 /** Unused tags as a native admin table with plain single-line cells (the tag links to the Taxonomies application). */
-export const UnusedTagTable = ({ items, getAdminHref }: UnusedTagTableProps) => {
+export const UnusedTagTable = ({
+  items,
+  getAdminHref,
+}: UnusedTagTableProps) => {
   const columns = useMemo<TableColumn[]>(
     () => [
-      column('tag', captions.tag, 20, 50),
-      column('taxonomy', captions.taxonomy, 16, 40),
-      column('parent', captions.parent, 16, 40),
+      column("tag", captions.tag, 20, 50),
+      column("taxonomy", captions.taxonomy, 16, 40),
+      column("parent", captions.parent, 16, 40),
     ],
     [],
   );
@@ -45,9 +53,9 @@ export const UnusedTagTable = ({ items, getAdminHref }: UnusedTagTableProps) => 
         identifier: item.key,
         disabled: false,
         cells: [
-          adminLinkCell('tag', item.tag, getAdminHref(item)),
-          stringCell('taxonomy', item.taxonomy),
-          stringCell('parent', item.parent ?? '–'),
+          adminLinkCell("tag", item.tag, getAdminHref(item)),
+          stringCell("taxonomy", item.taxonomy),
+          stringCell("parent", item.parent ?? "–"),
         ],
       })),
     [items, getAdminHref],
@@ -66,7 +74,12 @@ export function toUnusedTagCsv(
   getAdminHref: (item: TagUsageUnusedTag) => string | null,
 ): CsvData {
   return toCsv(
-    [captions.tag, captions.taxonomy, captions.parent, 'URL'],
-    items.map((item) => [item.tag, item.taxonomy, item.parent, toAbsoluteUrl(getAdminHref(item))]),
+    [captions.tag, captions.taxonomy, captions.parent, "URL"],
+    items.map((item) => [
+      item.tag,
+      item.taxonomy,
+      item.parent,
+      toAbsoluteUrl(getAdminHref(item)),
+    ]),
   );
 }
