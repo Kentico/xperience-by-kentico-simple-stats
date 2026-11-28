@@ -14,7 +14,7 @@ Slice 1 done; committed in `bebfc36` (2026-09-30). On `main`.
 | Unit tests `Consents*Tests.cs` | done |
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Consents" | done |
-| Seed `seed-consent-agreements.sql` | done (local dev DB only) |
+| Seed `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-08-consent-agreements.sql` | done (local dev DB only) |
 
 ## Open checks
 

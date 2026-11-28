@@ -1,5 +1,6 @@
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
 -- Seeds digital commerce customers and orders for visual testing of the "Orders and revenue" and "Customers" reports.
--- LOCAL DEV DB ONLY (DancingGoat example). Never run on a real project.
 --
 -- Orders: ~350 orders over the last 120 days: weekday/weekend rhythm, a promo spike (days 40-45 back), a few days with no orders,
 -- statuses spread (mostly Fulfilled / Payment received; recent orders more often Pending / Processing),
@@ -22,9 +23,6 @@
 -- Seeded orders have OrderNumber 'SEED-%', seeded customers CustomerPhone 'SEED-%'. Re-running deletes them
 -- (and their items, addresses, promotions, and customers of seeded orders without other orders) first.
 --
--- Run (Git Bash):
---   MSYS_NO_PATHCONV=1 docker exec -i mssql2022 /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P '<password>' \
---     -d xperience-by-kentico-simple-stats -b < .agent-resources/report-07-commerce-orders/seed-commerce-orders.sql
 
 SET NOCOUNT ON;
 SET QUOTED_IDENTIFIER ON;

@@ -1,5 +1,6 @@
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
 -- Seeds consent agreements for visual testing of a consents report.
--- LOCAL DEV DB ONLY (DancingGoat example). Never run on a real project.
 --
 -- Mirrors CMS.DataProtection.ConsentAgreementService (31.9):
 --   Agree  -> new row, Revoked = 0, ConsentHash = current consent hash
@@ -19,9 +20,6 @@
 -- Older consent text: one CMS_ConsentArchive row for the tracking consent (fixed GUID, an older text + its hash, replaced on re-run),
 -- and ~25% of tracking agreements older than 45 days are given to that older text (its hash instead of the current one).
 --
--- Run (Git Bash):
---   MSYS_NO_PATHCONV=1 docker exec -i mssql2022 /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P '<password>' \
---     -d xperience-by-kentico-simple-stats -b < .agent-resources/report-10-consents/seed-consent-agreements.sql
 
 SET NOCOUNT ON;
 SET QUOTED_IDENTIFIER ON;

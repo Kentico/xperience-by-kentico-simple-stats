@@ -1,10 +1,11 @@
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
 -- Content locks report (report-14-content-locks): back-dates 2 current locks so the "old lock" highlight (over 3 days) shows.
 -- LOCAL DEV DB ONLY. Run after locking items by hand (Settings -> Content -> Content locking on, then start editing items).
 -- Re-runnable: always picks the 2 locked language variants with the lowest metadata ID and sets their lock time
 -- to 5 and 9 days ago. Touches only ContentItemLanguageMetadataLockedWhen of rows that are currently locked.
 -- Times: SYSDATETIME() is the database server's clock. The app stores server local time, so if the DB container runs in UTC
 -- the ages can be off by a few hours; that does not matter for days-old locks.
--- After running, select Refresh in the report (results are cached for 5 minutes).
 
 SET NOCOUNT ON;
 

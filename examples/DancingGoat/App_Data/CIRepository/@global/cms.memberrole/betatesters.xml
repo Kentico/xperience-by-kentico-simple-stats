@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.memberrole>
+  <MemberRoleDescription>Partners testing new features.</MemberRoleDescription>
+  <MemberRoleDisplayName>Beta testers</MemberRoleDisplayName>
+  <MemberRoleGUID>0fc86d31-d5c6-46b0-9172-f8aaef788e9e</MemberRoleGUID>
+  <MemberRoleName>BetaTesters</MemberRoleName>
+</cms.memberrole>

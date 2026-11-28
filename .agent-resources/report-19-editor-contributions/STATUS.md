@@ -14,7 +14,7 @@ Slice 1 done; committed in `4947515` (2026-10-08). On `main`.
 | Unit tests `EditorContributions*Tests.cs` | done |
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Editor contributions" | done |
-| Seed `seed-editor-contributions.sql` | done (local dev DB only) |
+| Seed `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-13-editor-contributions.sql` | done (local dev DB only) |
 
 ## Open checks
 

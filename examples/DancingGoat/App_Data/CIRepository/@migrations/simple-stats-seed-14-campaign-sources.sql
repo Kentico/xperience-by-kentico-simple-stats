@@ -1,4 +1,5 @@
--- Local dev DB only (DancingGoat example). Never run on a real project.
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
 -- Inserts synthetic landing page activities with UTM values (plus the page visit that the product logs with each landing) so the
 -- global "Campaign sources" report (report-21-campaign-sources Phase 2) has data: about 450 campaign landings from 6 sources over the last 90 days,
 -- spread over 10 page variants with a different page mix per source and some trends, plus about 120 landings without UTM values.
@@ -8,10 +9,6 @@
 -- Re-runnable: deletes the marked rows first, then inserts them again. Values depend only on the row number (MD5 hash), so every run
 -- gives the same mix; dates are relative to the run date. The rows have URLs with utm_source, so seed-utm-landings.sql leaves them alone.
 --
--- Run from Git Bash:
---   docker cp .agent-resources/report-21-campaign-sources/seed-campaign-sources.sql mssql2022:/tmp/seed-campaign-sources.sql
---   MSYS_NO_PATHCONV=1 docker exec mssql2022 /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P '<password>' -d xperience-by-kentico-simple-stats -i /tmp/seed-campaign-sources.sql
--- Then use Refresh in the report (5 minute cache).
 
 SET NOCOUNT ON;
 
@@ -22,7 +19,7 @@ DECLARE @Today date = CAST(GETDATE() AS date);
 
 IF @ChannelID IS NULL
 BEGIN
-    RAISERROR(N'Channel DancingGoatPages not found.', 16, 1);
+    PRINT N'Channel DancingGoatPages not found; nothing to seed.';
     RETURN;
 END;
 

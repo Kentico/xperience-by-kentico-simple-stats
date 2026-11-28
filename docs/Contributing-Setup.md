@@ -78,6 +78,16 @@ Running the sample project requires an Xperience by Kentico database. AI agents 
 - The CI `e2e` job restores the repository into a new database and runs the tests against it.
 - Windows: some paths are long; enable `git config --global core.longpaths true`.
 
+### Sample data
+
+The reports need data a new DancingGoat database does not have: contacts, activities, orders, members, consent agreements, and more. SQL seeds in `examples/DancingGoat/App_Data/CIRepository/@migrations` add it as Continuous Integration migrations, so `scripts/Initialize-Database.ps1` (restore with `--enable-migrations`) seeds every new database, including the CI `e2e` job's. Dates are relative to the day a seed runs; on an older database refresh them with:
+
+```powershell
+./scripts/Update-SampleData.ps1
+```
+
+`npm run screenshots` runs it first. Rules for writing and changing seeds: the folder's `README.md`.
+
 ### Run with Aspire
 
 [Aspire](https://aspire.dev) starts everything together: DancingGoat and the admin client dev server (Proxy mode), with a link to the Mailpit inbox. Install the [Aspire CLI](https://aspire.dev/get-started/install-cli/), then from the repository root:

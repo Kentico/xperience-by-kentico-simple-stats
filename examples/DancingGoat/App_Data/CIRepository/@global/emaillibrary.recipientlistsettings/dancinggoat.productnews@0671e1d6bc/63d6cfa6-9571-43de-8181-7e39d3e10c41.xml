@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<emaillibrary.recipientlistsettings>
+  <RecipientListSettingsAfterConfirmationPage>994c34c1-b46d-4877-b7bf-fdceca0045c4</RecipientListSettingsAfterConfirmationPage>
+  <RecipientListSettingsAfterUnsubscriptionPage>6a35be72-5b4b-4e9e-bc8b-b54b2ce52cdd</RecipientListSettingsAfterUnsubscriptionPage>
+  <RecipientListSettingsGUID>63d6cfa6-9571-43de-8181-7e39d3e10c41</RecipientListSettingsGUID>
+  <RecipientListSettingsRecipientListID>
+    <CodeName>DancingGoat.ProductNews</CodeName>
+    <GUID>8c59af26-6473-491b-9567-72e9c0e4879b</GUID>
+    <ObjectType>om.recipientlist</ObjectType>
+  </RecipientListSettingsRecipientListID>
+  <RecipientListSettingsSendSubscriptionConfirmationEmail>False</RecipientListSettingsSendSubscriptionConfirmationEmail>
+  <RecipientListSettingsSendUnsubscriptionConfirmationEmail>False</RecipientListSettingsSendUnsubscriptionConfirmationEmail>
+</emaillibrary.recipientlistsettings>

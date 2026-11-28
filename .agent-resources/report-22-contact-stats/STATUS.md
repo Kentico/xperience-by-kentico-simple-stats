@@ -14,7 +14,7 @@ Slices 1–2 done; committed in `2c33bd4` (2026-10-09). On `main`.
 | Unit tests `ContactStatsTests.cs` | done |
 | Integration tests | done (`ContactStatsIntegrationTests.cs`) |
 | `docs/Usage-Guide.md` "Contact stats" | done |
-| Seed `seed-contact-stats.sql` | done (local dev DB only) |
+| Seed `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-16-contact-stats.sql` | done (local dev DB only) |
 
 ## Open checks
 

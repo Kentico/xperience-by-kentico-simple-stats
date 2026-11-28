@@ -1,5 +1,6 @@
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
 -- Seeds members for visual testing of a member registrations report.
--- LOCAL DEV DB ONLY (DancingGoat example). Never run on a real project.
 --
 -- Every seeded member is an existing contact (sites with membership usually require tracking consent):
 --   member email / name = contact email, first + last name are not stored on CMS_Member.
@@ -13,9 +14,6 @@
 -- Seeded members get deterministic GUIDs (MD5 of 'SEED-MEMBER|contact'); seeded activities have
 -- ActivityValue 'SEED-MEMBER'. Re-running deletes both (and role memberships / customer links of seeded members) first.
 --
--- Run (Git Bash):
---   MSYS_NO_PATHCONV=1 docker exec -i mssql2022 /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P '<password>' \
---     -d xperience-by-kentico-simple-stats -b < .agent-resources/report-09-members/seed-members.sql
 
 SET NOCOUNT ON;
 SET QUOTED_IDENTIFIER ON;

@@ -1,29 +1,26 @@
--- Local dev DB only (DancingGoat example). Never run on a real project.
--- Inserts about 150 synthetic activities for ONE existing contact (contact 4, Alexander Thompson) over the last 120 days, so the
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
+-- Inserts about 150 synthetic activities for ONE contact (seed contact 1, Alexander Thompson, from simple-stats-seed-01-contacts-activities) over the last 120 days, so the
 -- contact "Stats (Labs)" tab (report-22-contact-stats) has a longer trend: browsing sessions (a landing page activity, some with UTM values, plus
 -- page visits), form submissions and email clicks. Activity is busier in recent weeks and mostly on weekday evenings.
 --
 -- Marker: every inserted row has ActivityComment = N'seed:contact-stats'. Re-runnable: deletes the marked rows first.
 -- Values depend only on the row number (MD5 hash), so every run gives the same mix; dates are relative to the run date.
 --
--- Run from Git Bash:
---   docker cp .agent-resources/report-22-contact-stats/seed-contact-stats.sql mssql2022:/tmp/seed-contact-stats.sql
---   MSYS_NO_PATHCONV=1 docker exec mssql2022 /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P '<password>' -d xperience-by-kentico-simple-stats -i /tmp/seed-contact-stats.sql
--- Then use Refresh in the tab (5 minute cache).
 
 SET NOCOUNT ON;
 
 DECLARE @Marker nvarchar(50) = N'seed:contact-stats';
-DECLARE @ContactID int = 4;
+DECLARE @ContactID int = (SELECT [ContactID] FROM [OM_Contact] WHERE [ContactGUID] = CAST(HASHBYTES('MD5', N'SEED-CONTACT|1') AS uniqueidentifier));
 DECLARE @Host nvarchar(100) = N'http://localhost:48896';
 DECLARE @ChannelID int = (SELECT [ChannelID] FROM [CMS_Channel] WHERE [ChannelName] = N'DancingGoatPages');
 DECLARE @EmailChannelID int = (SELECT [ChannelID] FROM [CMS_Channel] WHERE [ChannelName] = N'DancingGoatEmails');
 DECLARE @LanguageID int = (SELECT [ContentLanguageID] FROM [CMS_ContentLanguage] WHERE [ContentLanguageName] = N'en');
 DECLARE @Today date = CAST(GETDATE() AS date);
 
-IF @ChannelID IS NULL OR @LanguageID IS NULL OR NOT EXISTS (SELECT 1 FROM [OM_Contact] WHERE [ContactID] = @ContactID)
+IF @ChannelID IS NULL OR @LanguageID IS NULL OR @ContactID IS NULL
 BEGIN
-    RAISERROR(N'Channel DancingGoatPages, language en or contact 4 not found.', 16, 1);
+    PRINT N'Channel DancingGoatPages, language en or seed contact 1 not found; nothing to seed.';
     RETURN;
 END;
 

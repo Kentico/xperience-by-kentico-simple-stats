@@ -1,13 +1,11 @@
--- Local dev DB only (DancingGoat example). Never run on a real project.
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
 -- Back-dates ContentItemLanguageMetadataModifiedWhen on some language variants so the
 -- "Content age", "Oldest content", "Unused reusable items" and "Action needed" tiles of the
--- content inventory report have data. Re-runnable: dates are relative to now.
+-- content inventory report have data. Re-runnable: ModifiedWhen dates are relative to now (CI does not write them to the repository).
 -- Page freshness report: back-dates ModifiedWhen of 3 visited pages ("Stale but popular") and
 -- ContentItemCommonDataFirstPublishedWhen of 3 never visited pages ("Published pages with no visits").
 --
--- Run from Git Bash:
---   docker cp .agent-resources/report-05-content-inventory/seed-content-age.sql mssql2022:/tmp/seed-content-age.sql
---   MSYS_NO_PATHCONV=1 docker exec mssql2022 /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P '<password>' -d xperience-by-kentico-simple-stats -i /tmp/seed-content-age.sql
 
 SET NOCOUNT ON;
 
@@ -79,7 +77,8 @@ INNER JOIN [Visited] V ON V.[VariantID] = M.[ContentItemLanguageMetadataID]
 WHERE V.[Rank] BETWEEN 2 AND 4;
 
 -- "Published pages with no visits": 3 never visited variants (lowest IDs, so the same ones on every run)
--- first published 200, 250 and 300 days ago (their published version rows only).
+-- first published on fixed old dates, 50 days apart (their published version rows only). Fixed, not relative to today:
+-- CI writes FirstPublishedWhen to the repository, so the committed values match what every run sets and a CI store shows no change.
 WITH [Unvisited] AS (
     SELECT TOP (3) [ContentItemID], [LanguageID], ROW_NUMBER() OVER (ORDER BY [VariantID]) AS [Rank]
     FROM @PageVariants
@@ -87,7 +86,7 @@ WITH [Unvisited] AS (
     ORDER BY [VariantID]
 )
 UPDATE D
-SET D.[ContentItemCommonDataFirstPublishedWhen] = DATEADD(day, -(150 + U.[Rank] * 50), @Now)
+SET D.[ContentItemCommonDataFirstPublishedWhen] = DATEADD(day, -(U.[Rank] - 1) * 50, CAST('2025-04-15T10:00:00' AS datetime2))
 FROM [CMS_ContentItemCommonData] D
 INNER JOIN [Unvisited] U
     ON U.[ContentItemID] = D.[ContentItemCommonDataContentItemID]

@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.memberrole>
+  <MemberRoleDescription>Paying subscribers with access to premium content.</MemberRoleDescription>
+  <MemberRoleDisplayName>Premium</MemberRoleDisplayName>
+  <MemberRoleGUID>63399880-f785-46d2-a2e1-19ca7efe14ac</MemberRoleGUID>
+  <MemberRoleName>Premium</MemberRoleName>
+</cms.memberrole>

@@ -18,7 +18,9 @@
 
     When examples/DancingGoat/App_Data/CIRepository exists, the new database gets the repository's
     objects (--kxp-ci-restore) and Continuous Integration is enabled (disabled with
-    -NoContinuousIntegration). DancingGoat must be built in -Configuration first.
+    -NoContinuousIntegration). DancingGoat must be built in -Configuration first. The restore runs the
+    repository's migrations (--enable-migrations): the Simple Stats sample data in
+    App_Data/CIRepository/@migrations (skipped with -NoSampleData; scripts/Update-SampleData.ps1 runs it again later).
 
     Without a license file the database is still created; add the license on first sign-in
     to the administration (/admin, user "administrator").
@@ -65,6 +67,9 @@ param (
     # Restore the CI repository but leave Continuous Integration disabled, e.g. for e2e test runs that
     # should not write to the repository (concurrent CI-tracked saves can deadlock)
     [switch]$NoContinuousIntegration,
+
+    # Restore without the CI repository's migrations, so the database gets no Simple Stats sample data
+    [switch]$NoSampleData,
 
     [ValidateSet('UserSecrets', 'Salt', 'AppSettings', 'None')]
     [string]$SaveTo = $(if ($env:CI) { 'AppSettings' } else { 'UserSecrets' })
@@ -220,7 +225,9 @@ finally {
 # (off with -NoContinuousIntegration)
 if (Test-Path (Join-Path $project 'App_Data/CIRepository/repository.config')) {
     Write-Host 'Restoring the Continuous Integration repository (examples/DancingGoat/App_Data/CIRepository)'
-    Invoke-DancingGoatCli @('--kxp-ci-restore')
+    $restore = @('--kxp-ci-restore')
+    if (-not $NoSampleData) { $restore += '--enable-migrations' }
+    Invoke-DancingGoatCli $restore
     if ($LASTEXITCODE -ne 0) { throw "Continuous Integration restore failed ($LASTEXITCODE). Is DancingGoat built in $Configuration?" }
     $command = if ($NoContinuousIntegration) { '--kxp-ci-disable' } else { '--kxp-ci-enable' }
     $output = Invoke-DancingGoatCli @($command, '--format', 'json')

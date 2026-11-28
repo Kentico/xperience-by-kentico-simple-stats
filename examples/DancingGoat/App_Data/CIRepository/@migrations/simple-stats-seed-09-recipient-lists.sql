@@ -1,5 +1,6 @@
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
 -- Seeds recipient list subscriptions for visual testing of a recipient lists report.
--- LOCAL DEV DB ONLY (DancingGoat example). Never run on a real project.
 --
 -- Mirrors the product (31.9):
 --   OM_ContactGroupMember                       -> current membership only (no dates), type 0 = contact
@@ -9,7 +10,8 @@
 --
 -- Lists:
 --   DancingGoat.RecipientList (existing, matched by code name; skipped when missing)
---   SeedProductNews "Product news (seed)" (created once with a fixed GUID, plus its RecipientListSettings row)
+--   DancingGoat.ProductNews "Product news" (a DancingGoat object in the CI repository, because a CI restore deletes tracked objects
+--   that are not in the repository; skipped when missing)
 --
 -- Per contact with an email and list (deterministic, CHECKSUM of an MD5 of the contact GUID; plain CHECKSUM(guid, 'a') and (guid, 'b') are correlated):
 --   ~40% (DancingGoat list) / ~20% (seed list) subscribe 0-20 days after the contact was created: member row + approved row
@@ -25,36 +27,19 @@
 -- Member rows (no GUID) are deleted only for planned contact + list pairs without any non-seeded confirmation row,
 -- and bounce rows only for the planned bounce emails.
 --
--- Run (Git Bash):
---   MSYS_NO_PATHCONV=1 docker exec -i mssql2022 /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P '<password>' \
---     -d xperience-by-kentico-simple-stats -b < .agent-resources/report-11-recipient-lists/seed-recipient-lists.sql
 
 SET NOCOUNT ON;
 SET QUOTED_IDENTIFIER ON;
 SET XACT_ABORT ON;
 
 DECLARE @Now datetime2 = SYSDATETIME();
-DECLARE @SeedListGuid uniqueidentifier = '5EED0000-0000-4000-8000-0000000000A1';
-DECLARE @SeedSettingsGuid uniqueidentifier = '5EED0000-0000-4000-8000-0000000000A2';
-
 BEGIN TRANSACTION;
-
--- 0. Seed list (created once, kept on re-run so its ID stays stable).
-IF NOT EXISTS (SELECT 1 FROM [OM_ContactGroup] WHERE [ContactGroupGUID] = @SeedListGuid)
-    INSERT INTO [OM_ContactGroup] ([ContactGroupName], [ContactGroupDisplayName], [ContactGroupDescription], [ContactGroupEnabled],
-        [ContactGroupLastModified], [ContactGroupGUID], [ContactGroupIsRecipientList], [ContactGroupIsSegment])
-    VALUES (N'SeedProductNews', N'Product news (seed)', N'SEED recipient list for the simple stats report.', 1, @Now, @SeedListGuid, 1, 0);
-
-IF NOT EXISTS (SELECT 1 FROM [EmailLibrary_RecipientListSettings] WHERE [RecipientListSettingsGUID] = @SeedSettingsGuid)
-    INSERT INTO [EmailLibrary_RecipientListSettings] ([RecipientListSettingsRecipientListID], [RecipientListSettingsSendUnsubscriptionConfirmationEmail],
-        [RecipientListSettingsSendSubscriptionConfirmationEmail], [RecipientListSettingsGUID])
-    SELECT G.[ContactGroupID], 0, 0, @SeedSettingsGuid FROM [OM_ContactGroup] G WHERE G.[ContactGroupGUID] = @SeedListGuid;
 
 DECLARE @Lists TABLE ([ListID] int PRIMARY KEY, [Kind] char(1), [SubscribePercent] int);
 INSERT INTO @Lists
 SELECT [ContactGroupID], 'D', 40 FROM [OM_ContactGroup] WHERE [ContactGroupName] = N'DancingGoat.RecipientList' AND [ContactGroupIsRecipientList] = 1
 UNION ALL
-SELECT [ContactGroupID], 'S', 20 FROM [OM_ContactGroup] WHERE [ContactGroupGUID] = @SeedListGuid;
+SELECT [ContactGroupID], 'S', 20 FROM [OM_ContactGroup] WHERE [ContactGroupName] = N'DancingGoat.ProductNews' AND [ContactGroupIsRecipientList] = 1;
 
 -- 1. Plan per contact with an email + list (deterministic).
 DECLARE @Plan TABLE (

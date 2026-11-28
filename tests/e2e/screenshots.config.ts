@@ -9,6 +9,8 @@ import {
 // README screenshots (images/screenshots): `npm run screenshots`. A local tool to run before a PR that
 // changes UI; not part of `npm test` or CI. Captures: screenshots/*.screenshots.ts.
 export default defineConfig({
+  // Refreshes the sample data first (E2E_SKIP_SAMPLE_DATA=1 skips it)
+  globalSetup: "./shared/sample-data.ts",
   testDir: ".",
   testIgnore: ["node_modules/**"],
   fullyParallel: false,

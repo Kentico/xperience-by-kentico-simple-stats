@@ -1,4 +1,5 @@
--- Local dev DB only (DancingGoat example). Never run on a real project.
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
 -- Spreads the "Newsletter #N (seed)" emails (cloned in the UI and really sent through Mailpit)
 -- over ~5 months and adds realistic engagement for the email summary report.
 --
@@ -9,9 +10,6 @@
 -- Statistics are calculated by the product procedure from the hits, so they match the native rules.
 -- Re-runnable: dates are relative to now.
 --
--- Run from Git Bash:
---   docker cp .agent-resources/report-12-email-summary/seed-email-statistics.sql mssql2022:/tmp/seed-email-statistics.sql
---   MSYS_NO_PATHCONV=1 docker exec mssql2022 /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P '<password>' -d xperience-by-kentico-simple-stats -i /tmp/seed-email-statistics.sql
 
 SET NOCOUNT ON;
 SET XACT_ABORT ON;

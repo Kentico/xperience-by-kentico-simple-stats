@@ -1,10 +1,10 @@
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
 -- Translation status report (report-18-translation-status): back-dates 4 non-default language variants so they are behind the default language variant.
--- LOCAL DEV DB ONLY. Never put this in src/.
 -- Re-runnable: always picks the same variants (rows 1, 3, 5 and 6 of the non-default variants that have a default variant, by metadata ID)
 -- and sets their last change to 200, 45, 12 and 3 days before the default variant's last change. Touches only
 -- ContentItemLanguageMetadataModifiedWhen of those rows. Saving one of these variants in the admin makes it up to date again
 -- (then the next re-run picks the same rows and back-dates them again).
--- After running, select Refresh in the report (results are cached for 5 minutes).
 
 SET NOCOUNT ON;
 

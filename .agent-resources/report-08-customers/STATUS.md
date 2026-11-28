@@ -14,7 +14,7 @@ Slices 1–2 done; committed in `fca0826` (2026-09-30). On `main`.
 | Unit tests `Customers*Tests.cs` | done |
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Customers" | done |
-| Seed data | uses `.agent-resources/report-07-commerce-orders/seed-commerce-orders.sql` |
+| Seed data | uses `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-05-commerce-orders.sql` |
 
 ## Open checks
 

@@ -15,12 +15,12 @@ Slices 1–4 done; slices 1–3 in `5b2e6cb` (2026-09-29), slice 4 in `6444a18` 
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Content inventory" | done |
 | Forgotten edits tile (slice 4) | done |
-| Seed `seed-content-age.sql` | done (local dev DB only) |
+| Seed `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-03-content-age.sql` | done (local dev DB only) |
 
 ## Open checks
 
 - Manual "Done when" checks (visual check in DancingGoat, numbers vs native apps): results not recorded in the repo.
-- `seed-content-age.sql` also seeds report 15 (Page freshness).
+- `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-03-content-age.sql` also seeds report 15 (Page freshness).
 
 ## Pending decisions
 

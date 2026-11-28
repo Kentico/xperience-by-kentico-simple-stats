@@ -1,4 +1,5 @@
--- Local dev DB only (DancingGoat example). Never run on a real project.
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
 -- Sets ActivityUTMSource / ActivityUTMContent on existing landing page activities so the campaign sources section of the
 -- web page "Stats (Labs)" tab has data (report-21-campaign-sources). Xperience does not fill these columns; the DancingGoat UTM capture
 -- sample does for new landings.
@@ -8,9 +9,6 @@
 -- with utm_source, for example activity 5331 on /store) are never changed. About 1 in 4 managed rows is left without
 -- UTM values, so campaign share stays below 100%.
 --
--- Run from Git Bash:
---   docker cp .agent-resources/report-21-campaign-sources/seed-utm-landings.sql mssql2022:/tmp/seed-utm-landings.sql
---   MSYS_NO_PATHCONV=1 docker exec mssql2022 /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P '<password>' -d xperience-by-kentico-simple-stats -i /tmp/seed-utm-landings.sql
 
 SET NOCOUNT ON;
 

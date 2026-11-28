@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.memberrole>
+  <MemberRoleDescription>Staff of partner companies.</MemberRoleDescription>
+  <MemberRoleDisplayName>Partners</MemberRoleDisplayName>
+  <MemberRoleGUID>b5376da8-315f-4978-add7-ee8d4a7e570a</MemberRoleGUID>
+  <MemberRoleName>Partners</MemberRoleName>
+</cms.memberrole>

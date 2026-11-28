@@ -1,11 +1,11 @@
+-- Simple Stats sample data (see README.md in this folder). Local DancingGoat database only; never run on a real project.
+--
 -- Editor contributions report (report-19-editor-contributions): spreads "created by" and "last modified by" of recent language variants over the existing
 -- administration users, so the per-user list and the created over time chart have more than one user.
--- LOCAL DEV DB ONLY. Never put this in src/.
 -- Re-runnable: always picks the same variants (the 30 most recently created and the 30 most recently modified, by date and metadata ID)
 -- and assigns them in turn to the existing users (all CMS_User rows except the public user, by user ID), with a different rotation for
 -- "modified by" so created and modified are by different users. Touches only ContentItemLanguageMetadataCreatedByUserID and
 -- ContentItemLanguageMetadataModifiedByUserID of those rows; dates are not changed. The original user IDs are not kept.
--- After running, select Refresh in the report (results are cached for 5 minutes). Use a 12-month range: most picked variants are older than 30 days.
 
 SET NOCOUNT ON;
 
@@ -20,7 +20,7 @@ DECLARE @UserCount int = (SELECT COUNT(*) FROM @Users);
 
 IF @UserCount = 0
 BEGIN
-    RAISERROR(N'No administration users found.', 16, 1);
+    PRINT N'No administration users found; nothing to seed.';
     RETURN;
 END;
 

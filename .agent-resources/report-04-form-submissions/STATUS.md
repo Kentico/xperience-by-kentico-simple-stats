@@ -14,7 +14,7 @@ Slice 1 done; committed in `20e8c3e` (2026-09-29). On `main`.
 | Unit tests `FormSubmissions*Tests.cs` | done |
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Form submissions" | done |
-| Seed `seed-form-submissions.sql` | done (local dev DB only) |
+| Seed `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-02-form-submissions.sql` | done (local dev DB only) |
 
 ## Open checks
 

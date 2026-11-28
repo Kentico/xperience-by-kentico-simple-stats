@@ -14,7 +14,7 @@ Slice 1 done; committed in `8883715` (2026-10-07). On `main`.
 | Unit tests `TranslationStatus*Tests.cs` | done |
 | Integration tests | none |
 | `docs/Usage-Guide.md` "Translation status" | done |
-| Seed `seed-translation-status.sql` | done (local dev DB only) |
+| Seed `examples/DancingGoat/App_Data/CIRepository/@migrations/simple-stats-seed-12-translation-status.sql` | done (local dev DB only) |
 
 ## Open checks
 
