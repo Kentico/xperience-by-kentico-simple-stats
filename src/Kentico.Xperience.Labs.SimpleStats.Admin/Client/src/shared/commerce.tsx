@@ -1,5 +1,3 @@
-import React from "react";
-
 import { IdSelect } from "./filterControls";
 import type { StatsSeries } from "./types";
 

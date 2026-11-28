@@ -1,5 +1,5 @@
 import { InfoCard } from "@kentico/xperience-admin-components";
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { toTimeSeriesCsv } from "../shared/csv";
 import { DataRetentionNote } from "../shared/DataRetentionNote";

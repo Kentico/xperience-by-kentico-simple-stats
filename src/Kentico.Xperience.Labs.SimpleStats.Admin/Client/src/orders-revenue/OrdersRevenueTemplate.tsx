@@ -3,7 +3,7 @@ import {
   Colors,
   LinkButton,
 } from "@kentico/xperience-admin-components";
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { toAdminHref } from "../shared/adminLinks";
 import { ComboChart } from "../shared/ComboChart";

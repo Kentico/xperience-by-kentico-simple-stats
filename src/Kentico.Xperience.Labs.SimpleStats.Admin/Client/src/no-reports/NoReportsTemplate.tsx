@@ -3,7 +3,6 @@ import {
   CalloutPlacementType,
   CalloutType,
 } from "@kentico/xperience-admin-components";
-import React from "react";
 
 import "../shared/stats.css";
 

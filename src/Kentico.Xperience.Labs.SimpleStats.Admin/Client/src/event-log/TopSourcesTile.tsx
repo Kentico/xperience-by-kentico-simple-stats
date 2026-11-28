@@ -1,6 +1,6 @@
 import type { NameToggleButton } from "@kentico/xperience-admin-components";
 import { NameToggleButtons } from "@kentico/xperience-admin-components";
-import React, { useState } from "react";
+import { useState } from "react";
 
 import { RankedBarChart } from "../shared/RankedBarChart";
 import { RankedTable } from "../shared/RankedTable";

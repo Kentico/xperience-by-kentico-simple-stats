@@ -9,7 +9,7 @@ import {
   Select,
 } from "@kentico/xperience-admin-components";
 import type { ReactNode } from "react";
-import React from "react";
+import type React from "react";
 
 import type { StatsChannelOption } from "./types";
 

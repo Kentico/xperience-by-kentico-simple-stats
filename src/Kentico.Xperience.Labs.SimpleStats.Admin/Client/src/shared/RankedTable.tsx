@@ -9,7 +9,7 @@ import {
   LinkTableCellComponent,
   Table,
 } from "@kentico/xperience-admin-components";
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 
 import { formatItemChange, formatShare, formatValue } from "./format";
 import { column, stringCell } from "./table";

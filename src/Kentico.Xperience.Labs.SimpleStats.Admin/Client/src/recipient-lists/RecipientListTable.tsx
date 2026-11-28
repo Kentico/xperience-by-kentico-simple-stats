@@ -3,7 +3,7 @@ import type {
   TableRow,
 } from "@kentico/xperience-admin-components";
 import { Table } from "@kentico/xperience-admin-components";
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 
 import { numberFormat, signedNumberFormat } from "../shared/format";
 import { adminLinkCell } from "../shared/RankedTable";

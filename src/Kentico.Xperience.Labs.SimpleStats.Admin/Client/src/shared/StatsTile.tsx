@@ -9,7 +9,7 @@ import {
   Spinner,
 } from "@kentico/xperience-admin-components";
 import type { ReactNode } from "react";
-import React, { useState } from "react";
+import { useState } from "react";
 
 import { useCanExport } from "./exportPermission";
 

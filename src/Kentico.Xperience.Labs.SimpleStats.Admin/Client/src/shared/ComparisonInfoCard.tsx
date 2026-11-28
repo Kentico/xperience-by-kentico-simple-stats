@@ -1,5 +1,4 @@
 import { InfoCard } from "@kentico/xperience-admin-components";
-import React from "react";
 
 import { formatComparison, formatValue } from "./format";
 import type { StatsComparison, StatsValueComparison } from "./types";

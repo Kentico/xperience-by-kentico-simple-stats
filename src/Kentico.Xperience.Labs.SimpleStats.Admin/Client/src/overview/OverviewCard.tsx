@@ -8,7 +8,6 @@ import {
   Spinner,
 } from "@kentico/xperience-admin-components";
 import type { ReactNode } from "react";
-import React from "react";
 
 import { formatUpdated } from "./format";
 

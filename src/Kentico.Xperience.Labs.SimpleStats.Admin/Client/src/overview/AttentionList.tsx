@@ -3,7 +3,6 @@ import {
   SimpleStatusError,
   SimpleStatusWarning,
 } from "@kentico/xperience-admin-components";
-import React from "react";
 
 import type { OverviewAttentionItem } from "./types";
 
