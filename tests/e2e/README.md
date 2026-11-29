@@ -12,6 +12,8 @@ Playwright (TypeScript) tests against a running DancingGoat site: the live site 
 
 Page objects (`admin/*Page.ts`) hold selectors for UI this repository does not own, so an Xperience update that changes markup is fixed in one place.
 
+`admin/simple-stats.spec.ts` checks that the Simple Stats reports show the records of the sample data seeds (`examples/DancingGoat/App_Data/CIRepository/@migrations`), which every new database runs: KPIs above zero, tile tables with rows and counts, and fixed names (forms, roles, consents, recipient lists, campaign sources, seed contact Alexander Thompson). Seed dates move with the day they ran, so tests never assert counts or totals. Email summary and Content locks stay empty on a new database, so the suite only loads Email summary. On an older local database, refresh the data first with `scripts/Update-SampleData.ps1`.
+
 Tests have a three-minute timeout so administration readiness and sign-in waits can finish before the remaining steps. Screenshot tests have a separate ten-minute timeout.
 
 ## Requirements
