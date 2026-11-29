@@ -10,12 +10,12 @@ This is a Kentico Labs project design to bring helpful, targeted, lightweight re
 
 ### Screenshots
 
-![Activity counts stats graph page](./docs/images/dancing-goat-activity-counts-stats.jpg)
-![New contacts stats graph page](./docs/images/dancing-goat-new-contacts-stats.jpg)
-![Member growth stats graph page](./docs/images/dancing-goat-member-growth-stats.jpg)
-![Content inventory stats page](./docs/images/dancing-goat-content-inventory-stats.jpg)
-![Orders and revenue stats page](./docs/images/dancing-goat-orders-and-revenue-stats.jpg)
-![Event log stats page](./docs/images/dancing-goat-event-log-stats.jpg)
+![Activity counts stats graph page](./images/screenshots/activity-counts.png)
+![New contacts stats graph page](./images/screenshots/new-contacts.png)
+![Member growth stats graph page](./images/screenshots/member-growth.png)
+![Content inventory stats page](./images/screenshots/content-inventory.png)
+![Orders and revenue stats page](./images/screenshots/orders-and-revenue.png)
+![Event log stats page](./images/screenshots/event-log.png)
 
 ## Requirements
 
