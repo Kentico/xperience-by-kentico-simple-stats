@@ -32,10 +32,10 @@ This is a Kentico Labs project design to bring helpful, targeted, lightweight re
 
 ## Package Installation
 
-Add the package to your application using the .NET CLI. Only prerelease versions are published so far, so `--prerelease` is required.
+Add the package to your application using the .NET CLI.
 
 ```powershell
-dotnet add package Kentico.Xperience.Labs.SimpleStats.Admin --prerelease
+dotnet add package Kentico.Xperience.Labs.SimpleStats.Admin
 ```
 
 ## Full Instructions
