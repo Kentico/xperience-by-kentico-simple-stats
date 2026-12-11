@@ -105,6 +105,12 @@ $removedTags = @('upstream')
 if ($setup.noAdmin) { $removedTags += 'admin' }
 if (-not $usesAzure) { $removedTags += 'azure' }
 if ($setup.example) { $removedTags += 'package' }
+# Family blocks: "kentico" (Kentico and Labs), "fullsupport" (Kentico), "labs", "community"
+$removedTags += switch ($setup.family) {
+    'Kentico' { 'labs', 'community' }
+    'Labs' { 'fullsupport', 'community' }
+    'Community' { 'kentico', 'fullsupport', 'labs' }
+}
 
 function Get-Applicability([string]$path) {
     if ($path -match '^(\.github/workflows/template-smoke\.yml|\.claude/skills/setup-repo/|\.config/template\.json$)') { return 'template-only' }
@@ -112,6 +118,8 @@ function Get-Applicability([string]$path) {
     if (-not $usesAzure -and $path -match '^(\.azuredevops/|Directory\.Build\.targets$)') { return 'not-applicable' }
     if (($setup.family -ne 'Community' -or $setup.example) -and $path -eq '.github/workflows/publish.yml') { return 'not-applicable' }
     if ($setup.example -and $path -match '^src/[^/]+\.Libs\.slnx$') { return 'not-applicable' }
+    # Merge queues need an organization-owned repository; setup-repo deletes this ruleset for Community
+    if ($setup.family -eq 'Community' -and $path -eq '.github/rulesets/merge-queue.json') { return 'not-applicable' }
     $null
 }
 

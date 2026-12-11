@@ -20,7 +20,7 @@ The local DancingGoat database (the `setup-local` skill) must be on the current 
 
 ## 2. Pick the version
 
-Run `./.claude/skills/update-xperience/scripts/Update-Xperience.ps1 [-Version <x.y.z>] [-Libraries] -Preview`. Without `-Version` the target is the latest stable `Kentico.Xperience.Templates`. Ask the user whether to also raise the library minimum (`-Libraries`); default is no. Done when the user accepts both current → target versions. Read the Xperience changelog for breaking changes between them (<https://docs.kentico.com/changelog>) and tell the user which apply.
+Run `./.claude/skills/update-xperience/scripts/Update-Xperience.ps1 [-Version <x.y.z>] [-Libraries] -Preview`. Without `-Version` the target is the latest stable `Kentico.Xperience.Templates`. Ask the user whether to also raise the library minimum (`-Libraries`); default is no. Done when the user accepts both current → target versions. Read the Xperience changelog for breaking changes between them (<https://docs.kentico.com/changelog>) and tell the user which apply. For a new major version, also tell the user what it says about library compatibility before they choose: 32.0.0, for example, says libraries compiled against an older version can fail at run time even when their source compiles. Keeping the minimum then relies on `tests/e2e` covering the library's code paths. The changelog's system requirements (.NET, Node.js, SQL Server) can also outgrow `global.json`, the `engines` and `node-version` settings, and the SQL Server images in `.github/workflows` and the `setup-local` skill: raise them in this change.
 
 ## 3. Run the update
 
@@ -77,7 +77,7 @@ Done when all three pass.
 
 ## 9. Update docs
 
-With `-Libraries`, set the minimum Xperience version in the `README.md` version matrix to the target version so it matches the root `Directory.Packages.props`. Without it, leave the matrix. Done when every Xperience version mentioned in `README.md` and `docs/` is intentional.
+With `-Libraries`, set the minimum Xperience version in the `README.md` version matrix to the target version so it matches the root `Directory.Packages.props`. When the current library version is already on nuget.org, keep its row and add one for the next version instead: dropping support for an Xperience version is a breaking change, so raise the major version in `VersionPrefix` (`Directory.Build.props`). Without `-Libraries`, leave the matrix. Done when every Xperience version mentioned in `README.md` and `docs/` is intentional.
 
 ## 10. Report
 

@@ -44,7 +44,7 @@ Done when the script exits 0 and `git status --short` is empty: neither `appsett
 
 ## 5. Offer Aspire
 
-If the `aspire` CLI is installed (`aspire --version`), tell the user `aspire run` starts DancingGoat and the admin client dev server together, using the database from step 4 and the Mailpit from step 1. Mention that `aspire agent init` installs Aspire's agent skills but also adds Aspire telemetry hooks to their global agent settings unless `ASPIRE_CLI_TELEMETRY_OPTOUT=true` is set; run it only if the user asks. Done when the user has been told.
+If `aspire --version` fails, tell the user to [install the Aspire CLI](https://aspire.dev/get-started/install-cli/) (the `aspire` MCP server needs it too) and use `dotnet run --project examples/DancingGoat` until then. If it is installed, tell the user `aspire run` starts DancingGoat and the admin client dev server together, using the database from step 4 and the Mailpit from step 1. Mention that `aspire agent init` installs Aspire's agent skills but also adds Aspire telemetry hooks to their global agent settings unless `ASPIRE_CLI_TELEMETRY_OPTOUT=true` is set; run it only if the user asks. Done when the user has been told.
 
 ## 6. Verify
 
@@ -68,6 +68,6 @@ Tell the user:
 - whether the license was installed
 - Continuous Integration is on: changes to objects and content in the administration are written to `examples/DancingGoat/App_Data/CIRepository`; commit the ones that belong with the code change, revert the rest with `git restore` followed by `--kxp-ci-restore`
 - the database has sample data for the reports; `./scripts/Update-SampleData.ps1` moves its dates to today when it gets old
-- how to work on the admin client: `aspire run`, or `npm start` in `src/*/Client` (Proxy mode) alongside `dotnet run --project examples/DancingGoat`
+- how to work on the admin client: `aspire run`, or `npm start` in `src/*/Client` (Proxy mode) alongside `dotnet run --project examples/DancingGoat`; HTTP by default, HTTPS per "HTTPS" in `docs/Contributing-Setup.md`
 - how to run e2e tests: `tests/e2e/README.md`
 - the integration tests need their own empty database and `SIMPLESTATS_INTEGRATION_SQL`: `tests/Kentico.Xperience.Labs.SimpleStats.Admin.IntegrationTests/README.md`

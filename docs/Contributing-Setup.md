@@ -18,6 +18,10 @@ The exact .NET SDK version in `global.json`
 - [NVM for Windows](https://github.com/coreybutler/nvm-windows) or [NVM for macOS](https://github.com/nvm-sh/nvm) to manage multiple installed versions of Node.js
 - See `engines` in `src/Kentico.Xperience.Labs.SimpleStats.Admin/Client/package.json` for specific version requirements
 
+### Aspire CLI
+
+- [Aspire CLI](https://aspire.dev/get-started/install-cli/): runs the sample site with its dev servers ([Run with Aspire](#run-with-aspire)) and the `aspire` MCP server AI agents use. Without it, run `dotnet run --project examples/DancingGoat`.
+
 ### GitHub CLI
 
 - [GitHub CLI](https://cli.github.com/), authenticated with access to the repository; used by repository checks and the `create-pull-request` and `update-template` skills
@@ -120,6 +124,22 @@ The integration tests (`tests/Kentico.Xperience.Labs.SimpleStats.Admin.Integrati
 
 `examples/DancingGoat/appsettings.Development.json` runs the admin client in Proxy mode, so the administration loads it from the webpack dev server on port 3050 (`npm start` in `src/Kentico.Xperience.Labs.SimpleStats.Admin/Client`; `aspire run` starts it). Keep it running while DancingGoat runs, or the Simple Stats (Labs) pages do not load. To use the built `Client/dist` bundle instead, remove the `CMSAdminClientModuleSettings` entry (then rebuild and restart DancingGoat to see client changes).
 
+### HTTPS
+
+DancingGoat runs over HTTP by default. When a sample or library needs HTTPS (for example, OAuth sign-in):
+
+1. Trust the ASP.NET Core development certificate once: `dotnet dev-certs https --trust`.
+2. `examples/DancingGoat/Properties/launchSettings.json`: put an `https://localhost:<port>` URL first in `applicationUrl` (the e2e tests use the first URL).
+3. Update other URLs that name the HTTP site, such as `MANAGEMENT_API_URL` in `.mcp.json`.
+
+The admin client dev server must use HTTPS whenever DancingGoat does. Add `"UseSSL": true` to the `CMSAdminClientModuleSettings` Proxy entry in `examples/DancingGoat/appsettings.Development.json`. `aspire run` reads it and starts the dev server over HTTPS (`ADMIN_CLIENT_HTTPS=true`). Without Aspire, set the variable yourself:
+
+```powershell
+$env:ADMIN_CLIENT_HTTPS = 'true'; npm start
+```
+
+With `ADMIN_CLIENT_HTTPS=true`, `webpack.config.js` exports the development certificate as PEM files to `%APPDATA%\ASP.NET\https` (`~/.aspnet/https`) on first start. Over HTTP it creates no certificate.
+
 ### End-to-end tests
 
 Playwright tests for the live site and the administration live in `tests/e2e`; they need a licensed database. See [`tests/e2e/README.md`](../tests/e2e/README.md).
@@ -162,11 +182,28 @@ dotnet run -- --kxp-codegen --type Classes --include "KenticoLabsSimpleStats.*" 
 - `CMSDevelopmentMode` is set for the generator process only (environment variable). Do not add it to `appsettings*.json`: DancingGoat should run like a site that installed the library.
 - `--with-provider-class False` (the default, stated explicitly): no dedicated `*InfoProvider` classes. Use the generic `IInfoProvider<TInfo>` ([database table API](https://docs.kentico.com/documentation/developers-and-admins/api/database-table-api#generic-provider-class-iinfoprovidertinfo)); customize it with `InfoProviderDecorator<TInfo>`, not a provider subclass.
 - In development mode the generator writes classes and interfaces without `partial`; the script adds it back. Running the command by hand needs the same fix.
-- Regenerating overwrites `*.generated.cs`. Put `TYPEINFO` changes in a partial class ([object type configuration](https://docs.kentico.com/documentation/developers-and-admins/customization/object-types/object-type-configuration#configure-object-types-in-a-partial-class)).
+- Regenerating overwrites `*.generated.cs`. Put changes in a partial class: see below.
+
+### Partial classes
+
+Never edit a generated file (`<Entity>Info.generated.cs`). Put everything else in a hand-written partial class next to it, `<Entity>Info.cs`; the generator does not touch it.
+
+- Set what the generator cannot produce in the partial's static constructor ([object type configuration](https://docs.kentico.com/documentation/developers-and-admins/customization/object-types/object-type-configuration#configure-object-types-in-a-partial-class)): `TYPEINFO.ContinuousIntegrationSettings.Enabled = true` (without it CI stops serializing the type) and other `ObjectTypeInfo` properties.
+- Let the module installer set what the generator does produce: set `DataClassInfo.ClassCodeGenerationSettingsInfo` (namespace, object type, GUID, code name and display name columns, hashtables) on each class, and save only when `HasChanged`. Otherwise the generator guesses; for example, it picks a `*Name` field as the code name.
+- Never put an attribute in both files. `[InfoCache]` allows one use per class, so if the partial has it, turn hashtables off in the code generation settings.
 
 ### DancingGoat's own classes
 
 DancingGoat's content types, forms, and any object types it adds for itself are generated without development mode, into DancingGoat (see `examples/DancingGoat/AGENTS.md`), never into `src/`. Development mode does not change which content types or forms are generated. Object types for DancingGoat alone go in a module whose code name does not start with `CMS` (for example `DancingGoat.<Feature>`).
+
+## Configuration
+
+The library has no settings yet. When it adds some, it reads them from one root section in the site's `appsettings.json`, bound to an options class:
+
+- Root key: `KenticoLabsSimpleStats` (Kentico Labs: `KenticoLabs<ExtensionName>`)
+- Put every setting of the library under it; add no other root keys.
+- Keep the key once released: sites that installed the library depend on it.
+- List the settings in `docs/Usage-Guide.md`.
 
 ## Development Workflow
 
@@ -197,7 +234,7 @@ DancingGoat's content types, forms, and any object types it adds for itself are 
 
 ## Merging pull requests
 
-For Kentico and Labs projects, use **Merge when ready** to add pull requests to the merge queue. The CI workflow runs for `merge_group` events, testing each queued pull request on top of `main` and the pull requests ahead of it. Community projects do not use the merge queue; the ruleset requires the CI checks before a pull request can be merged.
+Use **Merge when ready** to add pull requests to the merge queue. The CI workflow runs for `merge_group` events, testing each queued pull request on top of `main` and the pull requests ahead of it.
 
 ## Repository settings
 
@@ -208,10 +245,8 @@ Set once by a repository admin. Required for repositories in the Kentico organiz
 - no outside collaborators added directly; access goes through teams
 - **Settings** → **General** → **Automatically delete head branches**: on
 - rulesets for `main`, imported from `.github/rulesets` (**Settings** → **Rules** → **Rulesets** → **New ruleset** → **Import a ruleset**):
-  - All project types: `protect-main.json` blocks deleting `main` and force pushes, and sets pull-request requirements and allowed merge methods. Repository admins can bypass according to the policy below.
-  - Kentico integrations: `protect-main.json` requires Code Owner approval, approval of the latest push, resolved review threads, and Copilot code review. `merge-queue.json` requires **Build and Test** and **E2E Tests** (branches need not be up to date) and the squash-only merge queue. Admin bypass is pull-request-only.
-  - Labs: `protect-main.json` has no review or Copilot requirements and permits squash only. `merge-queue.json` requires the same CI checks and squash-only queue. Admins can bypass all rules.
-  - Community: `protect-main.json` has no review or Copilot requirements, permits merge, squash, or rebase, and requires the same CI checks without a merge queue. Admins can bypass all rules.
+  - All project types: `protect-main.json` blocks deleting `main` and force pushes, and sets pull-request requirements and allowed merge methods. Every change to `main` goes through a pull request. Repository admins can bypass the pull-request requirements and checks only when merging a pull request; nobody can push or force push to `main` directly.
+  - Labs: `protect-main.json` has no review or Copilot requirements and permits squash only. `merge-queue.json` requires **Build and Test** and **E2E Tests** (branches need not be up to date) and the squash-only merge queue.
 - **Settings** → **Advanced Security**:
   - **Dependency graph**: on, with manifests found (**Insights** → **Dependency graph**)
   - **Dependabot alerts**: on, with the rule that dismisses low-impact alerts for development dependencies (**Dependabot auto-triage rules**)

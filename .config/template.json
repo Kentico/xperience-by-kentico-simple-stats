@@ -1,7 +1,7 @@
 {
   "template": "Kentico/repo-template-xperience",
-  "version": "v1.2.0",
-  "commit": "a98c1edd4e4fb4b5ec3704c15dbb3a26d1484cfc",
+  "version": "v2.0.0",
+  "commit": "fe37357136485cde18bf26d8aa57e57284d7e0eb",
   "setup": {
     "family": "Labs",
     "name": "SimpleStats",
@@ -32,6 +32,11 @@
       "release": "v1.2.0",
       "change": "template CI repository content",
       "reason": "generated from this repository (its CMSHashStringSalt and port)"
+    },
+    {
+      "release": "v2.0.0",
+      "change": "SQL Server 2025 (CI sql service image, setup-local Docker image, docs Database requirement)",
+      "reason": "repository still on Xperience 31.x; adopt with the Xperience 32 update (update-xperience raises SQL Server requirements in the same change)"
     }
   ]
 }
