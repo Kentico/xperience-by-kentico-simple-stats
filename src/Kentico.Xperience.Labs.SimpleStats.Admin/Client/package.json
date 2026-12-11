@@ -18,8 +18,8 @@
   },
   "dependencies": {
     "@amcharts/amcharts5": "5.24.0",
-    "@kentico/xperience-admin-base": "31.11.0",
-    "@kentico/xperience-admin-components": "31.11.0",
+    "@kentico/xperience-admin-base": "32.0.0",
+    "@kentico/xperience-admin-components": "32.0.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
