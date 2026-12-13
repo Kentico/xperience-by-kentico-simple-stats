@@ -1,5 +1,6 @@
 // Exposes components from the module. All added components need to be exported.
 import { ActivityCountsTemplate as ActivityCounts } from "./activity-counts/ActivityCountsTemplate";
+import { AwaitingApprovalTemplate as AwaitingApproval } from "./awaiting-approval/AwaitingApprovalTemplate";
 import { CampaignSourcesTemplate as CampaignSources } from "./campaign-sources/CampaignSourcesTemplate";
 import { ConsentsTemplate as Consents } from "./consents/ConsentsTemplate";
 import { ContactStatsTemplate as ContactStats } from "./contact-stats/ContactStatsTemplate";
@@ -35,6 +36,7 @@ export const FormSubmissionsTemplate = withExportPermission(FormSubmissions);
 export const ContentInventoryTemplate = withExportPermission(ContentInventory);
 export const PublishingCalendarTemplate =
   withExportPermission(PublishingCalendar);
+export const AwaitingApprovalTemplate = withExportPermission(AwaitingApproval);
 export const ContentLocksTemplate = withExportPermission(ContentLocks);
 export const PageFreshnessTemplate = withExportPermission(PageFreshness);
 export const ReusableUsageTemplate = withExportPermission(ReusableUsage);
