@@ -27,6 +27,8 @@ export interface StatsSnapshotFilter {
   readonly languageId?: number | null;
   /** Taxonomy ID. Only reports with a taxonomy filter send it. */
   readonly taxonomyId?: number | null;
+  /** Report scope, for example "mine" or "all". Only reports with a scope send it. */
+  readonly scope?: string | null;
 }
 
 /**

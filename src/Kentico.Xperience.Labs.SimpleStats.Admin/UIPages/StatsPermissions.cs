@@ -35,6 +35,9 @@ public static class StatsPermissions
     public const string PUBLISHING_CALENDAR = PREFIX + "PublishingCalendar";
     public const string PUBLISHING_CALENDAR_DISPLAY_NAME = "Publishing calendar";
 
+    public const string AWAITING_APPROVAL = PREFIX + "AwaitingApproval";
+    public const string AWAITING_APPROVAL_DISPLAY_NAME = "Awaiting approval";
+
     public const string CONTENT_LOCKS = PREFIX + "ContentLocks";
     public const string CONTENT_LOCKS_DISPLAY_NAME = "Content locks";
 
