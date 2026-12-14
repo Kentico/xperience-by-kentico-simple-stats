@@ -36,7 +36,7 @@ The admin client `.npmrc` excludes `@kentico/*` permanently: those versions chan
 
 ### Database
 
-SQL Server 2019 or newer compatible database
+SQL Server 2025 (recommended) or another version Xperience supports. Xperience 32 deprecates SQL Server 2019 and 2022; see [System requirements](https://docs.kentico.com/documentation/developers-and-admins/installation/system-requirements).
 
 - [SQL Server Linux](https://learn.microsoft.com/en-us/sql/linux/install-upgrade/setup?view=sql-server-ver15)
 

@@ -23,7 +23,8 @@ This is a Kentico Labs project design to bring helpful, targeted, lightweight re
 
 | Xperience Version | Library Version |
 | ----------------- | --------------- |
-| >= 31.11.0        | 1.0.0           |
+| 31.11.x           | 1.0.0           |
+| >= 32.0.0         | 2.0.0           |
 
 ### Dependencies
 

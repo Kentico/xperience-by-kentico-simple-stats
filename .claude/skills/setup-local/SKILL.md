@@ -11,7 +11,7 @@ Each step ends on its completion criterion. Run from the repository root.
 - Node.js matching `engines` in `tests/e2e/package.json` (`node --version`)
 - SQL Server: ask the user whether to use Docker or a locally installed SQL Server.
   - Docker: if nothing listens on port 1433, start one matching the default connection string in `examples/DancingGoat/appsettings.json`:
-    `docker run -d --name xperience-sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=Pass@12345 -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest`
+    `docker run -d --name xperience-sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=Pass@12345 -p 1433:1433 mcr.microsoft.com/mssql/server:2025-latest`
   - Local install: get its server name (e.g. `localhost\SQLEXPRESS`) and whether it uses Windows authentication.
 - Mailpit, shared by every project on the machine: if nothing listens on port 1025, start one:
   `docker run -d --name mailpit --restart unless-stopped -p 1025:1025 -p 8025:8025 axllent/mailpit`

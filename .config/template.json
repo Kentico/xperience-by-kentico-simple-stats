@@ -32,11 +32,6 @@
       "release": "v1.2.0",
       "change": "template CI repository content",
       "reason": "generated from this repository (its CMSHashStringSalt and port)"
-    },
-    {
-      "release": "v2.0.0",
-      "change": "SQL Server 2025 (CI sql service image, setup-local Docker image, docs Database requirement)",
-      "reason": "repository still on Xperience 31.x; adopt with the Xperience 32 update (update-xperience raises SQL Server requirements in the same change)"
     }
   ]
 }
