@@ -39,9 +39,10 @@ jobs:
 
     services:
       mssql:
-        image: mcr.microsoft.com/mssql/server:2025-latest
+        image: mcr.microsoft.com/mssql/azure-sql-db-server:latest
         env:
           ACCEPT_EULA: Y
+          MSSQL_PID: SqlDbDev
           MSSQL_SA_PASSWORD: Ci-Integration-Tests-1
         ports:
           - 1433:1433
@@ -162,9 +163,10 @@ jobs:
 
     services:
       sql:
-        image: mcr.microsoft.com/mssql/server:2025-latest
+        image: mcr.microsoft.com/mssql/azure-sql-db-server:latest
         env:
           ACCEPT_EULA: Y
+          MSSQL_PID: SqlDbDev
           MSSQL_SA_PASSWORD: Pass@12345
         ports:
           - 1433:1433
