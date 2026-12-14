@@ -39,9 +39,10 @@ jobs:
 
     services:
       mssql:
-        image: mcr.microsoft.com/mssql/server:2022-latest
+        image: mcr.microsoft.com/mssql/azure-sql-db-server:latest
         env:
           ACCEPT_EULA: Y
+          MSSQL_PID: SqlDbDev
           MSSQL_SA_PASSWORD: Ci-Integration-Tests-1
         ports:
           - 1433:1433
@@ -147,8 +148,9 @@ jobs:
             --no-build `
             --no-restore
 
-  # Needs an Xperience license (XPERIENCE_LICENSE_KEY repository secret, and the same
-  # Dependabot secret for Dependabot PRs). Without it - e.g. PRs from forks - every
+  # Needs an Xperience license (XPERIENCE_LICENSE_KEY Actions secret, and the same
+  # Dependabot secret for Dependabot PRs; organization secrets in the Kentico
+  # organization, repository secrets otherwise). Without it - e.g. PRs from forks - every
   # step after checkout is skipped and the job passes.
   # Runs in parallel with build_and_test: building here is faster than waiting for its output.
   e2e:
@@ -161,9 +163,10 @@ jobs:
 
     services:
       sql:
-        image: mcr.microsoft.com/mssql/server:2022-latest
+        image: mcr.microsoft.com/mssql/azure-sql-db-server:latest
         env:
           ACCEPT_EULA: Y
+          MSSQL_PID: SqlDbDev
           MSSQL_SA_PASSWORD: Pass@12345
         ports:
           - 1433:1433
