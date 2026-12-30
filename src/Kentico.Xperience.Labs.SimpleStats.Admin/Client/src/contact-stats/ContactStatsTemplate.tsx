@@ -436,7 +436,7 @@ export const ContactStatsTemplate = (props: ContactStatsTemplateProps) => {
         description="Activities by weekday and hour in the selected range and activity types. Hours are in the server time zone."
         isLoading={heatmapCommand.isLoading}
         hasError={heatmapCommand.hasError}
-        isEmpty={heatmap !== null && heatmap.total === 0}
+        isEmpty={heatmap?.total === 0}
         emptyMessage="No activities in the selected range and activity types."
         onExportCsv={
           heatmap
