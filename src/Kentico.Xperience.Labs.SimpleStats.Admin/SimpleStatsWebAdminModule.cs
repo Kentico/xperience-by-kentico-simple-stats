@@ -2,6 +2,7 @@ using CMS.Core;
 
 using Kentico.Xperience.Admin.Base;
 using Kentico.Xperience.Labs.SimpleStats.Admin.Reports.ActivityCounts;
+using Kentico.Xperience.Labs.SimpleStats.Admin.Reports.AwaitingApproval;
 using Kentico.Xperience.Labs.SimpleStats.Admin.Reports.CampaignSources;
 using Kentico.Xperience.Labs.SimpleStats.Admin.Reports.Consents;
 using Kentico.Xperience.Labs.SimpleStats.Admin.Reports.ContactStats;
@@ -76,6 +77,9 @@ internal sealed class SimpleStatsWebAdminModule : AdminModule
         services.TryAddTransient<IContentInventoryService, ContentInventoryService>();
         services.TryAddTransient<IPublishingCalendarRepository, PublishingCalendarRepository>();
         services.TryAddTransient<IPublishingCalendarService, PublishingCalendarService>();
+        services.TryAddTransient<IAwaitingApprovalStepProvider, AwaitingApprovalStepProvider>();
+        services.TryAddTransient<IAwaitingApprovalRepository, AwaitingApprovalRepository>();
+        services.TryAddTransient<IAwaitingApprovalService, AwaitingApprovalService>();
         services.TryAddTransient<IContentLocksRepository, ContentLocksRepository>();
         services.TryAddTransient<IContentLocksService, ContentLocksService>();
         services.TryAddTransient<IPageFreshnessRepository, PageFreshnessRepository>();

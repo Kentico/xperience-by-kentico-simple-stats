@@ -43,6 +43,12 @@ public sealed record StatsSnapshotFilter
     public int? TaxonomyId { get; init; }
 
     /// <summary>
+    /// Optional scope (for example the awaiting approval report: "mine" or "all"). Only reports with a scope read it
+    /// and check it against their own values; it is not part of <see cref="StatsSnapshotQuery"/>.
+    /// </summary>
+    public string? Scope { get; init; }
+
+    /// <summary>
     /// Returns <see cref="Window"/> when it is one of <paramref name="windows"/>, else <paramref name="defaultWindow"/>.
     /// </summary>
     public int NormalizeWindow(IReadOnlyCollection<int> windows, int defaultWindow) =>
