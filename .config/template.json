@@ -1,7 +1,7 @@
 {
   "template": "Kentico/repo-template-xperience",
-  "version": "v2.0.0",
-  "commit": "fe37357136485cde18bf26d8aa57e57284d7e0eb",
+  "version": "v2.1.2",
+  "commit": "6424817106fd43b47ad1829157483b7e6227e80b",
   "setup": {
     "family": "Labs",
     "name": "SimpleStats",
